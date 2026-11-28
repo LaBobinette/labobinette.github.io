@@ -1,0 +1,494 @@
+[
+ {
+  "id": "renoir",
+  "nom": "Jean Renoir",
+  "p": "francais",
+  "vie": "1894 – 1979",
+  "accroche": "Le fils du peintre, qui a filmé les humains avec tendresse et sans jamais juger.",
+  "bio": [
+   "Fils du peintre Pierre-Auguste Renoir, blessé à la jambe pendant la Première Guerre mondiale, il se tourne vers le cinéma dans les années 1920. Avec *La Chienne*, *Boudu sauvé des eaux* ou *La Grande Illusion*, il devient dans les années 1930 l’un des plus grands cinéastes français.",
+   "En 1939, *La Règle du jeu* est huée à sa sortie, puis mutilée : il faudra attendre la fin des années 1950 pour le voir reconstitué et reconnu comme un chef-d’œuvre. Exilé aux États-Unis pendant la guerre, il tourne ensuite en Inde (*Le Fleuve*) avant de revenir en France avec *French Cancan*."
+  ],
+  "idees": [
+   "Chacun a ses raisons : aucun personnage n’est tout à fait un salaud, ni tout à fait un héros.",
+   "Les barrières sociales existent, mais l’humanité les traverse, du château à la cuisine.",
+   "Un film vit de ses acteurs, de leurs gestes et de leurs hésitations, plus que d’un plan trop calculé."
+  ],
+  "style": [
+   "Des plans longs et une caméra qui se déplace pour suivre plusieurs personnages à la fois.",
+   "La profondeur de champ : l’action se joue au premier plan comme à l’arrière-plan.",
+   "Du son direct, des décors naturels et une part laissée à l’improvisation."
+  ],
+  "commencer": [
+   {
+    "t": "La Grande Illusion",
+    "a": 1937,
+    "pourquoi": "Des prisonniers de guerre de la Première Guerre mondiale, par-delà les classes et les nationalités."
+   },
+   {
+    "t": "La Règle du jeu",
+    "a": 1939,
+    "pourquoi": "Une fête dans un château, drôle puis tragique : son film le plus célèbre."
+   },
+   {
+    "t": "French Cancan",
+    "a": 1955,
+    "pourquoi": "La naissance du Moulin-Rouge, en couleurs éclatantes."
+   }
+  ],
+  "anecdote": "Dans *La Règle du jeu*, il joue lui-même Octave, l’ami bavard et mélancolique, qui prononce la célèbre phrase sur « tout le monde a ses raisons ».",
+  "ph": "tmdb/person-11528.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "fritz-lang",
+  "nom": "Fritz Lang",
+  "p": "allemand",
+  "vie": "1890 – 1976",
+  "accroche": "L’architecte des ombres, de *Metropolis* à *M le maudit*.",
+  "bio": [
+   "Né à Vienne, Fritz Lang devient dans les années 1920 une figure majeure du cinéma muet allemand, avec le feuilleton criminel *Docteur Mabuse, le joueur*, le diptyque des *Nibelungen*, puis *Metropolis* (1927), vaste fable futuriste.",
+   "Son premier film parlant, *M le maudit* (1931), met en scène la traque d’un assassin d’enfants par la police et par le milieu. Après l’arrivée des nazis au pouvoir, il quitte l’Allemagne en 1933 et poursuit sa carrière aux États-Unis, où il signe des films noirs, avant un dernier retour allemand à la fin des années 1950."
+  ],
+  "idees": [
+   "Le destin est un piège : les personnages tentent d’y échapper et s’y enferrent.",
+   "La foule peut devenir une machine, autant que la ville ou l’usine.",
+   "La justice et la vengeance se confondent facilement, et personne n’a les mains propres."
+  ],
+  "style": [
+   "Des cadres très composés, géométriques, où le décor écrase les individus.",
+   "Un contraste appuyé entre lumière et ombre, héritage de l’expressionnisme.",
+   "Un montage rigoureux qui fait parler les objets : une clé, un ballon, une horloge."
+  ],
+  "commencer": [
+   {
+    "t": "Metropolis",
+    "a": 1927,
+    "pourquoi": "La ville du futur et la révolte des ouvriers, un monument du muet."
+   },
+   {
+    "t": "M le maudit",
+    "a": 1931,
+    "pourquoi": "Un thriller étonnamment moderne, avec Peter Lorre."
+   },
+   {
+    "t": "Règlement de comptes",
+    "a": 1953,
+    "pourquoi": "Un film noir américain très dur, sur la vengeance d’un policier."
+   }
+  ],
+  "anecdote": "*Metropolis* fut un tel gouffre financier pour le studio qui le produisait que le film a été raccourci ; une copie plus complète a été retrouvée à Buenos Aires en 2008.",
+  "ph": "tmdb/person-68.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "wilder",
+  "nom": "Billy Wilder",
+  "p": "hollywood",
+  "vie": "1906 – 2002",
+  "accroche": "Le roi de la comédie américaine, drôle, mordant et jamais dupe.",
+  "bio": [
+   "Né en Galicie, alors en Autriche-Hongrie, Billy Wilder est journaliste à Vienne puis à Berlin, avant de devenir scénariste. Juif, il quitte l’Allemagne en 1933, passe par Paris et arrive à Hollywood en 1934. Des proches resteront en Europe et périront dans la Shoah.",
+   "Il y devient réalisateur au début des années 1940 et passe avec aisance du film noir (*Assurance sur la mort*, *Boulevard du crépuscule*) à la comédie (*Sept ans de réflexion*, *Certains l’aiment chaud*, *La Garçonnière*). Il écrit presque toujours ses scénarios, longtemps avec Charles Brackett, puis avec I. A. L. Diamond."
+  ],
+  "idees": [
+   "Le rire marche mieux quand il cache une blessure ou une critique sociale.",
+   "Chacun triche un peu avec la vérité, à cause de l’argent, du désir ou de la peur.",
+   "Un bon scénario, avec des dialogues précis, fait presque tout le film."
+  ],
+  "style": [
+   "Une mise en scène discrète, au service des répliques et des acteurs.",
+   "Des dialogues rapides, pleins de sous-entendus et de formules cinglantes.",
+   "Un ton qui bascule du rire à l’amertume sans prévenir."
+  ],
+  "commencer": [
+   {
+    "t": "Certains l’aiment chaud",
+    "a": 1959,
+    "pourquoi": "Deux musiciens déguisés en femmes pour fuir la mafia : une comédie culte."
+   },
+   {
+    "t": "La Garçonnière",
+    "a": 1960,
+    "pourquoi": "Un petit employé, ses supérieurs et une ascensoriste, entre comédie et chronique sociale."
+   },
+   {
+    "t": "Boulevard du crépuscule",
+    "a": 1950,
+    "pourquoi": "Une ancienne gloire du muet et un scénariste fauché, un noir hollywoodien sur Hollywood."
+   }
+  ],
+  "anecdote": "*Certains l’aiment chaud* est en noir et blanc car, lors des essais en couleurs, le maquillage de Tony Curtis et de Jack Lemmon déguisés en femmes virait au vert.",
+  "ph": "tmdb/person-3146.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "leone",
+  "nom": "Sergio Leone",
+  "p": "italien",
+  "vie": "1929 – 1989",
+  "accroche": "L’Italien qui a réinventé le western avec des silences, des regards et de la poussière.",
+  "bio": [
+   "Né à Rome, fils d’un réalisateur et d’une actrice du muet, Sergio Leone fait ses classes comme assistant sur des productions tournées à Cinecittà. Il passe à la réalisation avec des péplums, puis signe en 1964 *Pour une poignée de dollars*, tourné en Espagne et librement inspiré de *Yojimbo* de Kurosawa.",
+   "Avec Clint Eastwood et la musique d’Ennio Morricone, il lance le « western spaghetti » : *Et pour quelques dollars de plus*, *Le Bon, la Brute et le Truand*, puis *Il était une fois dans l’Ouest*. Son dernier film, *Il était une fois en Amérique* (1984), est une fresque sur le gangstérisme à New York."
+  ],
+  "idees": [
+   "Le western est un mythe que l’on peut regarder avec ironie et nostalgie.",
+   "La violence est autant dans l’attente que dans le coup de feu.",
+   "Le temps du cinéma peut être étiré jusqu’à devenir une émotion."
+  ],
+  "style": [
+   "Des plans très larges sur les paysages, puis des gros plans extrêmes sur les yeux.",
+   "Des duels filmés comme des opéras, longuement, sans presque de paroles.",
+   "Une musique qui accompagne les personnages comme un chant."
+  ],
+  "commencer": [
+   {
+    "t": "Le Bon, la Brute et le Truand",
+    "a": 1966,
+    "pourquoi": "Trois hommes à la recherche d’un trésor pendant la guerre de Sécession, avec un duel final légendaire."
+   },
+   {
+    "t": "Il était une fois dans l’Ouest",
+    "a": 1968,
+    "pourquoi": "Le western le plus ample et le plus mélancolique de Leone."
+   },
+   {
+    "t": "Pour une poignée de dollars",
+    "a": 1964,
+    "pourquoi": "Le film qui a tout lancé."
+   }
+  ],
+  "anecdote": "*Pour une poignée de dollars* ressemblait tellement à *Yojimbo* que les producteurs japonais ont réclamé des droits : l’affaire s’est réglée par un accord.",
+  "ph": "tmdb/person-4385.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "demy",
+  "nom": "Jacques Demy",
+  "p": "francais",
+  "vie": "1931 – 1990",
+  "accroche": "Le cinéaste qui a fait chanter les Français sous des couleurs de bonbon.",
+  "bio": [
+   "Né à Pont-Château (Loire-Atlantique) et grandi à Nantes, Jacques Demy se forme au cinéma, notamment auprès du cinéaste d’animation Paul Grimault, puis débute avec *Lola* (1961), hommage à Max Ophuls, dans la mouvance de la Nouvelle Vague. Il épouse la cinéaste Agnès Varda en 1962.",
+   "Avec *Les Parapluies de Cherbourg*, Palme d’or à Cannes en 1964, il invente un film entièrement chanté, sur une musique de Michel Legrand. Il enchaîne avec *Les Demoiselles de Rochefort*, *Peau d’âne* et, dans les années 1980, *Une chambre en ville*."
+  ],
+  "idees": [
+   "L’amour est une promesse fragile que le temps, la guerre ou la distance déchirent.",
+   "Le quotidien peut devenir une chanson, et la tristesse peut être très colorée.",
+   "Ses personnages se croisent d’un film à l’autre, comme dans un petit monde à lui."
+  ],
+  "style": [
+   "Des dialogues entièrement chantés, sur les musiques de Michel Legrand.",
+   "Des décors peints et des couleurs vives : façades roses, bleues, jaunes.",
+   "Des chassés-croisés amoureux, où l’on se rate de peu."
+  ],
+  "commencer": [
+   {
+    "t": "Les Parapluies de Cherbourg",
+    "a": 1964,
+    "pourquoi": "Une histoire d’amour chantée du début à la fin, avec Catherine Deneuve."
+   },
+   {
+    "t": "Les Demoiselles de Rochefort",
+    "a": 1967,
+    "pourquoi": "Deux sœurs jumelles, une fête foraine et une comédie musicale lumineuse."
+   },
+   {
+    "t": "Lola",
+    "a": 1961,
+    "pourquoi": "Son premier film, en noir et blanc, une chronique amoureuse à Nantes."
+   }
+  ],
+  "anecdote": "Pour *Les Demoiselles de Rochefort*, la ville de Rochefort a été repeinte et Gene Kelly est venu danser dans le film.",
+  "ph": "tmdb/person-24882.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "sciamma",
+  "nom": "Céline Sciamma",
+  "p": "francais",
+  "vie": "née en 1978",
+  "accroche": "La cinéaste du regard, de l’adolescence et de l’intimité des filles.",
+  "bio": [
+   "Née à Pontoise, Céline Sciamma étudie le scénario à la Fémis. Son premier film, *Naissance des pieuvres* (2007), suit trois adolescentes autour de la natation synchronisée. Viennent ensuite *Tomboy* (2011), sur une enfant qui se fait passer pour un garçon, puis *Bande de filles* (2014).",
+   "Elle connaît un grand succès international avec *Portrait de la jeune fille en feu* (2019), récompensé du prix du scénario à Cannes, puis tourne *Petite Maman* (2021). Elle écrit aussi pour d’autres, notamment le film d’animation *Ma vie de Courgette*."
+  ],
+  "idees": [
+   "Le cinéma doit montrer l’enfance et l’adolescence des filles avec sérieux et justesse.",
+   "Regarder est un acte qui crée des liens, du désir et de l’égalité.",
+   "L’identité n’est pas figée : on peut l’essayer, la jouer, la changer."
+  ],
+  "style": [
+   "Des cadres précis et sobres, peu de dialogues, beaucoup de silences.",
+   "Des plans fixes et des gros plans sur les visages et les mains.",
+   "Des acteurs souvent non professionnels ou débutants."
+  ],
+  "commencer": [
+   {
+    "t": "Portrait de la jeune fille en feu",
+    "a": 2019,
+    "pourquoi": "Une peintre et son modèle, en Bretagne au XVIIIe siècle."
+   },
+   {
+    "t": "Tomboy",
+    "a": 2011,
+    "pourquoi": "Un été, une enfant et un secret, filmés au plus près."
+   },
+   {
+    "t": "Petite Maman",
+    "a": 2021,
+    "pourquoi": "Un conte discret, d’à peine une heure et demie, entre une fillette et sa mère."
+   }
+  ],
+  "anecdote": "Dans *Portrait de la jeune fille en feu*, il n’y a presque pas de musique : on n’entend notamment qu’un chant de femmes et un extrait des *Quatre Saisons* de Vivaldi.",
+  "ph": "tmdb/person-68813.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "bigelow",
+  "nom": "Kathryn Bigelow",
+  "p": "hollywood",
+  "vie": "née en 1951",
+  "accroche": "La reine du film d’action, première femme oscarisée pour une mise en scène.",
+  "bio": [
+   "Née en Californie, Kathryn Bigelow étudie la peinture à San Francisco avant de passer par l’école de cinéma de l’Université Columbia, à New York. Elle réalise un film de vampires, *Aux frontières de l’aube*, puis un film policier, *Blue Steel*, et s’impose avec *Point Break* (1991).",
+   "Avec *Démineurs* (2008), plongée dans la guerre d’Irak, elle devient la première femme à recevoir l’Oscar de la meilleure réalisation. Elle poursuit avec *Zero Dark Thirty*, sur la traque d’Oussama Ben Laden, puis *Detroit*."
+  ],
+  "idees": [
+   "La violence fascine et fait peur, et le cinéma peut aider à comprendre pourquoi.",
+   "Les hommes de ses films vivent par le risque, l’adrénaline ou le devoir.",
+   "Une action physique peut porter une réflexion morale et politique."
+  ],
+  "style": [
+   "Une caméra nerveuse, souvent à l’épaule, au cœur de l’action.",
+   "Des scènes d’action lisibles, très physiques, avec de vrais cascadeurs.",
+   "Un montage au service de la tension, sur la durée."
+  ],
+  "commencer": [
+   {
+    "t": "Point Break",
+    "a": 1991,
+    "pourquoi": "Un agent du FBI infiltre une bande de surfeurs voleurs de banques."
+   },
+   {
+    "t": "Démineurs",
+    "a": 2008,
+    "pourquoi": "Une équipe de déminage en Irak, tendue et très immersive."
+   },
+   {
+    "t": "Strange Days",
+    "a": 1995,
+    "pourquoi": "Un thriller de science-fiction visionnaire, sur les images et la mémoire."
+   }
+  ],
+  "anecdote": "*Démineurs* a été tourné en Jordanie, près de la frontière avec l’Irak, dans une chaleur écrasante.",
+  "ph": "tmdb/person-14392.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "kore-eda",
+  "nom": "Hirokazu Kore-eda",
+  "p": "japonais",
+  "vie": "né en 1962",
+  "accroche": "Le cinéaste de la famille, de ses liens fragiles et de ses silences.",
+  "bio": [
+   "Né à Tokyo, Hirokazu Kore-eda commence comme documentariste pour la télévision, avant de signer son premier long métrage de fiction, *Maborosi*, en 1995. Il se fait connaître avec *Nobody Knows* (2004), inspiré d’un fait divers : des enfants abandonnés dans un appartement de Tokyo.",
+   "Plusieurs de ses films ont été primés à Cannes : *Tel père, tel fils* (prix du jury, 2013) puis *Une affaire de famille*, Palme d’or en 2018. Il tourne aussi à l’étranger : *La Vérité* en France avec Catherine Deneuve et Juliette Binoche, *Les Bonnes Étoiles* en Corée du Sud."
+  ],
+  "idees": [
+   "La famille se choisit autant qu’elle se subit : les liens du cœur valent parfois ceux du sang.",
+   "Le deuil et l’absence continuent de vivre dans les gestes du quotidien.",
+   "Les enfants voient et comprennent plus qu’on ne croit."
+  ],
+  "style": [
+   "Une caméra discrète, des plans fixes ou d’une grande douceur, souvent comparés à ceux d’Ozu.",
+   "Une lumière naturelle et des scènes de repas ou de cuisine.",
+   "Une direction d’enfants fondée sur le jeu et l’écoute, loin d’un script appris par cœur."
+  ],
+  "commencer": [
+   {
+    "t": "Une affaire de famille",
+    "a": 2018,
+    "pourquoi": "Une famille pauvre qui vit de petits vols et accueille une enfant : sa Palme d’or."
+   },
+   {
+    "t": "Nobody Knows",
+    "a": 2004,
+    "pourquoi": "Quatre enfants livrés à eux-mêmes, d’après une histoire vraie."
+   },
+   {
+    "t": "Tel père, tel fils",
+    "a": 2013,
+    "pourquoi": "Deux familles apprennent que leurs fils ont été échangés à la naissance."
+   }
+  ],
+  "anecdote": "*Nobody Knows* a été tourné sur près d’un an, pour voir les enfants grandir pendant le film.",
+  "ph": "tmdb/person-25645.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "chahine",
+  "nom": "Youssef Chahine",
+  "p": "africain",
+  "vie": "1926 – 2008",
+  "accroche": "Le grand cinéaste égyptien, entre mélodrame, chansons et combat contre l’intolérance.",
+  "bio": [
+   "Né à Alexandrie, Youssef Chahine part étudier le théâtre aux États-Unis, à la Pasadena Playhouse, puis revient en Égypte et tourne son premier film en 1950. En 1954, il révèle Omar Sharif dans *Ciel d’enfer*. Il joue aussi lui-même dans *Gare centrale* (1958).",
+   "Cinéaste prolifique, il mêle films historiques, comédies musicales, drames politiques et récits autobiographiques, comme *Alexandrie pourquoi ?*. En 1997, le Festival de Cannes lui décerne un prix pour l’ensemble de son œuvre à l’occasion de son film *Le Destin*, consacré au philosophe Averroès."
+  ],
+  "idees": [
+   "L’intolérance religieuse et politique est un ennemi qu’il faut affronter, y compris par la fantaisie.",
+   "Alexandrie, ville de mélange, est un modèle d’ouverture.",
+   "Un cinéaste peut se raconter lui-même, sans pudeur, à travers son pays."
+  ],
+  "style": [
+   "Un mélange de genres : mélodrame, humour, danse et chanson dans le même film.",
+   "Une caméra mobile, énergique, qui aime les foules.",
+   "Des récits très personnels, où il apparaît parfois à l’écran."
+  ],
+  "commencer": [
+   {
+    "t": "Gare centrale",
+    "a": 1958,
+    "pourquoi": "Une histoire d’amour et de jalousie dans la gare du Caire, avec Chahine dans le rôle principal."
+   },
+   {
+    "t": "Alexandrie pourquoi ?",
+    "a": 1979,
+    "pourquoi": "Alexandrie en pleine Seconde Guerre mondiale, et un jeune homme qui rêve de cinéma."
+   },
+   {
+    "t": "Le Destin",
+    "a": 1997,
+    "pourquoi": "Averroès et la lutte contre l’obscurantisme, dans l’Andalousie du XIIe siècle."
+   }
+  ],
+  "anecdote": "Dans *Gare centrale*, Chahine tient lui-même le rôle de Qenaoui, un vendeur de journaux handicapé amoureux d’une vendeuse de boissons.",
+  "ph": "tmdb/person-20023.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "martel",
+  "nom": "Lucrecia Martel",
+  "p": "argentin",
+  "vie": "née en 1966",
+  "accroche": "La cinéaste du son, des chaleurs moites et des secrets de famille.",
+  "bio": [
+   "Née à Salta, dans le nord-ouest de l’Argentine, Lucrecia Martel étudie la communication à Buenos Aires, tourne des courts métrages puis son premier long, *La Ciénaga* (2001), remarqué au Festival de Berlin. Il forme avec *La Niña santa* (2004) et *La Femme sans tête* (2008) une trilogie ancrée dans sa région.",
+   "Elle adapte ensuite le roman *Zama* d’Antonio Di Benedetto (2017), récit colonial et absurde, puis signe le documentaire *Nuestra tierra* (2025), consacré au meurtre d’un leader indigène, Javier Chocobar, en 2009."
+  ],
+  "idees": [
+   "Les familles bourgeoises vivent dans un déclin que personne n’ose nommer.",
+   "L’héritage colonial structure toujours les relations sociales.",
+   "Ce qu’on n’entend pas ou ne voit pas pèse autant que ce qu’on montre."
+  ],
+  "style": [
+   "Un travail du son extraordinaire : voix lointaines, orages, murmures hors champ.",
+   "Des cadres fragmentés, où l’on ne voit pas tout.",
+   "Une atmosphère moite et inquiétante, sans effets spectaculaires."
+  ],
+  "commencer": [
+   {
+    "t": "La Ciénaga",
+    "a": 2001,
+    "pourquoi": "Un été torride dans une famille qui se délite."
+   },
+   {
+    "t": "La Femme sans tête",
+    "a": 2008,
+    "pourquoi": "Un accident de la route et un doute qui hante le film."
+   },
+   {
+    "t": "Zama",
+    "a": 2017,
+    "pourquoi": "Un fonctionnaire espagnol attend, en vain, d’être muté dans la colonie."
+   }
+  ],
+  "anecdote": "Elle dit souvent concevoir ses films d’abord par le son, et prépare ses scènes en pensant à ce qu’on entend avant ce qu’on voit.",
+  "ph": "tmdb/person-56208.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "denis",
+  "nom": "Claire Denis",
+  "p": "francais",
+  "vie": "née en 1946",
+  "accroche": "Une cinéaste des corps, du désir et des frontières, de l’Afrique à la banlieue.",
+  "bio": [
+   "Née à Paris, Claire Denis grandit en Afrique, dans plusieurs pays où son père travaille comme fonctionnaire colonial. Elle devient assistante de grands cinéastes comme Wim Wenders et Jim Jarmusch, puis signe *Chocolat* (1988), souvenir d’une enfance au Cameroun.",
+   "Sa carrière est faite de films très différents : *Beau Travail* (1999), sur des légionnaires à Djibouti, *Trouble Every Day*, *35 rhums*, *White Material*, *High Life* en science-fiction, puis *Avec amour et acharnement* (2022), récompensé à Berlin pour sa mise en scène."
+  ],
+  "idees": [
+   "Le désir et la peur passent d’abord par le corps.",
+   "Les traces du passé colonial hantent les vies d’aujourd’hui.",
+   "Les liens familiaux sont aussi beaux qu’étouffants."
+  ],
+  "style": [
+   "Un récit par fragments, sans tout expliquer.",
+   "Une caméra qui regarde les corps de près, avec une grande sensualité.",
+   "De la musique très présente, notamment celle du groupe Tindersticks."
+  ],
+  "commencer": [
+   {
+    "t": "Beau Travail",
+    "a": 1999,
+    "pourquoi": "Des légionnaires, un adjudant jaloux et une danse finale inoubliable."
+   },
+   {
+    "t": "Chocolat",
+    "a": 1988,
+    "pourquoi": "Une enfance au Cameroun, entre une famille blanche et un domestique noir."
+   },
+   {
+    "t": "35 rhums",
+    "a": 2008,
+    "pourquoi": "Un père, sa fille et leurs voisins, dans un film tendre et très discret."
+   }
+  ],
+  "anecdote": "La dernière scène de *Beau Travail* est un solo de danse de Denis Lavant, sur le tube « Rhythm of the Night ».",
+  "ph": "tmdb/person-9888.jpg",
+  "phc": "TMDB"
+ },
+ {
+  "id": "apichatpong",
+  "nom": "Apichatpong Weerasethakul",
+  "p": "asiese",
+  "vie": "né en 1970",
+  "accroche": "Le cinéaste thaïlandais qui filme les esprits, le sommeil et la mémoire.",
+  "bio": [
+   "Né à Bangkok et élevé à Khon Kaen, dans le nord-est de la Thaïlande, Apichatpong Weerasethakul, surnommé Joe, étudie l’architecture puis le cinéma à Chicago. Il se fait remarquer avec *Tropical Malady* (prix du jury à Cannes en 2004), puis *Syndromes and a Century*.",
+   "Son film *Oncle Boonmee, celui qui se souvient de ses vies antérieures* reçoit la Palme d’or en 2010. En 2021, *Memoria*, tourné en Colombie avec Tilda Swinton, reçoit le prix du jury à Cannes. Il crée aussi des installations pour les musées."
+  ],
+  "idees": [
+   "Les vies passées, les esprits et les humains cohabitent naturellement.",
+   "Le sommeil et le rêve sont des manières de regarder le monde.",
+   "Les blessures politiques d’un pays se disent à demi-mot, par allusions."
+  ],
+  "style": [
+   "Des plans longs et immobiles, qui laissent le temps de regarder et d’écouter.",
+   "Des films en deux parties, qui changent de ton ou de monde à mi-parcours.",
+   "Un grand travail sur les bruits de la nature, de la jungle et de la nuit."
+  ],
+  "commencer": [
+   {
+    "t": "Oncle Boonmee, celui qui se souvient de ses vies antérieures",
+    "a": 2010,
+    "pourquoi": "Un homme malade reçoit la visite de fantômes, dans la jungle : sa Palme d’or."
+   },
+   {
+    "t": "Tropical Malady",
+    "a": 2004,
+    "pourquoi": "Une histoire d’amour qui bascule en légende de tigre-esprit."
+   },
+   {
+    "t": "Memoria",
+    "a": 2021,
+    "pourquoi": "Une femme entend un bruit sourd, en Colombie : une expérience sonore et lente."
+   }
+  ],
+  "anecdote": "*Tropical Malady* est coupé en deux : une idylle entre deux hommes, puis un soldat qui traque un esprit-tigre dans la forêt.",
+  "ph": "tmdb/person-69759.jpg",
+  "phc": "TMDB"
+ }
+]

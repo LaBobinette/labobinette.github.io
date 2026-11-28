@@ -1,0 +1,2298 @@
+{
+ "chaplin": {
+  "films": [
+   {
+    "t": "Le Kid",
+    "a": 1921
+   },
+   {
+    "t": "L’Opinion publique",
+    "a": 1923
+   },
+   {
+    "t": "La Ruée vers l’or",
+    "a": 1925
+   },
+   {
+    "t": "Le Cirque",
+    "a": 1928
+   },
+   {
+    "t": "Les Lumières de la ville",
+    "a": 1931
+   },
+   {
+    "t": "Les Temps modernes",
+    "a": 1936
+   },
+   {
+    "t": "Le Dictateur",
+    "a": 1940
+   },
+   {
+    "t": "Monsieur Verdoux",
+    "a": 1947
+   },
+   {
+    "t": "Les Feux de la rampe",
+    "a": 1952
+   },
+   {
+    "t": "Un roi à New York",
+    "a": 1957
+   },
+   {
+    "t": "La Comtesse de Hong-Kong",
+    "a": 1967
+   }
+  ],
+  "video": {
+   "id": "J3Pl-qvA1X8",
+   "titre": "Charlie Chaplin's Honorary Award | 44th Oscars (1972)",
+   "chaine": "Oscars",
+   "duree": 310
+  },
+  "tmdb": 13848
+ },
+ "hitchcock": {
+  "films": [
+   {
+    "t": "Les 39 Marches",
+    "a": 1935
+   },
+   {
+    "t": "Une femme disparaît",
+    "a": 1938
+   },
+   {
+    "t": "Rebecca",
+    "a": 1940
+   },
+   {
+    "t": "Soupçons",
+    "a": 1941
+   },
+   {
+    "t": "La Corde",
+    "a": 1948
+   },
+   {
+    "t": "L’Inconnu du Nord-Express",
+    "a": 1951
+   },
+   {
+    "t": "Fenêtre sur cour",
+    "a": 1954
+   },
+   {
+    "t": "Sueurs froides",
+    "a": 1958
+   },
+   {
+    "t": "La Mort aux trousses",
+    "a": 1959
+   },
+   {
+    "t": "Psychose",
+    "a": 1960
+   },
+   {
+    "t": "Les Oiseaux",
+    "a": 1963
+   }
+  ],
+  "video": {
+   "id": "QxBJ3F_GxOY",
+   "titre": "Apostrophes : François Truffaut raconte Alfred Hitchcock | Archive INA",
+   "chaine": "INA Culture",
+   "duree": 815
+  },
+  "tmdb": 2636
+ },
+ "welles": {
+  "films": [
+   {
+    "t": "Citizen Kane",
+    "a": 1941
+   },
+   {
+    "t": "La Splendeur des Amberson",
+    "a": 1942
+   },
+   {
+    "t": "La Dame de Shanghai",
+    "a": 1947
+   },
+   {
+    "t": "Macbeth",
+    "a": 1948
+   },
+   {
+    "t": "Othello",
+    "a": 1951
+   },
+   {
+    "t": "La Soif du mal",
+    "a": 1958
+   },
+   {
+    "t": "Le Procès",
+    "a": 1962
+   },
+   {
+    "t": "Falstaff",
+    "a": 1965
+   },
+   {
+    "t": "Vérités et mensonges",
+    "a": 1973
+   }
+  ],
+  "video": {
+   "id": "oAVjvuMVEJU",
+   "titre": "Orson Welles par Peter Bogdanovich | Jamais sur vos écrans (bonus)",
+   "chaine": "Créations originales - Forum des images",
+   "duree": 292
+  },
+  "tmdb": 40
+ },
+ "kurosawa": {
+  "films": [
+   {
+    "t": "Rashōmon",
+    "a": 1950
+   },
+   {
+    "t": "Vivre",
+    "a": 1952
+   },
+   {
+    "t": "Les Sept Samouraïs",
+    "a": 1954
+   },
+   {
+    "t": "Le Château de l’araignée",
+    "a": 1957
+   },
+   {
+    "t": "La Forteresse cachée",
+    "a": 1958
+   },
+   {
+    "t": "Yojimbo",
+    "a": 1961
+   },
+   {
+    "t": "Entre le ciel et l’enfer",
+    "a": 1963
+   },
+   {
+    "t": "Barberousse",
+    "a": 1965
+   },
+   {
+    "t": "Dersou Ouzala",
+    "a": 1975
+   },
+   {
+    "t": "Kagemusha",
+    "a": 1980
+   },
+   {
+    "t": "Ran",
+    "a": 1985
+   }
+  ],
+  "video": {
+   "id": "AJcIvSsGXCE",
+   "titre": "Akira Kurosawa - Spécial Cinéma (1985)",
+   "chaine": "RTS Archives",
+   "duree": 739
+  },
+  "tmdb": 5026
+ },
+ "ozu": {
+  "films": [
+   {
+    "t": "Gosses de Tokyo",
+    "a": 1932
+   },
+   {
+    "t": "Printemps tardif",
+    "a": 1949
+   },
+   {
+    "t": "Été précoce",
+    "a": 1951
+   },
+   {
+    "t": "Le Goût du riz au thé vert",
+    "a": 1952
+   },
+   {
+    "t": "Voyage à Tokyo",
+    "a": 1953
+   },
+   {
+    "t": "Fleurs d’équinoxe",
+    "a": 1958
+   },
+   {
+    "t": "Bonjour",
+    "a": 1959
+   },
+   {
+    "t": "Herbes flottantes",
+    "a": 1959
+   },
+   {
+    "t": "Fin d’automne",
+    "a": 1960
+   },
+   {
+    "t": "Le Goût du saké",
+    "a": 1962
+   }
+  ],
+  "video": {
+   "id": "s5P22nEmF3k",
+   "titre": "Ozu in Color - TCM x Every Frame a Painting | TCM Originals",
+   "chaine": "Turner Classic Movies",
+   "duree": 627
+  },
+  "tmdb": 95501
+ },
+ "bergman": {
+  "films": [
+   {
+    "t": "Monika",
+    "a": 1953
+   },
+   {
+    "t": "Sourires d’une nuit d’été",
+    "a": 1955
+   },
+   {
+    "t": "Le Septième Sceau",
+    "a": 1957
+   },
+   {
+    "t": "Les Fraises sauvages",
+    "a": 1957
+   },
+   {
+    "t": "La Source",
+    "a": 1960
+   },
+   {
+    "t": "Le Silence",
+    "a": 1963
+   },
+   {
+    "t": "Persona",
+    "a": 1966
+   },
+   {
+    "t": "Cris et chuchotements",
+    "a": 1972
+   },
+   {
+    "t": "Scènes de la vie conjugale",
+    "a": 1973
+   },
+   {
+    "t": "Sonate d’automne",
+    "a": 1978
+   },
+   {
+    "t": "Fanny et Alexandre",
+    "a": 1982
+   }
+  ],
+  "video": {
+   "id": "ifSSOUS0Vo4",
+   "titre": "Ingmar Bergman on 'Wild Strawberries' and His Most Beautiful Close-Up | The Dick Cavett Show",
+   "chaine": "The Dick Cavett Show",
+   "duree": 422
+  },
+  "tmdb": 6648
+ },
+ "fellini": {
+  "films": [
+   {
+    "t": "Les Vitelloni",
+    "a": 1953
+   },
+   {
+    "t": "La Strada",
+    "a": 1954
+   },
+   {
+    "t": "Les Nuits de Cabiria",
+    "a": 1957
+   },
+   {
+    "t": "La Dolce Vita",
+    "a": 1960
+   },
+   {
+    "t": "Huit et demi",
+    "a": 1963
+   },
+   {
+    "t": "Juliette des esprits",
+    "a": 1965
+   },
+   {
+    "t": "Fellini Satyricon",
+    "a": 1969
+   },
+   {
+    "t": "Roma",
+    "a": 1972
+   },
+   {
+    "t": "Amarcord",
+    "a": 1973
+   },
+   {
+    "t": "Et vogue le navire",
+    "a": 1983
+   },
+   {
+    "t": "Ginger et Fred",
+    "a": 1986
+   }
+  ],
+  "video": {
+   "id": "6fuC-07-KEQ",
+   "titre": "C'était quoi Federico Fellini ? - Blow Up - ARTE",
+   "chaine": "Blow Up, l'actualité du cinéma (ou presque) - ARTE",
+   "duree": 1089
+  },
+  "tmdb": 4415
+ },
+ "truffaut": {
+  "films": [
+   {
+    "t": "Les Quatre Cents Coups",
+    "a": 1959
+   },
+   {
+    "t": "Tirez sur le pianiste",
+    "a": 1960
+   },
+   {
+    "t": "Jules et Jim",
+    "a": 1962
+   },
+   {
+    "t": "La Peau douce",
+    "a": 1964
+   },
+   {
+    "t": "Fahrenheit 451",
+    "a": 1966
+   },
+   {
+    "t": "Baisers volés",
+    "a": 1968
+   },
+   {
+    "t": "L’Enfant sauvage",
+    "a": 1970
+   },
+   {
+    "t": "La Nuit américaine",
+    "a": 1973
+   },
+   {
+    "t": "L’Argent de poche",
+    "a": 1976
+   },
+   {
+    "t": "L’Homme qui aimait les femmes",
+    "a": 1977
+   },
+   {
+    "t": "La Chambre verte",
+    "a": 1978
+   },
+   {
+    "t": "Le Dernier Métro",
+    "a": 1980
+   }
+  ],
+  "video": {
+   "id": "pJqSzI9mfqg",
+   "titre": "François Truffaut \"Je n'ai jamais fait de films pessimistes\" | Archive INA",
+   "chaine": "INA Culture",
+   "duree": 258
+  },
+  "tmdb": 1650
+ },
+ "godard": {
+  "films": [
+   {
+    "t": "À bout de souffle",
+    "a": 1960
+   },
+   {
+    "t": "Vivre sa vie",
+    "a": 1962
+   },
+   {
+    "t": "Le Mépris",
+    "a": 1963
+   },
+   {
+    "t": "Bande à part",
+    "a": 1964
+   },
+   {
+    "t": "Pierrot le fou",
+    "a": 1965
+   },
+   {
+    "t": "Masculin féminin",
+    "a": 1966
+   },
+   {
+    "t": "2 ou 3 choses que je sais d’elle",
+    "a": 1967
+   },
+   {
+    "t": "Week-end",
+    "a": 1967
+   },
+   {
+    "t": "Sauve qui peut (la vie)",
+    "a": 1980
+   },
+   {
+    "t": "Adieu au langage",
+    "a": 2014
+   },
+   {
+    "t": "Le Livre d’image",
+    "a": 2018
+   }
+  ],
+  "citation": {
+   "txt": "La photographie, c’est la vérité, et le cinéma, c’est vingt-quatre fois la vérité par seconde.",
+   "src": "Jean-Luc Godard, *Le Petit Soldat* (1960), réplique du personnage de Bruno Forestier"
+  },
+  "video": {
+   "id": "3OurCLj42HM",
+   "titre": "Jean-Luc Godard en 9 minutes - Blow Up - ARTE",
+   "chaine": "Blow Up, l'actualité du cinéma (ou presque) - ARTE",
+   "duree": 700
+  },
+  "tmdb": 3776
+ },
+ "varda": {
+  "films": [
+   {
+    "t": "La Pointe courte",
+    "a": 1955
+   },
+   {
+    "t": "Cléo de 5 à 7",
+    "a": 1962
+   },
+   {
+    "t": "Le Bonheur",
+    "a": 1965
+   },
+   {
+    "t": "Daguerréotypes",
+    "a": 1976
+   },
+   {
+    "t": "L’une chante, l’autre pas",
+    "a": 1977
+   },
+   {
+    "t": "Sans toit ni loi",
+    "a": 1985
+   },
+   {
+    "t": "Jacquot de Nantes",
+    "a": 1991
+   },
+   {
+    "t": "Les Glaneurs et la Glaneuse",
+    "a": 2000
+   },
+   {
+    "t": "Les Plages d’Agnès",
+    "a": 2008
+   },
+   {
+    "t": "Visages villages",
+    "a": 2017
+   },
+   {
+    "t": "Varda par Agnès",
+    "a": 2019
+   }
+  ],
+  "citation": {
+   "txt": "Si on ouvrait les gens, on trouverait des paysages. Moi, si on m’ouvrait, on trouverait des plages.",
+   "src": "Agnès Varda, *Les Plages d’Agnès* (2008), en voix off"
+  },
+  "video": {
+   "id": "TgsOW69JmvA",
+   "titre": "Agnès Varda en 7 minutes - Blow Up - ARTE",
+   "chaine": "Blow Up, l'actualité du cinéma (ou presque) - ARTE",
+   "duree": 543
+  },
+  "tmdb": 6817
+ },
+ "kubrick": {
+  "films": [
+   {
+    "t": "L’Ultime Razzia",
+    "a": 1956
+   },
+   {
+    "t": "Les Sentiers de la gloire",
+    "a": 1957
+   },
+   {
+    "t": "Spartacus",
+    "a": 1960
+   },
+   {
+    "t": "Lolita",
+    "a": 1962
+   },
+   {
+    "t": "Docteur Folamour",
+    "a": 1964
+   },
+   {
+    "t": "2001, l’Odyssée de l’espace",
+    "a": 1968
+   },
+   {
+    "t": "Orange mécanique",
+    "a": 1971
+   },
+   {
+    "t": "Barry Lyndon",
+    "a": 1975
+   },
+   {
+    "t": "Shining",
+    "a": 1980
+   },
+   {
+    "t": "Full Metal Jacket",
+    "a": 1987
+   },
+   {
+    "t": "Eyes Wide Shut",
+    "a": 1999
+   }
+  ],
+  "video": {
+   "id": "LRA-FbH1BGY",
+   "titre": "Stanley Kubrick tout en images - Blow Up - ARTE",
+   "chaine": "Blow Up, l'actualité du cinéma (ou presque) - ARTE",
+   "duree": 423
+  },
+  "tmdb": 240
+ },
+ "tarkovski": {
+  "films": [
+   {
+    "t": "L’Enfance d’Ivan",
+    "a": 1962
+   },
+   {
+    "t": "Andreï Roublev",
+    "a": 1966
+   },
+   {
+    "t": "Solaris",
+    "a": 1972
+   },
+   {
+    "t": "Le Miroir",
+    "a": 1975
+   },
+   {
+    "t": "Stalker",
+    "a": 1979
+   },
+   {
+    "t": "Nostalghia",
+    "a": 1983
+   },
+   {
+    "t": "Le Sacrifice",
+    "a": 1986
+   }
+  ],
+  "video": {
+   "id": "m8R2zEa5b3E",
+   "titre": "Face à l'Histoire : Andreï Tarkovski - Blow Up - ARTE",
+   "chaine": "Blow Up, l'actualité du cinéma (ou presque) - ARTE",
+   "duree": 681
+  },
+  "tmdb": 8452
+ },
+ "scorsese": {
+  "films": [
+   {
+    "t": "Mean Streets",
+    "a": 1973
+   },
+   {
+    "t": "Taxi Driver",
+    "a": 1976
+   },
+   {
+    "t": "Raging Bull",
+    "a": 1980
+   },
+   {
+    "t": "Les Affranchis",
+    "a": 1990
+   },
+   {
+    "t": "Le Temps de l’innocence",
+    "a": 1993
+   },
+   {
+    "t": "Casino",
+    "a": 1995
+   },
+   {
+    "t": "Gangs of New York",
+    "a": 2002
+   },
+   {
+    "t": "Les Infiltrés",
+    "a": 2006
+   },
+   {
+    "t": "Shutter Island",
+    "a": 2010
+   },
+   {
+    "t": "Le Loup de Wall Street",
+    "a": 2013
+   },
+   {
+    "t": "Silence",
+    "a": 2016
+   },
+   {
+    "t": "The Irishman",
+    "a": 2019
+   },
+   {
+    "t": "Killers of the Flower Moon",
+    "a": 2023
+   }
+  ],
+  "video": {
+   "id": "I90ZluYvHic",
+   "titre": "Martin Scorsese on the Importance of Visual Literacy",
+   "chaine": "Edutopia",
+   "duree": 644
+  },
+  "tmdb": 1032
+ },
+ "spielberg": {
+  "films": [
+   {
+    "t": "Duel",
+    "a": 1971
+   },
+   {
+    "t": "Les Dents de la mer",
+    "a": 1975
+   },
+   {
+    "t": "Rencontres du troisième type",
+    "a": 1977
+   },
+   {
+    "t": "Les Aventuriers de l’arche perdue",
+    "a": 1981
+   },
+   {
+    "t": "E.T. l’extra-terrestre",
+    "a": 1982
+   },
+   {
+    "t": "La Couleur pourpre",
+    "a": 1985
+   },
+   {
+    "t": "Jurassic Park",
+    "a": 1993
+   },
+   {
+    "t": "La Liste de Schindler",
+    "a": 1993
+   },
+   {
+    "t": "Il faut sauver le soldat Ryan",
+    "a": 1998
+   },
+   {
+    "t": "Minority Report",
+    "a": 2002
+   },
+   {
+    "t": "Arrête-moi si tu peux",
+    "a": 2002
+   },
+   {
+    "t": "Munich",
+    "a": 2005
+   },
+   {
+    "t": "Lincoln",
+    "a": 2012
+   },
+   {
+    "t": "The Fabelmans",
+    "a": 2022
+   }
+  ],
+  "video": {
+   "id": "19Zj-XaFANU",
+   "titre": "Interview de Steven Spielberg « E.T. l'extra terrestre » | Archive INA",
+   "chaine": "INA Culture",
+   "duree": 270
+  },
+  "tmdb": 488
+ },
+ "coppola": {
+  "films": [
+   {
+    "t": "Le Parrain",
+    "a": 1972
+   },
+   {
+    "t": "Conversation secrète",
+    "a": 1974
+   },
+   {
+    "t": "Le Parrain, 2e partie",
+    "a": 1974
+   },
+   {
+    "t": "Apocalypse Now",
+    "a": 1979
+   },
+   {
+    "t": "Coup de cœur",
+    "a": 1982
+   },
+   {
+    "t": "Rusty James",
+    "a": 1983
+   },
+   {
+    "t": "Cotton Club",
+    "a": 1984
+   },
+   {
+    "t": "Peggy Sue s’est mariée",
+    "a": 1986
+   },
+   {
+    "t": "Le Parrain, 3e partie",
+    "a": 1990
+   },
+   {
+    "t": "Dracula",
+    "a": 1992
+   },
+   {
+    "t": "Megalopolis",
+    "a": 2024
+   }
+  ],
+  "citation": {
+   "txt": "Mon film n’est pas un film sur le Vietnam : il est le Vietnam.",
+   "src": "Francis Ford Coppola, conférence de presse à Cannes, mai 1979 (traduction de la formule « My film is not about Vietnam, it is Vietnam »)"
+  },
+  "video": {
+   "id": "1XGCR1mmrEU",
+   "titre": "Francis Ford Coppola - Spécial Cinéma (1979)",
+   "chaine": "RTS Archives",
+   "duree": 917
+  },
+  "tmdb": 1776
+ },
+ "lynch": {
+  "films": [
+   {
+    "t": "Eraserhead",
+    "a": 1977
+   },
+   {
+    "t": "Elephant Man",
+    "a": 1980
+   },
+   {
+    "t": "Dune",
+    "a": 1984
+   },
+   {
+    "t": "Blue Velvet",
+    "a": 1986
+   },
+   {
+    "t": "Sailor et Lula",
+    "a": 1990
+   },
+   {
+    "t": "Twin Peaks: Fire Walk with Me",
+    "a": 1992
+   },
+   {
+    "t": "Lost Highway",
+    "a": 1997
+   },
+   {
+    "t": "Une histoire vraie",
+    "a": 1999
+   },
+   {
+    "t": "Mulholland Drive",
+    "a": 2001
+   },
+   {
+    "t": "Inland Empire",
+    "a": 2006
+   }
+  ],
+  "video": {
+   "id": "oaKLTZwoJQU",
+   "titre": "C'était quoi David Lynch ? - Blow Up - ARTE",
+   "chaine": "Blow Up, l'actualité du cinéma (ou presque) - ARTE",
+   "duree": 879
+  },
+  "tmdb": 5602
+ },
+ "wong-kar-wai": {
+  "films": [
+   {
+    "t": "Nos années sauvages",
+    "a": 1990
+   },
+   {
+    "t": "Les Cendres du temps",
+    "a": 1994
+   },
+   {
+    "t": "Chungking Express",
+    "a": 1994
+   },
+   {
+    "t": "Les Anges déchus",
+    "a": 1995
+   },
+   {
+    "t": "Happy Together",
+    "a": 1997
+   },
+   {
+    "t": "In the Mood for Love",
+    "a": 2000
+   },
+   {
+    "t": "2046",
+    "a": 2004
+   },
+   {
+    "t": "My Blueberry Nights",
+    "a": 2007
+   },
+   {
+    "t": "The Grandmaster",
+    "a": 2013
+   }
+  ],
+  "video": {
+   "id": "ZMDOMr9m6pg",
+   "titre": "A Talk with Wong Kar Wai and Matthew Weiner",
+   "chaine": "Oscars",
+   "duree": 699
+  },
+  "tmdb": 12453
+ },
+ "miyazaki": {
+  "films": [
+   {
+    "t": "Le Château de Cagliostro",
+    "a": 1979
+   },
+   {
+    "t": "Nausicaä de la vallée du vent",
+    "a": 1984
+   },
+   {
+    "t": "Le Château dans le ciel",
+    "a": 1986
+   },
+   {
+    "t": "Mon voisin Totoro",
+    "a": 1988
+   },
+   {
+    "t": "Kiki la petite sorcière",
+    "a": 1989
+   },
+   {
+    "t": "Porco Rosso",
+    "a": 1992
+   },
+   {
+    "t": "Princesse Mononoké",
+    "a": 1997
+   },
+   {
+    "t": "Le Voyage de Chihiro",
+    "a": 2001
+   },
+   {
+    "t": "Le Château ambulant",
+    "a": 2004
+   },
+   {
+    "t": "Ponyo sur la falaise",
+    "a": 2008
+   },
+   {
+    "t": "Le vent se lève",
+    "a": 2013
+   },
+   {
+    "t": "Le Garçon et le Héron",
+    "a": 2023
+   }
+  ],
+  "video": {
+   "id": "AFU3XB7Aqx0",
+   "titre": "Une vie : Hayao Miyazaki",
+   "chaine": "Brut",
+   "duree": 431
+  },
+  "tmdb": 608
+ },
+ "almodovar": {
+  "films": [
+   {
+    "t": "Femmes au bord de la crise de nerfs",
+    "a": 1988
+   },
+   {
+    "t": "Talons aiguilles",
+    "a": 1991
+   },
+   {
+    "t": "La Fleur de mon secret",
+    "a": 1995
+   },
+   {
+    "t": "Tout sur ma mère",
+    "a": 1999
+   },
+   {
+    "t": "Parle avec elle",
+    "a": 2002
+   },
+   {
+    "t": "La Mauvaise Éducation",
+    "a": 2004
+   },
+   {
+    "t": "Volver",
+    "a": 2006
+   },
+   {
+    "t": "Étreintes brisées",
+    "a": 2009
+   },
+   {
+    "t": "La piel que habito",
+    "a": 2011
+   },
+   {
+    "t": "Julieta",
+    "a": 2016
+   },
+   {
+    "t": "Douleur et Gloire",
+    "a": 2019
+   },
+   {
+    "t": "Madres paralelas",
+    "a": 2021
+   }
+  ],
+  "video": {
+   "id": "4gJl1wJqGXs",
+   "titre": "Pedro Almodóvar : « Le cinéma, c'est ma vie ! »",
+   "chaine": "Centre Pompidou",
+   "duree": 490
+  },
+  "tmdb": 309
+ },
+ "kiarostami": {
+  "films": [
+   {
+    "t": "Où est la maison de mon ami ?",
+    "a": 1987
+   },
+   {
+    "t": "Close-Up",
+    "a": 1990
+   },
+   {
+    "t": "Et la vie continue",
+    "a": 1992
+   },
+   {
+    "t": "Au travers des oliviers",
+    "a": 1994
+   },
+   {
+    "t": "Le Goût de la cerise",
+    "a": 1997
+   },
+   {
+    "t": "Le vent nous emportera",
+    "a": 1999
+   },
+   {
+    "t": "Ten",
+    "a": 2002
+   },
+   {
+    "t": "Shirin",
+    "a": 2008
+   },
+   {
+    "t": "Copie conforme",
+    "a": 2010
+   },
+   {
+    "t": "Like Someone in Love",
+    "a": 2012
+   }
+  ],
+  "video": {
+   "id": "neYgsuUC8pw",
+   "titre": "Final Draft: Abbas Kiarostami on Film",
+   "chaine": "IU Cinema",
+   "duree": 518
+  },
+  "tmdb": 119294
+ },
+ "bong-joon-ho": {
+  "films": [
+   {
+    "t": "Barking Dogs Never Bite",
+    "a": 2000
+   },
+   {
+    "t": "Memories of Murder",
+    "a": 2003
+   },
+   {
+    "t": "The Host",
+    "a": 2006
+   },
+   {
+    "t": "Mother",
+    "a": 2009
+   },
+   {
+    "t": "Snowpiercer, le Transperceneige",
+    "a": 2013
+   },
+   {
+    "t": "Okja",
+    "a": 2017
+   },
+   {
+    "t": "Parasite",
+    "a": 2019
+   },
+   {
+    "t": "Mickey 17",
+    "a": 2025
+   }
+  ],
+  "video": {
+   "id": "lGXgC5yWxPI",
+   "titre": "Bong Joon-ho - Le réalisateur de Parasite, qui vient de remporter 4 Oscars | Interview | Konbini",
+   "chaine": "Konbini",
+   "duree": 385
+  },
+  "tmdb": 21684
+ },
+ "park-chan-wook": {
+  "films": [
+   {
+    "t": "Joint Security Area",
+    "a": 2000
+   },
+   {
+    "t": "Sympathy for Mr. Vengeance",
+    "a": 2002
+   },
+   {
+    "t": "Old Boy",
+    "a": 2003
+   },
+   {
+    "t": "Lady Vengeance",
+    "a": 2005
+   },
+   {
+    "t": "Thirst, ceci est mon sang",
+    "a": 2009
+   },
+   {
+    "t": "Stoker",
+    "a": 2013
+   },
+   {
+    "t": "Mademoiselle",
+    "a": 2016
+   },
+   {
+    "t": "Decision to Leave",
+    "a": 2022
+   }
+  ],
+  "video": {
+   "id": "F_kUrMIRSW8",
+   "titre": "Park Chan-Wook : de \"Old Boy\" a \"Mademoiselle\", retour sur la carrière du réalisateur !",
+   "chaine": "Konbini",
+   "duree": 455
+  },
+  "tmdb": 10099
+ },
+ "tarantino": {
+  "films": [
+   {
+    "t": "Reservoir Dogs",
+    "a": 1992
+   },
+   {
+    "t": "Pulp Fiction",
+    "a": 1994
+   },
+   {
+    "t": "Jackie Brown",
+    "a": 1997
+   },
+   {
+    "t": "Kill Bill : Volume 1",
+    "a": 2003
+   },
+   {
+    "t": "Kill Bill : Volume 2",
+    "a": 2004
+   },
+   {
+    "t": "Boulevard de la mort",
+    "a": 2007
+   },
+   {
+    "t": "Inglourious Basterds",
+    "a": 2009
+   },
+   {
+    "t": "Django Unchained",
+    "a": 2012
+   },
+   {
+    "t": "Les Huit Salopards",
+    "a": 2015
+   },
+   {
+    "t": "Once Upon a Time… in Hollywood",
+    "a": 2019
+   }
+  ],
+  "video": {
+   "id": "wsegVj-jTKw",
+   "titre": "Interview de Quentin Tarantino par Augustin Trapenard",
+   "chaine": "CANAL+",
+   "duree": 795
+  },
+  "tmdb": 138
+ },
+ "nolan": {
+  "films": [
+   {
+    "t": "Following",
+    "a": 1998
+   },
+   {
+    "t": "Memento",
+    "a": 2000
+   },
+   {
+    "t": "Insomnia",
+    "a": 2002
+   },
+   {
+    "t": "Batman Begins",
+    "a": 2005
+   },
+   {
+    "t": "Le Prestige",
+    "a": 2006
+   },
+   {
+    "t": "The Dark Knight",
+    "a": 2008
+   },
+   {
+    "t": "Inception",
+    "a": 2010
+   },
+   {
+    "t": "The Dark Knight Rises",
+    "a": 2012
+   },
+   {
+    "t": "Interstellar",
+    "a": 2014
+   },
+   {
+    "t": "Dunkerque",
+    "a": 2017
+   },
+   {
+    "t": "Tenet",
+    "a": 2020
+   },
+   {
+    "t": "Oppenheimer",
+    "a": 2023
+   }
+  ],
+  "video": {
+   "id": "HLUe85q1hNM",
+   "titre": "Christopher Nolan et Cillian Murphy sont dans le Vidéo Club, pour la sortie d'Oppenheimer",
+   "chaine": "Konbini",
+   "duree": 1163
+  },
+  "tmdb": 525
+ },
+ "villeneuve": {
+  "films": [
+   {
+    "t": "Un 32 août sur terre",
+    "a": 1998
+   },
+   {
+    "t": "Maelström",
+    "a": 2000
+   },
+   {
+    "t": "Polytechnique",
+    "a": 2009
+   },
+   {
+    "t": "Incendies",
+    "a": 2010
+   },
+   {
+    "t": "Prisoners",
+    "a": 2013
+   },
+   {
+    "t": "Enemy",
+    "a": 2013
+   },
+   {
+    "t": "Sicario",
+    "a": 2015
+   },
+   {
+    "t": "Premier Contact",
+    "a": 2016
+   },
+   {
+    "t": "Blade Runner 2049",
+    "a": 2017
+   },
+   {
+    "t": "Dune",
+    "a": 2021
+   },
+   {
+    "t": "Dune : Deuxième Partie",
+    "a": 2024
+   }
+  ],
+  "video": {
+   "id": "iG0xcEkTywA",
+   "titre": "Prisoners, Blade Runner 2049, Dune : la masterclass cinéma de Denis Villeneuve | Masters | Konbini",
+   "chaine": "Konbini",
+   "duree": 1185
+  },
+  "tmdb": 137427
+ },
+ "satyajit-ray": {
+  "films": [
+   {
+    "t": "La Complainte du sentier",
+    "a": 1955
+   },
+   {
+    "t": "L’Invaincu",
+    "a": 1956
+   },
+   {
+    "t": "Le Salon de musique",
+    "a": 1958
+   },
+   {
+    "t": "Le Monde d’Apu",
+    "a": 1959
+   },
+   {
+    "t": "Devi",
+    "a": 1960
+   },
+   {
+    "t": "Charulata",
+    "a": 1964
+   },
+   {
+    "t": "Des jours et des nuits dans la forêt",
+    "a": 1970
+   },
+   {
+    "t": "Tonnerres lointains",
+    "a": 1973
+   },
+   {
+    "t": "Les Joueurs d’échecs",
+    "a": 1977
+   }
+  ],
+  "video": {
+   "id": "sTOpURHaZUg",
+   "titre": "Conversation with Satyajit Ray | Gideon Bachmann | 1958 New York",
+   "chaine": "Soorajit Mukherjee",
+   "duree": 871
+  },
+  "tmdb": 12160
+ },
+ "akerman": {
+  "films": [
+   {
+    "t": "Je, tu, il, elle",
+    "a": 1974
+   },
+   {
+    "t": "Jeanne Dielman, 23, quai du Commerce, 1080 Bruxelles",
+    "a": 1975
+   },
+   {
+    "t": "News from Home",
+    "a": 1977
+   },
+   {
+    "t": "Les Rendez-vous d’Anna",
+    "a": 1978
+   },
+   {
+    "t": "Toute une nuit",
+    "a": 1982
+   },
+   {
+    "t": "Golden Eighties",
+    "a": 1986
+   },
+   {
+    "t": "D’Est",
+    "a": 1993
+   },
+   {
+    "t": "Un divan à New York",
+    "a": 1996
+   },
+   {
+    "t": "La Captive",
+    "a": 2000
+   },
+   {
+    "t": "No Home Movie",
+    "a": 2015
+   }
+  ],
+  "video": {
+   "id": "X8ohlkEDOyw",
+   "titre": "Chantal Akerman \"Je fais de l'art avec une femme qui fait la vaisselle\" | Archive INA",
+   "chaine": "INA Culture",
+   "duree": 418
+  },
+  "tmdb": 130030
+ },
+ "campion": {
+  "films": [
+   {
+    "t": "Sweetie",
+    "a": 1989
+   },
+   {
+    "t": "Un ange à ma table",
+    "a": 1990
+   },
+   {
+    "t": "La Leçon de piano",
+    "a": 1993
+   },
+   {
+    "t": "Portrait de femme",
+    "a": 1996
+   },
+   {
+    "t": "Holy Smoke",
+    "a": 1999
+   },
+   {
+    "t": "In the Cut",
+    "a": 2003
+   },
+   {
+    "t": "Bright Star",
+    "a": 2009
+   },
+   {
+    "t": "The Power of the Dog",
+    "a": 2021
+   }
+  ],
+  "video": {
+   "id": "nXxxytUND-s",
+   "titre": "Signé Jane Campion - Culture Prime",
+   "chaine": "France tv culture",
+   "duree": 321
+  },
+  "tmdb": 10757
+ },
+ "herzog": {
+  "films": [
+   {
+    "t": "Signes de vie",
+    "a": 1968
+   },
+   {
+    "t": "Aguirre, la colère de Dieu",
+    "a": 1972
+   },
+   {
+    "t": "L’Énigme de Kaspar Hauser",
+    "a": 1974
+   },
+   {
+    "t": "Nosferatu, fantôme de la nuit",
+    "a": 1979
+   },
+   {
+    "t": "Fitzcarraldo",
+    "a": 1982
+   },
+   {
+    "t": "Cobra Verde",
+    "a": 1987
+   },
+   {
+    "t": "Le Petit Dieter doit voler",
+    "a": 1997
+   },
+   {
+    "t": "Grizzly Man",
+    "a": 2005
+   },
+   {
+    "t": "Rencontres au bout du monde",
+    "a": 2007
+   },
+   {
+    "t": "La Grotte des rêves perdus",
+    "a": 2010
+   }
+  ],
+  "video": {
+   "id": "PuZi5iJbPTg",
+   "titre": "Werner Herzog: The 60 Minutes Interview",
+   "chaine": "60 Minutes",
+   "duree": 800
+  },
+  "tmdb": 6818
+ },
+ "sembene": {
+  "films": [
+   {
+    "t": "La Noire de…",
+    "a": 1966
+   },
+   {
+    "t": "Mandabi",
+    "a": 1968
+   },
+   {
+    "t": "Emitaï",
+    "a": 1971
+   },
+   {
+    "t": "Xala",
+    "a": 1975
+   },
+   {
+    "t": "Ceddo",
+    "a": 1977
+   },
+   {
+    "t": "Camp de Thiaroye",
+    "a": 1988
+   },
+   {
+    "t": "Guelwaar",
+    "a": 1992
+   },
+   {
+    "t": "Faat Kiné",
+    "a": 2000
+   },
+   {
+    "t": "Moolaadé",
+    "a": 2004
+   }
+  ],
+  "video": {
+   "id": "a166qYVIT9I",
+   "titre": "The Enduring Beauty of Ousmane Sembène's BLACK GIRL | On Film",
+   "chaine": "TIFF",
+   "duree": 306
+  },
+  "tmdb": 557134
+ },
+ "guzman": {
+  "films": [
+   {
+    "t": "La Bataille du Chili",
+    "a": 1975
+   },
+   {
+    "t": "Chili, la mémoire obstinée",
+    "a": 1997
+   },
+   {
+    "t": "Le Cas Pinochet",
+    "a": 2001
+   },
+   {
+    "t": "Salvador Allende",
+    "a": 2004
+   },
+   {
+    "t": "Nostalgie de la lumière",
+    "a": 2010
+   },
+   {
+    "t": "Le Bouton de nacre",
+    "a": 2015
+   },
+   {
+    "t": "La Cordillère des songes",
+    "a": 2019
+   },
+   {
+    "t": "Mon pays imaginaire",
+    "a": 2022
+   }
+  ],
+  "video": {
+   "id": "hbG_5zbJK40",
+   "titre": "Entretien avec Patricio Guzmán",
+   "chaine": "Cinéréel BPI",
+   "duree": 522
+  },
+  "tmdb": 566294
+ },
+ "del-toro": {
+  "films": [
+   {
+    "t": "Cronos",
+    "a": 1993
+   },
+   {
+    "t": "Mimic",
+    "a": 1997
+   },
+   {
+    "t": "L’Échine du diable",
+    "a": 2001
+   },
+   {
+    "t": "Hellboy",
+    "a": 2004
+   },
+   {
+    "t": "Le Labyrinthe de Pan",
+    "a": 2006
+   },
+   {
+    "t": "Hellboy II : Les Légions d’or maudites",
+    "a": 2008
+   },
+   {
+    "t": "Pacific Rim",
+    "a": 2013
+   },
+   {
+    "t": "Crimson Peak",
+    "a": 2015
+   },
+   {
+    "t": "La Forme de l’eau",
+    "a": 2017
+   },
+   {
+    "t": "Nightmare Alley",
+    "a": 2021
+   },
+   {
+    "t": "Pinocchio",
+    "a": 2022
+   },
+   {
+    "t": "Frankenstein",
+    "a": 2025
+   }
+  ],
+  "video": {
+   "id": "LEv5dwhVbhc",
+   "titre": "Extended interview: Guillermo del Toro",
+   "chaine": "CBS Sunday Morning",
+   "duree": 1117
+  },
+  "tmdb": 10828
+ },
+ "renoir": {
+  "films": [
+   {
+    "t": "La Chienne",
+    "a": 1931
+   },
+   {
+    "t": "Boudu sauvé des eaux",
+    "a": 1932
+   },
+   {
+    "t": "Le Crime de monsieur Lange",
+    "a": 1936
+   },
+   {
+    "t": "La Grande Illusion",
+    "a": 1937
+   },
+   {
+    "t": "La Bête humaine",
+    "a": 1938
+   },
+   {
+    "t": "La Règle du jeu",
+    "a": 1939
+   },
+   {
+    "t": "Le Fleuve",
+    "a": 1951
+   },
+   {
+    "t": "Le Carrosse d’or",
+    "a": 1952
+   },
+   {
+    "t": "French Cancan",
+    "a": 1955
+   },
+   {
+    "t": "Le Déjeuner sur l’herbe",
+    "a": 1959
+   }
+  ],
+  "citation": {
+   "txt": "Sur cette terre, il y a une chose effroyable, c’est que tout le monde a ses raisons.",
+   "src": "Jean Renoir, dans le rôle d’Octave, *La Règle du jeu* (1939)"
+  },
+  "video": {
+   "id": "PyOLuXkYqV0",
+   "titre": "Jean Renoir, une leçon de cinéma | Archive INA",
+   "chaine": "INA Stars",
+   "duree": 281
+  },
+  "tmdb": 11528
+ },
+ "fritz-lang": {
+  "films": [
+   {
+    "t": "Les Trois Lumières",
+    "a": 1921
+   },
+   {
+    "t": "Docteur Mabuse, le joueur",
+    "a": 1922
+   },
+   {
+    "t": "Les Nibelungen",
+    "a": 1924
+   },
+   {
+    "t": "Metropolis",
+    "a": 1927
+   },
+   {
+    "t": "M le maudit",
+    "a": 1931
+   },
+   {
+    "t": "Le Testament du docteur Mabuse",
+    "a": 1933
+   },
+   {
+    "t": "Fury",
+    "a": 1936
+   },
+   {
+    "t": "Les bourreaux meurent aussi",
+    "a": 1943
+   },
+   {
+    "t": "La Femme au portrait",
+    "a": 1944
+   },
+   {
+    "t": "La Rue rouge",
+    "a": 1945
+   },
+   {
+    "t": "Règlement de comptes",
+    "a": 1953
+   },
+   {
+    "t": "Les Contrebandiers de Moonfleet",
+    "a": 1955
+   },
+   {
+    "t": "Le Tigre du Bengale",
+    "a": 1959
+   }
+  ],
+  "video": {
+   "id": "gWA0y-Ksh7I",
+   "titre": "Fritz Lang et la beauté féminine au cinéma",
+   "chaine": "Radio-Canada Archives",
+   "duree": 264
+  },
+  "tmdb": 68
+ },
+ "wilder": {
+  "films": [
+   {
+    "t": "Assurance sur la mort",
+    "a": 1944
+   },
+   {
+    "t": "Le Poison",
+    "a": 1945
+   },
+   {
+    "t": "Boulevard du crépuscule",
+    "a": 1950
+   },
+   {
+    "t": "Le Gouffre aux chimères",
+    "a": 1951
+   },
+   {
+    "t": "Stalag 17",
+    "a": 1953
+   },
+   {
+    "t": "Sabrina",
+    "a": 1954
+   },
+   {
+    "t": "Sept ans de réflexion",
+    "a": 1955
+   },
+   {
+    "t": "Témoin à charge",
+    "a": 1957
+   },
+   {
+    "t": "Certains l’aiment chaud",
+    "a": 1959
+   },
+   {
+    "t": "La Garçonnière",
+    "a": 1960
+   },
+   {
+    "t": "Embrasse-moi, idiot",
+    "a": 1964
+   },
+   {
+    "t": "La Vie privée de Sherlock Holmes",
+    "a": 1970
+   },
+   {
+    "t": "Fedora",
+    "a": 1978
+   }
+  ],
+  "citation": {
+   "txt": "Personne n’est parfait.",
+   "src": "Dernière réplique de *Certains l’aiment chaud* (1959), prononcée par Joe E. Brown dans le rôle d’Osgood Fielding III"
+  },
+  "video": {
+   "id": "X_aYXYUT5l8",
+   "titre": "What Would Billy Wilder Do?",
+   "chaine": "Every Frame a Painting",
+   "duree": 607
+  },
+  "tmdb": 3146
+ },
+ "leone": {
+  "films": [
+   {
+    "t": "Le Colosse de Rhodes",
+    "a": 1961
+   },
+   {
+    "t": "Pour une poignée de dollars",
+    "a": 1964
+   },
+   {
+    "t": "Et pour quelques dollars de plus",
+    "a": 1965
+   },
+   {
+    "t": "Le Bon, la Brute et le Truand",
+    "a": 1966
+   },
+   {
+    "t": "Il était une fois dans l’Ouest",
+    "a": 1968
+   },
+   {
+    "t": "Il était une fois la révolution",
+    "a": 1971
+   },
+   {
+    "t": "Il était une fois en Amérique",
+    "a": 1984
+   }
+  ],
+  "video": {
+   "id": "4fTrIjyv-oY",
+   "titre": "Sergio Leone cinéaste en entrevue en 1980",
+   "chaine": "Radio-Canada Archives",
+   "duree": 511
+  },
+  "tmdb": 4385
+ },
+ "demy": {
+  "films": [
+   {
+    "t": "Lola",
+    "a": 1961
+   },
+   {
+    "t": "La Baie des anges",
+    "a": 1963
+   },
+   {
+    "t": "Les Parapluies de Cherbourg",
+    "a": 1964
+   },
+   {
+    "t": "Les Demoiselles de Rochefort",
+    "a": 1967
+   },
+   {
+    "t": "Model Shop",
+    "a": 1969
+   },
+   {
+    "t": "Peau d’âne",
+    "a": 1970
+   },
+   {
+    "t": "Lady Oscar",
+    "a": 1979
+   },
+   {
+    "t": "Une chambre en ville",
+    "a": 1982
+   },
+   {
+    "t": "Parking",
+    "a": 1985
+   },
+   {
+    "t": "Trois places pour le 26",
+    "a": 1988
+   }
+  ],
+  "video": {
+   "id": "_MaLlWuy2LU",
+   "titre": "Le style de... Jacques Demy",
+   "chaine": "CINE+ OCS",
+   "duree": 592
+  },
+  "tmdb": 24882
+ },
+ "sciamma": {
+  "films": [
+   {
+    "t": "Naissance des pieuvres",
+    "a": 2007
+   },
+   {
+    "t": "Tomboy",
+    "a": 2011
+   },
+   {
+    "t": "Bande de filles",
+    "a": 2014
+   },
+   {
+    "t": "Portrait de la jeune fille en feu",
+    "a": 2019
+   },
+   {
+    "t": "Petite Maman",
+    "a": 2021
+   }
+  ],
+  "video": {
+   "id": "WZXSniEvKdg",
+   "titre": "Céline Sciamma : portrait d’une réalisatrice en feu",
+   "chaine": "France Culture",
+   "duree": 1115
+  },
+  "tmdb": 68813
+ },
+ "bigelow": {
+  "films": [
+   {
+    "t": "Aux frontières de l’aube",
+    "a": 1987
+   },
+   {
+    "t": "Blue Steel",
+    "a": 1990
+   },
+   {
+    "t": "Point Break",
+    "a": 1991
+   },
+   {
+    "t": "Strange Days",
+    "a": 1995
+   },
+   {
+    "t": "Le Poids de l’eau",
+    "a": 2000
+   },
+   {
+    "t": "K-19",
+    "a": 2002
+   },
+   {
+    "t": "Démineurs",
+    "a": 2008
+   },
+   {
+    "t": "Zero Dark Thirty",
+    "a": 2012
+   },
+   {
+    "t": "Detroit",
+    "a": 2017
+   },
+   {
+    "t": "A House of Dynamite",
+    "a": 2025
+   }
+  ],
+  "video": {
+   "id": "oXDO1X8yQyA",
+   "titre": "Kathryn Bigelow’s Closet Picks",
+   "chaine": "CRITERION",
+   "duree": 282
+  },
+  "tmdb": 14392
+ },
+ "kore-eda": {
+  "films": [
+   {
+    "t": "Maborosi",
+    "a": 1995
+   },
+   {
+    "t": "After Life",
+    "a": 1998
+   },
+   {
+    "t": "Nobody Knows",
+    "a": 2004
+   },
+   {
+    "t": "Still Walking",
+    "a": 2008
+   },
+   {
+    "t": "I Wish",
+    "a": 2011
+   },
+   {
+    "t": "Tel père, tel fils",
+    "a": 2013
+   },
+   {
+    "t": "Notre petite sœur",
+    "a": 2015
+   },
+   {
+    "t": "Après la tempête",
+    "a": 2016
+   },
+   {
+    "t": "Le Troisième Meurtre",
+    "a": 2017
+   },
+   {
+    "t": "Une affaire de famille",
+    "a": 2018
+   },
+   {
+    "t": "La Vérité",
+    "a": 2019
+   },
+   {
+    "t": "Les Bonnes Étoiles",
+    "a": 2022
+   },
+   {
+    "t": "Monster",
+    "a": 2023
+   }
+  ],
+  "video": {
+   "id": "IQ7ns5OSbtI",
+   "titre": "Cinéma : les secrets de fabrication d'\"Une affaire de famille\", Palme d’or 2018",
+   "chaine": "FRANCE 24",
+   "duree": 733
+  },
+  "tmdb": 25645
+ },
+ "chahine": {
+  "films": [
+   {
+    "t": "Gare centrale",
+    "a": 1958
+   },
+   {
+    "t": "Saladin",
+    "a": 1963
+   },
+   {
+    "t": "La Terre",
+    "a": 1969
+   },
+   {
+    "t": "Le Moineau",
+    "a": 1972
+   },
+   {
+    "t": "Alexandrie pourquoi ?",
+    "a": 1979
+   },
+   {
+    "t": "Adieu Bonaparte",
+    "a": 1985
+   },
+   {
+    "t": "Le Destin",
+    "a": 1997
+   },
+   {
+    "t": "L’Autre",
+    "a": 1999
+   },
+   {
+    "t": "Alexandrie… New York",
+    "a": 2004
+   },
+   {
+    "t": "Le Chaos",
+    "a": 2007
+   }
+  ],
+  "video": {
+   "id": "ke8BYYHmlzE",
+   "titre": "Youssef Chahine : Alexandrie, les USA et le cinéma chez Thierry Ardisson | INA Arditube",
+   "chaine": "INA Arditube",
+   "duree": 1051
+  },
+  "tmdb": 20023
+ },
+ "martel": {
+  "films": [
+   {
+    "t": "La Ciénaga",
+    "a": 2001
+   },
+   {
+    "t": "La Niña santa",
+    "a": 2004
+   },
+   {
+    "t": "La Femme sans tête",
+    "a": 2008
+   },
+   {
+    "t": "Zama",
+    "a": 2017
+   },
+   {
+    "t": "Nuestra tierra",
+    "a": 2025
+   }
+  ],
+  "video": {
+   "id": "_rvt_QkqYno",
+   "titre": "Entretien avec Lucrecia Martel | Cinéma | Centre Pompidou",
+   "chaine": "Centre Pompidou",
+   "duree": 427
+  },
+  "tmdb": 56208
+ },
+ "denis": {
+  "films": [
+   {
+    "t": "Chocolat",
+    "a": 1988
+   },
+   {
+    "t": "J’ai pas sommeil",
+    "a": 1994
+   },
+   {
+    "t": "Nénette et Boni",
+    "a": 1996
+   },
+   {
+    "t": "Beau Travail",
+    "a": 1999
+   },
+   {
+    "t": "Trouble Every Day",
+    "a": 2001
+   },
+   {
+    "t": "Vendredi soir",
+    "a": 2002
+   },
+   {
+    "t": "L’Intrus",
+    "a": 2004
+   },
+   {
+    "t": "35 rhums",
+    "a": 2008
+   },
+   {
+    "t": "White Material",
+    "a": 2009
+   },
+   {
+    "t": "Les Salauds",
+    "a": 2013
+   },
+   {
+    "t": "Un beau soleil intérieur",
+    "a": 2017
+   },
+   {
+    "t": "High Life",
+    "a": 2018
+   },
+   {
+    "t": "Avec amour et acharnement",
+    "a": 2022
+   }
+  ],
+  "video": {
+   "id": "SgQzkoEHisU",
+   "titre": "Entretien avec Claire Denis à Cannes",
+   "chaine": "France Culture",
+   "duree": 1122
+  },
+  "tmdb": 9888
+ },
+ "apichatpong": {
+  "films": [
+   {
+    "t": "Mysterious Object at Noon",
+    "a": 2000
+   },
+   {
+    "t": "Blissfully Yours",
+    "a": 2002
+   },
+   {
+    "t": "Tropical Malady",
+    "a": 2004
+   },
+   {
+    "t": "Syndromes and a Century",
+    "a": 2006
+   },
+   {
+    "t": "Oncle Boonmee, celui qui se souvient de ses vies antérieures",
+    "a": 2010
+   },
+   {
+    "t": "Cemetery of Splendour",
+    "a": 2015
+   },
+   {
+    "t": "Memoria",
+    "a": 2021
+   }
+  ],
+  "video": {
+   "id": "Itoi6MoWwm0",
+   "titre": "Le bureau qui avait peur | Où en êtes-vous, Apichatpong Weerasethakul ? | Centre Pompidou",
+   "chaine": "Centre Pompidou",
+   "duree": 1051
+  },
+  "tmdb": 69759
+ }
+}

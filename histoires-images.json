@@ -1,0 +1,365 @@
+{
+ "oldboy-couloir": {
+  "f": "old-boy"
+ },
+ "quota-coreen": {
+  "f": "memories-of-murder"
+ },
+ "parasite-maison": {
+  "f": "parasite"
+ },
+ "la-servante": {
+  "tm": 42506,
+  "t": "La Servante",
+  "a": 1960,
+  "file": "tmdb/court-la-servante-b.jpg"
+ },
+ "godzilla": {
+  "f": "godzilla"
+ },
+ "fleches-mifune": {
+  "tm": 3777,
+  "t": "Le Château de l’araignée",
+  "a": 1957,
+  "file": "tmdb/court-fleches-mifune-b.jpg"
+ },
+ "ozu-mu": {
+  "tm": 20530,
+  "t": "Printemps tardif",
+  "a": 1949,
+  "file": "tmdb/court-ozu-mu-b.jpg"
+ },
+ "benshi": {
+  "tm": 28268,
+  "t": "Gosses de Tokyo",
+  "a": 1932,
+  "file": "tmdb/court-benshi-b.jpg"
+ },
+ "chihiro-record": {
+  "f": "chihiro"
+ },
+ "dingjun": {
+  "tm": 112698,
+  "t": "La Divine",
+  "a": 1934,
+  "file": "tmdb/court-dingjun-b.jpg"
+ },
+ "bruce-lee": {
+  "tm": 9461,
+  "t": "Opération Dragon",
+  "a": 1973,
+  "file": "tmdb/court-bruce-lee-b.jpg"
+ },
+ "mood-tournage": {
+  "f": "in-the-mood"
+ },
+ "ang-lee": {
+  "f": "tigre-et-dragon"
+ },
+ "littin-clandestin": {
+  "tm": 72855,
+  "t": "Le Chacal de Nahueltoro",
+  "a": 1970,
+  "file": "tmdb/court-littin-clandestin-b.jpg"
+ },
+ "guzman-bobines": {
+  "f": "nostalgie-lumiere"
+ },
+ "no-umatic": {
+  "f": "no"
+ },
+ "histoire-ours": {
+  "f": "femme-fantastique"
+ },
+ "jodorowsky-dune": {
+  "tm": 191720,
+  "t": "Jodorowsky’s Dune",
+  "a": 2013,
+  "file": "tmdb/court-jodorowsky-dune-b.jpg"
+ },
+ "raul-ruiz": {
+  "tm": 1474601,
+  "t": "Mystères de Lisbonne",
+  "a": 2010,
+  "file": "tmdb/court-raul-ruiz-b.jpg"
+ },
+ "jeanne-placard": {
+  "tm": 780,
+  "t": "La Passion de Jeanne d’Arc",
+  "a": 1928,
+  "file": "tmdb/court-jeanne-placard-b.jpg"
+ },
+ "cleo-temps": {
+  "f": "cleo"
+ },
+ "eraserhead": {
+  "tm": 985,
+  "t": "Eraserhead",
+  "a": 1977,
+  "file": "tmdb/court-eraserhead-b.jpg"
+ },
+ "stalker": {
+  "f": "stalker"
+ },
+ "shining-pages": {
+  "f": "shining"
+ },
+ "grande-illusion": {
+  "f": "grande-illusion"
+ },
+ "playtime": {
+  "f": "playtime"
+ },
+ "enfants-paradis": {
+  "f": "enfants-du-paradis"
+ },
+ "hollywoodland": {
+  "f": "boulevard-crepuscule"
+ },
+ "oscar-platre": {
+  "tm": 408,
+  "t": "Blanche-Neige et les Sept Nains",
+  "a": 1938,
+  "file": "tmdb/court-oscar-platre-b.jpg"
+ },
+ "cri-wilhelm": {
+  "f": "star-wars"
+ },
+ "oz-rubis": {
+  "f": "magicien-oz"
+ },
+ "bruce-requin": {
+  "f": "dents-de-la-mer"
+ },
+ "psychose-livres": {
+  "f": "psychose"
+ },
+ "voleur-cary-grant": {
+  "f": "voleur-bicyclette"
+ },
+ "almeria": {
+  "f": "bon-brute-truand"
+ },
+ "trevi": {
+  "f": "dolce-vita"
+ },
+ "panahi-gateau": {
+  "f": "taxi-teheran"
+ },
+ "enfants-ciel": {
+  "f": "enfants-du-ciel"
+ },
+ "phalke": {
+  "f": "pather-panchali"
+ },
+ "sholay": {
+  "f": "sholay"
+ },
+ "del-toro-carnets": {
+  "f": "labyrinthe-de-pan"
+ },
+ "roma-cuaron": {
+  "f": "roma"
+ },
+ "age-or-mexicain": {
+  "tm": 60225,
+  "t": "María Candelaria",
+  "a": 1944,
+  "file": "tmdb/court-age-or-mexicain-b.jpg"
+ },
+ "stade-secret-yeux": {
+  "f": "dans-ses-yeux"
+ },
+ "nouveau-cinema-argentin": {
+  "tm": 58429,
+  "t": "La Ciénaga",
+  "a": 2001,
+  "file": "tmdb/court-nouveau-cinema-argentin-b.jpg"
+ },
+ "cite-de-dieu-casting": {
+  "f": "cite-de-dieu"
+ },
+ "je-suis-toujours-la": {
+  "tm": 1000837,
+  "t": "Je suis toujours là",
+  "a": 2024,
+  "file": "tmdb/court-je-suis-toujours-la-b.jpg"
+ },
+ "chien-andalou": {
+  "tm": 626,
+  "t": "Un chien andalou",
+  "a": 1929,
+  "file": "tmdb/court-chien-andalou-b.jpg"
+ },
+ "almodovar-movida": {
+  "f": "tout-sur-ma-mere"
+ },
+ "fitzcarraldo": {
+  "f": "fitzcarraldo"
+ },
+ "herzog-chaussure": {
+  "tm": 24998,
+  "t": "Gates of Heaven",
+  "a": 1978,
+  "file": "tmdb/court-herzog-chaussure-b.jpg"
+ },
+ "lola-court": {
+  "f": "cours-lola"
+ },
+ "dogme95": {
+  "f": "festen"
+ },
+ "drunk-vinterberg": {
+  "f": "drunk"
+ },
+ "ostlund": {
+  "f": "the-square"
+ },
+ "python-coco": {
+  "f": "sacre-graal"
+ },
+ "lawrence-mirage": {
+  "f": "lawrence"
+ },
+ "zone-interet": {
+  "f": "zone-interet"
+ },
+ "guerre-et-paix": {
+  "tm": 29266,
+  "t": "Guerre et Paix",
+  "a": 1966,
+  "file": "tmdb/court-guerre-et-paix-b.jpg"
+ },
+ "herisson-brouillard": {
+  "tm": 36129,
+  "t": "Le Hérisson dans le brouillard",
+  "a": 1975,
+  "file": "tmdb/court-herisson-brouillard-b.jpg"
+ },
+ "nollywood": {
+  "tm": 365021,
+  "t": "Living in Bondage",
+  "a": 1992,
+  "file": "tmdb/court-nollywood-b.jpg"
+ },
+ "mati-diop": {
+  "f": "atlantique"
+ },
+ "seigneur-anneaux": {
+  "f": "seigneur-anneaux"
+ },
+ "fury-road": {
+  "f": "fury-road"
+ },
+ "mommy-format": {
+  "f": "mommy"
+ },
+ "dune-sable": {
+  "f": "dune"
+ },
+ "oppenheimer-trinity": {
+  "f": "oppenheimer"
+ },
+ "interstellar-mais": {
+  "f": "interstellar"
+ },
+ "eeaao": {
+  "f": "eeaao"
+ },
+ "barbie-rose": {
+  "tm": 346698,
+  "t": "Barbie",
+  "a": 2023,
+  "file": "tmdb/court-barbie-rose-b.jpg"
+ },
+ "anatomie-messi": {
+  "f": "anatomie-chute"
+ },
+ "lalaland-enveloppe": {
+  "f": "moonlight"
+ },
+ "spider-verse": {
+  "f": "spider-verse"
+ },
+ "naatu-naatu": {
+  "f": "rrr"
+ },
+ "tarantino-videoclub": {
+  "f": "pulp-fiction"
+ },
+ "hitchcock-cameo": {
+  "f": "mort-aux-trousses"
+ },
+ "kubrick-napoleon": {
+  "tm": 3175,
+  "t": "Barry Lyndon",
+  "a": 1975,
+  "file": "tmdb/court-kubrick-napoleon-b.jpg"
+ },
+ "varda-patate": {
+  "tm": 451995,
+  "t": "Visages Villages",
+  "a": 2017,
+  "file": "tmdb/court-varda-patate-b.jpg"
+ },
+ "miyazaki-retraite": {
+  "tm": 508883,
+  "t": "Le Garçon et le Héron",
+  "a": 2023,
+  "file": "tmdb/court-miyazaki-retraite-b.jpg"
+ },
+ "melies-lune": {
+  "tm": 775,
+  "t": "Le Voyage dans la Lune",
+  "a": 1902,
+  "file": "tmdb/court-melies-lune-b.jpg"
+ },
+ "chanteur-de-jazz": {
+  "tm": 939,
+  "t": "Le Chanteur de jazz",
+  "a": 1927,
+  "file": "tmdb/court-chanteur-de-jazz-b.jpg"
+ },
+ "mecano-general-pont": {
+  "f": "mecano-general"
+ },
+ "koulechov": {
+  "f": "cuirasse-potemkine"
+ },
+ "ben-burtt-sabre": {
+  "f": "star-wars"
+ },
+ "edith-head": {
+  "tm": 804,
+  "t": "Vacances romaines",
+  "a": 1953,
+  "file": "tmdb/court-edith-head-b.jpg"
+ },
+ "metropolis-buenos-aires": {
+  "f": "metropolis"
+ },
+ "harryhausen-squelettes": {
+  "tm": 11533,
+  "t": "Jason et les Argonautes",
+  "a": 1963,
+  "file": "tmdb/court-harryhausen-squelettes-b.jpg"
+ },
+ "morricone-leone": {
+  "f": "il-etait-ouest"
+ },
+ "pather-panchali-bijoux": {
+  "f": "pather-panchali"
+ },
+ "sembene-noire": {
+  "f": "noire-de"
+ },
+ "close-up-sabzian": {
+  "f": "close-up"
+ },
+ "bout-de-souffle-coupes": {
+  "f": "a-bout-de-souffle"
+ },
+ "rashomon-soleil": {
+  "f": "rashomon"
+ }
+}

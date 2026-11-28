@@ -1,0 +1,242 @@
+"use strict";
+/* ===================== Nouveaux jeux : vrai ou faux, répliques, casting, titres mélangés, duel ===================== */
+let J2={vraifaux:[],repliques:[],casting:[]};
+let ROOM=null;
+
+function streakGame(key,title,sub,make,render){
+  /* moteur commun : questions à choix, 3 vies, série */
+  G[key]={ok:0,lives:3,over:false,lock:false,recent:[]};
+  app().innerHTML=gameHead(title,sub)+'<div id="g-'+key+'"></div>';
+  const next=()=>{const g=G[key];g.item=make(g);g.lock=false;draw();};
+  const draw=fb=>{
+    const g=G[key],box=document.getElementById("g-"+key);if(!box)return;
+    if(g.over){
+      const st=gst(key);
+      box.innerHTML='<section class="card"><p class="eyebrow">Partie terminée</p><div class="score">'+g.ok+'<small> bonne'+(g.ok>1?"s":"")+' réponse'+(g.ok>1?"s":"")+'</small></div><p>Record : '+(st.best||0)+'</p>'+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+'<div class="row"><button class="btn primary" data-act="sg-again" data-k="'+key+'">Rejouer</button></div></section>';
+      return;
+    }
+    box.innerHTML='<div class="qbox"><div class="row" style="justify-content:space-between"><span class="mono">'+g.ok+' d’affilée</span><span class="hearts">'+"♥".repeat(g.lives)+'<span class="lost">'+"♥".repeat(3-g.lives)+'</span></span></div>'+render(g.item,fb,g.lock)+(fb?'<div class="row"><button class="btn primary" data-act="sg-next" data-k="'+key+'">'+(g.lives<=0?'Voir mon score':'Question suivante')+'</button></div>':'')+'</div>';
+  };
+  G[key].answer=(ok,i)=>{
+    const g=G[key];if(g.lock||g.over)return;
+    g.lock=true;if(ok)g.ok++;else g.lives--;
+    draw({ok:ok,i:i});
+  };
+  G[key].advance=()=>{
+    const g=G[key];if(!g.lock||g.over)return;
+    if(g.lives<=0){g.over=true;const st=gst(key);st.played=(st.played||0)+1;st.best=Math.max(st.best||0,g.ok);g.xp=gameGain(g.ok/3);save();draw();}
+    else next();
+  };
+  next();
+}
+function freshPick(g,arr,keyFn){
+  const pool=arr.filter(x=>!g.recent.includes(keyFn(x)));
+  const it=pick(pool.length?pool:arr);
+  g.recent.push(keyFn(it));if(g.recent.length>Math.min(30,Math.floor(arr.length*0.7)))g.recent.shift();
+  return it;
+}
+ACTS["sg-next"]=el=>{const g=G[el.dataset.k];if(g&&g.advance)g.advance();};
+ACTS["sg-again"]=el=>{const k=el.dataset.k;({vraifaux:viewVraiFaux,repliques:viewRepliques,casting:viewCasting})[k]();};
+ACTS["sg-ans"]=el=>{const k=el.dataset.k,g=G[k];if(!g||!g.item)return;const i=el.dataset.i!=null?+el.dataset.i:null;g.answer(el.dataset.v==="1"?g.item.v===true:(g.item.opts?g.item.opts[i]===g.item.good:false),i);};
+function optButtons(key,it,fb,lock){
+  return '<div class="opts">'+it.opts.map((o,i)=>'<button class="opt'+(fb&&o===it.good?" right":"")+(fb&&!fb.ok&&fb.i===i?" wrong":"")+'" data-act="sg-ans" data-k="'+key+'" data-i="'+i+'"'+(lock?" disabled":"")+'><span class="k">'+"ABCD"[i]+'</span><span>'+esc(o)+'</span></button>').join("")+'</div>';
+}
+
+/* ---------- Vrai ou faux ---------- */
+function viewVraiFaux(){
+  setTab("jouer");
+  streakGame("vraifaux","Vrai ou faux","Anecdote réelle ou fausse piste ? Trois vies, et une explication à chaque réponse.",
+    g=>freshPick(g,J2.vraifaux,x=>x.s),
+    (it,fb,lock)=>'<p class="qtext">'+esc(it.s)+'</p><div class="row" style="justify-content:center"><button class="btn primary vf" data-act="sg-ans" data-k="vraifaux" data-v="1"'+(lock?" disabled":"")+'>Vrai</button><button class="btn primary vf" data-act="vf-faux"'+(lock?" disabled":"")+'>Faux</button></div>'+
+      (fb?'<div class="reveal '+(fb.ok?"ok":"ko")+'"><p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Bien vu":"✗ Raté")+' : c’est '+(it.v?"vrai":"faux")+'.</p><p>'+esc(it.e)+'</p></div>':''));
+}
+ACTS["vf-faux"]=()=>{const g=G.vraifaux;if(g&&g.item)g.answer(g.item.v===false);};
+ROUTES["jeu-vraifaux"]=viewVraiFaux;
+
+/* ---------- Répliques cultes ---------- */
+function viewRepliques(){
+  setTab("jouer");
+  streakGame("repliques","La réplique culte","De quel film vient cette réplique ? Trois vies, une série à faire grimper.",
+    g=>{const r=freshPick(g,J2.repliques,x=>x.r);const others=shuffle(Array.from(new Set(J2.repliques.filter(x=>x.t!==r.t).map(x=>x.t)))).slice(0,3);return {r:r,good:r.t,opts:shuffle([r.t].concat(others))};},
+    (it,fb,lock)=>'<p class="replique">« '+esc(it.r.r)+' »</p>'+optButtons("repliques",it,fb,lock)+(fb?'<p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact":"✗ C’était "+esc(it.good))+' ('+it.r.a+')</p>'+filmMore(it.good,it.r.a):''));
+}
+ROUTES["jeu-repliques"]=viewRepliques;
+
+/* ---------- Casting ---------- */
+let CAST_CACHE=null;
+function castPool(){
+  const big=(typeof SOIR!=="undefined"&&SOIR&&SOIR.f?SOIR.f:[]).filter(f=>f.c&&f.c.length>=2&&f.nv>=2500).concat(FILMS.filter(f=>f.c&&f.nv>=1500));
+  const key=J2.casting.length+"|"+big.length;
+  if(CAST_CACHE&&CAST_CACHE.key===key)return CAST_CACHE;
+  const seen=new Set(),all=[];
+  J2.casting.concat(big.map(f=>({t:f.t,a:f.a,c:f.c.slice(0,3)}))).forEach(f=>{const k=norm(f.t)+"|"+f.a;if(!seen.has(k)){seen.add(k);all.push(f);}});
+  const actorFilms={};
+  all.forEach(f=>f.c.forEach(a=>{(actorFilms[a]=actorFilms[a]||[]).push(f);}));
+  CAST_CACHE={key:key,all:all,cur:J2.casting,actorFilms:actorFilms};
+  return CAST_CACHE;
+}
+function castingQ(){
+  if(typeof loadSoir==="function")loadSoir();
+  const P=castPool(),actorFilms=P.actorFilms;
+  /* moitié des questions sur la liste choisie, moitié sur la grande base ; acteurs connus (au moins 2 films) de préférence */
+  const src=Math.random()<0.5||P.all.length===P.cur.length?P.cur:P.all;
+  let f=pick(src),good=pick(f.c);
+  for(let k=0;k<12&&(actorFilms[good]||[]).length<2;k++){f=pick(src);good=pick(f.c);}
+  /* distracteurs : acteurs absents de ce film et dont tous les films connus sont éloignés d’au moins 15 ans */
+  const cands=Object.keys(actorFilms).filter(a=>actorFilms[a].length>=2&&!f.c.includes(a)&&actorFilms[a].every(x=>Math.abs(x.a-f.a)>=15));
+  const bad=shuffle(cands).slice(0,3);
+  if(Math.random()<0.5||bad.length<3){
+    const fbad=Array.from(new Set(shuffle((src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)&&Math.abs(x.a-f.a)>=15)).slice(0,6).map(x=>x.t))).slice(0,3);
+    const film=actorFilms[good].length>1?pick(actorFilms[good]):f;
+    return {q:"Dans lequel de ces films joue "+good+" ?",good:film.t,film:film,opts:shuffle([film.t].concat(fbad.filter(t=>t!==film.t))),info:good+" joue dans "+film.t+" ("+film.a+")."};
+  }
+  return {q:"Qui joue dans « "+f.t+" » ("+f.a+") ?",good:good,film:f,opts:shuffle([good].concat(bad)),info:"Distribution principale : "+f.c.join(", ")+"."};
+}
+function viewCasting(){
+  setTab("jouer");
+  streakGame("casting","Le casting","Relie les actrices et les acteurs à leurs films, parmi des milliers de distributions. Trois vies.",
+    ()=>castingQ(),
+    (it,fb,lock)=>'<p class="qtext">'+esc(it.q)+'</p>'+optButtons("casting",it,fb,lock)+(fb?'<p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact. ":"✗ Raté. ")+esc(it.info)+'</p>'+(it.film?filmMore(it.film.t,it.film.a):''):''));
+}
+ROUTES["jeu-casting"]=viewCasting;
+
+/* ---------- Titres mélangés ---------- */
+function scramble(word){
+  if(word.length<3)return word;
+  let s=word;for(let k=0;k<8&&s===word;k++)s=shuffle(word.split("")).join("");
+  return s;
+}
+function anaPool(){return gPool(f=>f.a&&f.t.length<=26&&/^[A-Za-zÀ-ÿ’' ,:!-]+$/.test(f.t));}
+function viewAnagramme(){
+  setTab("jouer");
+  app().innerHTML=gameHead("Titres mélangés","Les lettres de chaque mot ont été mélangées. Retrouve le titre du film. Un indice coûte un point.")+'<div id="ana"></div>';
+  G.ana={score:0,n:0,recent:[]};nextAna();
+}
+function nextAna(){
+  const g=G.ana,pool=anaPool().filter(f=>!g.recent.includes(f.id));
+  g.f=pick(pool.length?pool:anaPool());g.recent.push(g.f.id);if(g.recent.length>30)g.recent.shift();
+  g.mix=g.f.t.split(" ").map(w=>scramble(w.toUpperCase())).join("  ");g.hint=0;g.over=false;g.won=false;drawAna();
+}
+function drawAna(){
+  const g=G.ana,box=document.getElementById("ana");if(!box)return;
+  const hints=["Sorti en "+g.f.a+", "+paysNom(g.f.p),"Réalisé par "+g.f.r,"Commence par « "+g.f.t.split(" ")[0]+" »"];
+  box.innerHTML='<section class="card"><div class="row" style="justify-content:space-between"><span class="mono">Score : '+g.score+' · '+g.n+' titre'+(g.n>1?"s":"")+'</span></div>'+
+    '<p class="anagram">'+esc(g.mix)+'</p>'+
+    (g.hint?'<ul class="clean">'+hints.slice(0,g.hint).map(h=>'<li>'+esc(h)+'</li>').join("")+'</ul>':'')+
+    (!g.over?'<form class="guess" id="anaform" autocomplete="off"><label for="anain" class="sr">Ta réponse</label><input id="anain" list="films-dl" placeholder="Le titre du film…"><button class="btn primary" type="submit">Valider</button></form>'+
+      '<div class="row"><button class="btn ghost" data-act="ana-hint"'+(g.hint>=3?" disabled":"")+'>Un indice (−1)</button><button class="btn ghost" data-act="ana-give">Je donne ma langue au chat</button></div>'
+    :'<div class="reveal '+(g.won?"ok":"ko")+'"><p class="eyebrow">'+(g.won?"Trouvé ! +"+g.pts+" pts":"C’était…")+'</p><h2>'+esc(g.f.t)+'</h2><p class="mono">'+g.f.a+' · '+esc(g.f.r)+'</p>'+(g.won?'':'<p>'+filmInfo(g.f)+'</p>')+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+'<div class="row"><button class="btn primary" data-act="ana-next">Titre suivant</button>'+watchBtn(g.f.t,g.f.a)+'</div>'+filmMore(g.f.t,g.f.a)+'</div>')+'</section>';
+  const f=document.getElementById("anaform");
+  if(f){f.addEventListener("submit",e=>{e.preventDefault();const v=document.getElementById("anain").value.trim();if(!v)return;if(guessOk(g.f,v)){g.won=true;g.pts=Math.max(1,4-g.hint);endAna();}else{toast("Ce n’est pas ça. Réessaie !");}});document.getElementById("anain").focus({preventScroll:true});}
+}
+function endAna(){
+  const g=G.ana;g.over=true;g.n++;g.score+=g.won?g.pts:0;
+  const st=gst("anagramme");st.played=(st.played||0)+1;if(g.won)st.won=(st.won||0)+1;st.best=Math.max(st.best||0,g.score);
+  g.xp=g.won?gameGain(g.pts>=3?1:0):0;save();drawAna();
+}
+ACTS["ana-hint"]=()=>{const g=G.ana;if(g.hint<3){g.hint++;drawAna();}};
+ACTS["ana-give"]=()=>{G.ana.won=false;endAna();};
+ACTS["ana-next"]=nextAna;
+ROUTES["jeu-anagramme"]=viewAnagramme;
+
+/* ---------- Duel en direct ---------- */
+const DUEL={room:null,code:null,host:false,qs:null,epoch:0,i:0,score:0,done:false,unsub:null,lock:false,names:{}};
+async function connectRoom(){
+  if(!window.claude||typeof window.claude.use!=="function")return;
+  try{ROOM=await window.claude.use("room");}catch(e){ROOM=null;}
+}
+function viewDuel(){
+  setTab("jouer");
+  if(DUEL.room){drawDuel();return;}
+  app().innerHTML=gameHead("Duel","Affronte un ami en direct, mêmes questions. Il doit avoir accès au site (Partager, Contributeur).")+
+    (ROOM?'<div class="grid2"><section class="card"><p class="eyebrow">Créer un duel</p><p>Tu reçois un code à quatre lettres à transmettre à ton adversaire.</p><button class="btn primary" data-act="duel-create">Créer un duel</button></section>'+
+      '<section class="card"><p class="eyebrow">Rejoindre un duel</p><form class="guess" id="duelform" autocomplete="off"><label for="duelcode" class="sr">Code du duel</label><input id="duelcode" maxlength="4" placeholder="Code, ex. KMRT" style="text-transform:uppercase"><button class="btn primary" type="submit">Rejoindre</button></form></section></div>'
+    :'<div class="card"><p>Le duel en direct n’est pas disponible ici. Il fonctionne quand le site est ouvert depuis claude.ai, par deux personnes qui y ont accès.</p></div>');
+  const f=document.getElementById("duelform");
+  if(f)f.addEventListener("submit",e=>{e.preventDefault();const c=document.getElementById("duelcode").value.trim().toUpperCase().replace(/[^A-Z]/g,"");if(c.length===4)joinDuel(c,false);else toast("Le code fait quatre lettres.");});
+}
+async function joinDuel(code,host){
+  try{
+    const r=await ROOM.join("duel-"+code.toLowerCase());
+    Object.assign(DUEL,{room:r,code:code,host:host,qs:null,epoch:0,i:0,score:0,done:false,lock:false});
+    await r.presence({role:host?"host":"guest",score:0,n:0,done:false,epoch:0});
+    DUEL.unsub=r.onPeers(onDuelPeers);
+    location.hash="jeu-duel";drawDuel();
+  }catch(e){toast("Impossible de rejoindre ce duel pour l’instant.");}
+}
+function leaveDuel(){
+  if(DUEL.unsub)DUEL.unsub();
+  if(DUEL.room)DUEL.room.leave().catch(()=>{});
+  Object.assign(DUEL,{room:null,code:null,qs:null,unsub:null});
+}
+function duelOpp(){return DUEL.room?DUEL.room.peers().find(p=>!p.isMe&&p.kind==="viewer"):null;}
+function onDuelPeers(){
+  const opp=duelOpp();
+  if(opp&&opp.by&&!DUEL.names[opp.by]&&typeof USER!=="undefined"&&USER)USER.profiles([opp.by]).then(ps=>{DUEL.names[opp.by]=(ps[opp.by]&&ps[opp.by].name)||"Ton adversaire";drawDuel();});
+  if(!DUEL.host&&opp&&opp.presence.qs&&opp.presence.epoch!==DUEL.epoch){
+    DUEL.qs=opp.presence.qs;DUEL.epoch=opp.presence.epoch;DUEL.i=0;DUEL.score=0;DUEL.done=false;DUEL.lock=false;
+    DUEL.room.presence({score:0,n:0,done:false,epoch:DUEL.epoch}).catch(()=>{});
+  }
+  if(DUEL.host&&opp&&!DUEL.qs)startDuelRound();
+  if(location.hash==="#jeu-duel")drawDuel();
+}
+function duelQ(){
+  const k=pick(["base","base","casting","casting","replique","vraifaux","avant","note","technique"]);
+  try{
+    if(k==="casting"){const q=castingQ();return {q:q.q,o:[q.good].concat(q.opts.filter(o=>o!==q.good))};}
+    if(k==="replique"&&J2.repliques.length>4){const r=pick(J2.repliques);return {q:"De quel film vient cette réplique : « "+r.r+" » ?",o:[r.t].concat(shuffle(Array.from(new Set(J2.repliques.filter(x=>x.t!==r.t).map(x=>x.t)))).slice(0,3))};}
+    if(k==="vraifaux"&&J2.vraifaux.length){const v=pick(J2.vraifaux);return {q:"Vrai ou faux : "+v.s,o:v.v?["Vrai","Faux"]:["Faux","Vrai"]};}
+    if(k==="avant"){const fs=[];for(const f of shuffle(gPool(f=>f.a&&f.r).slice())){if(fs.every(x=>Math.abs(x.a-f.a)>=4))fs.push(f);if(fs.length===4)break;}if(fs.length===4){fs.sort((x,y)=>x.a-y.a);return {q:"Lequel de ces films est sorti en premier ?",o:fs.map(f=>f.t+" ("+f.r+")")};}}
+    if(k==="note"){const fs=[];for(const f of shuffle(gPool(f=>f.n>0&&f.nv>=1000).slice())){if(fs.every(x=>Math.abs(x.n-f.n)>=0.4))fs.push(f);if(fs.length===4)break;}if(fs.length===4){fs.sort((x,y)=>y.n-x.n);return {q:"Lequel de ces films est le mieux noté par le public (TMDB) ?",o:fs.map(f=>f.t+" ("+f.a+")")};}}
+    if(k==="technique"&&typeof TECHS!=="undefined"&&TECHS.length){const t=pick(TECHS),q=Array.isArray(t.q)?pick(t.q):t.q;if(q&&q.o)return {q:q.q,o:q.o.slice()};}
+  }catch(e){}
+  const q=genQuestion(pick(["films","cineastes"]));return {q:q.q,o:q.o.map(String)};
+}
+function startDuelRound(){
+  if(typeof loadSoir==="function")loadSoir();
+  const qs=[],seen=new Set();for(let k=0;k<30&&qs.length<10;k++){const q=duelQ();if(!q||!q.o||q.o.length<2||seen.has(q.q))continue;seen.add(q.q);qs.push({q:q.q,o:q.o.map(String)});}
+  while(qs.length>5&&JSON.stringify(qs).length>3300)qs.pop();
+  DUEL.qs=qs;DUEL.epoch=Date.now();DUEL.i=0;DUEL.score=0;DUEL.done=false;DUEL.lock=false;
+  DUEL.room.presence({qs:qs,epoch:DUEL.epoch,score:0,n:0,done:false}).catch(()=>{toast("Les questions n’ont pas pu être envoyées.");});
+  drawDuel();
+}
+function drawDuel(){
+  const box=app();if(!DUEL.room)return viewDuel();
+  const opp=duelOpp(),on=opp?(DUEL.names[opp.by]||"Ton adversaire"):null;
+  const head=back("#jouer","Jouer")+'<div class="section-h"><p class="eyebrow">Duel · code '+esc(DUEL.code)+'</p><h1>'+(opp?"Toi contre "+esc(on):"En attente…")+'</h1></div>';
+  if(!opp){box.innerHTML=head+'<section class="card"><p>Donne ce code à ton adversaire : <span class="code">'+esc(DUEL.code)+'</span></p><p class="muted">Il ouvre Jouer → Duel → Rejoindre. La partie démarre dès qu’il arrive.</p><button class="btn ghost" data-act="duel-leave">Quitter</button></section>';return;}
+  const op=opp.presence||{},NQ=DUEL.qs?DUEL.qs.length:10;
+  const sc='<div class="duelsc"><div><span class="mono">Toi</span><b>'+DUEL.score+'</b><span class="mono muted">'+Math.min(DUEL.i,NQ)+' / '+NQ+'</span></div><div><span class="mono">'+esc(on)+'</span><b>'+(op.epoch===DUEL.epoch?(op.score||0):0)+'</b><span class="mono muted">'+(op.epoch===DUEL.epoch?(op.n||0):0)+' / '+NQ+'</span></div></div>';
+  if(!DUEL.qs){box.innerHTML=head+sc+'<section class="card"><p>Préparation des questions…</p></section>';return;}
+  if(DUEL.done){
+    const oppDone=op.done&&op.epoch===DUEL.epoch,os=op.score||0;
+    let res='<p>En attente de la fin de partie de '+esc(on)+'…</p>';
+    if(oppDone){
+      const win=DUEL.score>os,draw=DUEL.score===os;
+      res='<h2>'+(win?"Victoire !":draw?"Égalité":"Défaite")+'</h2><p>'+DUEL.score+' à '+os+'.</p>';
+      if(!DUEL.counted){DUEL.counted=true;const st=gst("duel");st.played=(st.played||0)+1;if(win)st.won=(st.won||0)+1;DUEL.xp=gameGain(DUEL.score/3);save();}
+      if(DUEL.xp)res+='<span class="pill gold">+'+DUEL.xp+' XP</span>';
+    }
+    box.innerHTML=head+sc+'<section class="card">'+res+'<div class="row">'+(DUEL.host&&oppDone?'<button class="btn primary" data-act="duel-again">Revanche</button>':'')+(!DUEL.host&&oppDone?'<p class="muted">L’hôte peut lancer une revanche.</p>':'')+'<button class="btn ghost" data-act="duel-leave">Quitter</button></div></section>';
+    return;
+  }
+  const q=DUEL.qs[DUEL.i];
+  if(!DUEL.opts||DUEL.optsFor!==DUEL.epoch+"-"+DUEL.i){DUEL.opts=shuffle(q.o.slice());DUEL.optsFor=DUEL.epoch+"-"+DUEL.i;}
+  box.innerHTML=head+sc+'<div class="qbox"><span class="mono muted">Question '+(DUEL.i+1)+' / '+NQ+'</span><p class="qtext">'+fmt(q.q)+'</p><div class="opts">'+DUEL.opts.map((o,k)=>'<button class="opt'+(DUEL.fb&&o===q.o[0]?" right":"")+(DUEL.fb&&DUEL.fb.k===k&&!DUEL.fb.ok?" wrong":"")+'" data-act="duel-ans" data-k="'+k+'"'+(DUEL.lock?" disabled":"")+'><span class="k">'+"ABCD"[k]+'</span><span>'+fmt(o)+'</span></button>').join("")+'</div></div>';
+}
+ACTS["duel-create"]=()=>{const L="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let k=0;k<4;k++)c+=L[Math.floor(Math.random()*L.length)];joinDuel(c,true);};
+ACTS["duel-leave"]=()=>{leaveDuel();viewDuel();};
+ACTS["duel-again"]=()=>{DUEL.counted=false;DUEL.xp=0;startDuelRound();};
+ACTS["duel-ans"]=el=>{
+  if(DUEL.lock||DUEL.done)return;
+  const k=+el.dataset.k,q=DUEL.qs[DUEL.i],ok=DUEL.opts[k]===q.o[0];
+  DUEL.lock=true;DUEL.fb={k:k,ok:ok};if(ok)DUEL.score++;
+  drawDuel();
+  setTimeout(()=>{
+    DUEL.fb=null;DUEL.i++;DUEL.lock=false;
+    if(DUEL.i>=DUEL.qs.length){DUEL.done=true;DUEL.counted=false;}
+    if(DUEL.room)DUEL.room.presence({score:DUEL.score,n:DUEL.i,done:DUEL.done,epoch:DUEL.epoch}).catch(()=>{});
+    if(location.hash==="#jeu-duel")drawDuel();
+  },700);
+};
+ROUTES["jeu-duel"]=viewDuel;

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://labobinette.github.io/sitemap.xml

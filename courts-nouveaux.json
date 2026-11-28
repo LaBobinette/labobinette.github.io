@@ -1,0 +1,237 @@
+[
+ {
+  "id": "melies-lune",
+  "titre": "Le voyage dans la Lune, colorié à la main",
+  "cats": [
+   "francais",
+   "coulisses"
+  ],
+  "slides": [
+   "*Le Voyage dans la Lune* (1902) de Georges Méliès dure à peine un quart d’heure. Il est l’un des premiers films de science-fiction, et sa fusée plantée dans l’œil de la Lune est devenue une image mythique.",
+   "À l’époque, certaines copies sont coloriées à la main, image par image, par des ouvrières qui travaillent à la chaîne dans un atelier de Montreuil.",
+   "Le film triomphe… mais surtout chez les autres : des copies pirates circulent aux États-Unis, et Méliès n’en tire presque aucun profit.",
+   "Ruiné dans les années 1920, il finit par tenir un petit kiosque de jouets et de bonbons dans la gare Montparnasse, à Paris.",
+   "Une copie coloriée, longtemps considérée comme perdue, est retrouvée en Espagne dans les années 1990. Restaurée, elle est présentée à Cannes en 2011."
+  ],
+  "voir": "*Le Voyage dans la Lune*, Georges Méliès (1902)",
+  "q": "Le Voyage dans la Lune Méliès version couleur restauration"
+ },
+ {
+  "id": "chanteur-de-jazz",
+  "titre": "Le jour où le cinéma a pris la parole",
+  "cats": [
+   "hollywood"
+  ],
+  "slides": [
+   "Le 6 octobre 1927, à New York, la Warner présente *Le Chanteur de jazz*. On l’appelle souvent « le premier film parlant ». C’est inexact : seules quelques scènes sont dialoguées, le reste est un film muet avec de la musique synchronisée.",
+   "Mais ces quelques scènes font l’effet d’une bombe. Quand Al Jolson lance « Wait a minute, you ain’t heard nothin’ yet! » (« Attendez, vous n’avez encore rien entendu ! »), le public est électrisé.",
+   "Le son est enregistré sur des disques, selon le procédé Vitaphone. Sam Warner, qui défendait cette technique, meurt la veille de la première, et ne verra pas le triomphe.",
+   "En quelques années, le muet disparaît des grands studios. Beaucoup de stars, dont la voix ne plaît pas ou passe mal au micro, voient leur carrière s’arrêter.",
+   "Le film est aujourd’hui critiqué pour l’usage du blackface, un maquillage racialement offensant alors courant à Hollywood. L’Académie des Oscars a pourtant décerné un prix spécial à Warner pour l’avoir tourné."
+  ],
+  "voir": "*Le Chanteur de jazz*, Alan Crosland (1927)",
+  "q": "Le Chanteur de jazz 1927 premier film parlant Vitaphone"
+ },
+ {
+  "id": "mecano-general-pont",
+  "titre": "La vraie locomotive tombée dans la rivière",
+  "cats": [
+   "hollywood",
+   "coulisses"
+  ],
+  "slides": [
+   "Dans *Le Mécano de la General* (1926), Buster Keaton, le « visage de pierre », court après sa locomotive volée pendant la guerre de Sécession.",
+   "Pour la grande scène du pont, l’équipe ne triche pas : une vraie locomotive à vapeur s’écroule dans la rivière avec le pont en flammes, devant des centaines de figurants.",
+   "Cette séquence passe pour la plus coûteuse de toute l’époque du muet. Il n’y a eu qu’une seule prise : impossible de recommencer.",
+   "Selon la légende, l’épave serait restée dans la rivière pendant des années, avant d’être récupérée comme ferraille lors de la Seconde Guerre mondiale.",
+   "À sa sortie, le film déçoit le public et la critique. Il est aujourd’hui considéré comme l’un des plus grands films de l’histoire du cinéma."
+  ],
+  "voir": "*Le Mécano de la General*, Buster Keaton et Clyde Bruckman (1926)",
+  "q": "Le Mécano de la General Buster Keaton scène du pont locomotive"
+ },
+ {
+  "id": "koulechov",
+  "titre": "Le visage qui ne bouge pas",
+  "cats": [
+   "russe",
+   "coulisses"
+  ],
+  "slides": [
+   "Vers 1920, le cinéaste soviétique Lev Koulechov mène une expérience célèbre. Il filme le gros plan d’un acteur au visage neutre, Ivan Mosjoukine.",
+   "Il monte ce même plan à la suite d’images différentes : une assiette de soupe, un cercueil d’enfant, une femme allongée sur un divan.",
+   "D’après le récit de son élève Vsevolod Poudovkine, les spectateurs auraient cru voir tour à tour la faim, la tristesse, le désir, et auraient admiré le jeu de l’acteur. Le film original est aujourd’hui perdu.",
+   "La leçon est devenue la base du montage : le sens d’une image naît de celle qui la précède et de celle qui la suit, pas seulement de ce qu’elle montre.",
+   "Cette idée nourrit le cinéma soviétique, notamment *Le Cuirassé Potemkine* (1925), dont la scène de l’escalier d’Odessa est un modèle de montage. Le massacre qu’elle montre est pourtant une invention : il n’a pas eu lieu ainsi dans la réalité."
+  ],
+  "voir": "*Le Cuirassé Potemkine*, Sergueï Eisenstein (1925)",
+  "q": "effet Koulechov montage expérience Mosjoukine"
+ },
+ {
+  "id": "ben-burtt-sabre",
+  "titre": "Le sabre laser sonne comme un vieux projecteur",
+  "cats": [
+   "hollywood",
+   "coulisses"
+  ],
+  "slides": [
+   "Dans *Star Wars* (1977), il n’existait aucun son pour un sabre laser. Le sound designer Ben Burtt a dû l’inventer.",
+   "Son point de départ : le ronronnement d’un moteur de projecteur de cinéma, mélangé au bourdonnement parasite capté quand un micro passe près d’un téléviseur allumé.",
+   "Pour les coups, il balance simplement un micro devant un haut-parleur qui diffuse ce son : le déplacement de l’air crée le fameux vrombissement.",
+   "Les tirs de blaster, eux, viennent d’un coup de marteau sur le câble métallique d’un pylône radio. Le cri des chasseurs TIE mêle un barrissement d’éléphant et le bruit d’une voiture sur chaussée mouillée.",
+   "Burtt reçoit un Oscar spécial pour ces sons, et prêtera plus tard sa voix à *WALL-E*."
+  ],
+  "voir": "*Star Wars*, George Lucas (1977)",
+  "q": "Ben Burtt sabre laser son Star Wars création"
+ },
+ {
+  "id": "edith-head",
+  "titre": "Edith Head, huit Oscars de la mode",
+  "cats": [
+   "hollywood",
+   "coulisses"
+  ],
+  "slides": [
+   "Edith Head a habillé le cinéma américain pendant plus d’un demi-siècle : elle entre chez Paramount en 1924 et travaille jusqu’à sa mort, en 1981.",
+   "Elle reçoit huit Oscars des meilleurs costumes, un record pour une femme, et totalise trente-cinq nominations.",
+   "Pour *Vacances romaines* (1953), elle habille Audrey Hepburn en princesse en fuite, puis en jeune femme simple : le costume raconte l’évolution du personnage.",
+   "Elle a travaillé avec Alfred Hitchcock sur plusieurs de ses films, dont *Fenêtre sur cour*, pour les tenues de Grace Kelly.",
+   "Avec ses cheveux frangés et ses grosses lunettes rondes, elle a inspiré le personnage d’Edna Mode dans *Les Indestructibles* (2004)."
+  ],
+  "voir": "*Vacances romaines*, William Wyler (1953)",
+  "q": "Edith Head costumière Oscars Vacances romaines"
+ },
+ {
+  "id": "metropolis-buenos-aires",
+  "titre": "Metropolis, retrouvé à Buenos Aires",
+  "cats": [
+   "allemand"
+  ],
+  "slides": [
+   "*Metropolis* (1927), de Fritz Lang, imagine une immense ville futuriste où les ouvriers vivent sous terre. Son tournage dure plus d’un an et coûte une fortune.",
+   "À sa sortie, le film est un échec commercial. Pour l’exploitation, il est raccourci à plusieurs reprises, notamment pour le marché américain. Les scènes coupées sont considérées comme perdues.",
+   "Pendant des décennies, on ne voit que des versions amputées. Plusieurs restaurations tentent de reconstituer le film d’origine.",
+   "En 2008, au Museo del Cine de Buenos Aires, on identifie une copie en 16 mm qui contient une grande partie des scènes manquantes, soit environ vingt-cinq minutes.",
+   "Intégrées dans une nouvelle restauration présentée en 2010, ces scènes rendent au film sa cohérence. *Metropolis* est inscrit au registre « Mémoire du monde » de l’UNESCO."
+  ],
+  "voir": "*Metropolis*, Fritz Lang (1927)",
+  "q": "Metropolis Fritz Lang copie retrouvée Buenos Aires 2008"
+ },
+ {
+  "id": "harryhausen-squelettes",
+  "titre": "Quatre mois pour trois minutes de squelettes",
+  "cats": [
+   "coulisses",
+   "animation"
+  ],
+  "slides": [
+   "Dans *Jason et les Argonautes* (1963), des guerriers-squelettes surgissent de la terre pour combattre les héros. La scène est l’un des sommets du cinéma d’effets spéciaux.",
+   "Elle est l’œuvre de Ray Harryhausen, qui animait ses créatures image par image, en déplaçant de quelques millimètres de petites figurines articulées.",
+   "Les acteurs tournent d’abord leur combat devant un fond vide, en imaginant des adversaires. Ensuite, Harryhausen fait bouger ses squelettes pour qu’ils s’accordent à chacun de leurs gestes.",
+   "Il a raconté que ces quelques minutes lui ont demandé environ quatre mois et demi de travail.",
+   "Des cinéastes comme Peter Jackson ou Guillermo del Toro disent tout devoir à Harryhausen."
+  ],
+  "voir": "*Jason et les Argonautes*, Don Chaffey (1963)",
+  "q": "Jason et les Argonautes Harryhausen squelettes stop motion"
+ },
+ {
+  "id": "morricone-leone",
+  "titre": "La musique avant les images",
+  "cats": [
+   "italien",
+   "coulisses"
+  ],
+  "slides": [
+   "Sergio Leone et Ennio Morricone se connaissent depuis l’école primaire, à Rome. Ils deviendront l’un des duos les plus célèbres du cinéma.",
+   "Pour *Il était une fois dans l’Ouest* (1968), Leone demande à Morricone de composer la musique avant le tournage.",
+   "Pendant les prises, le réalisateur fait diffuser ces mélodies sur le plateau pour régler le rythme des acteurs et de la caméra : le film est en quelque sorte monté sur sa musique.",
+   "Morricone compose pour des centaines de films. Il reçoit un Oscar d’honneur en 2007.",
+   "En 2016, à 87 ans, il obtient enfin l’Oscar de la meilleure musique pour *Les Huit Salopards* de Quentin Tarantino."
+  ],
+  "voir": "*Il était une fois dans l’Ouest*, Sergio Leone (1968)",
+  "q": "Ennio Morricone Sergio Leone musique tournage Il était une fois dans l’Ouest"
+ },
+ {
+  "id": "pather-panchali-bijoux",
+  "titre": "Les bijoux qui ont financé Pather Panchali",
+  "cats": [
+   "indien"
+  ],
+  "slides": [
+   "Satyajit Ray travaille comme graphiste dans une agence de publicité à Calcutta quand il décide de tourner *Pather Panchali*. Il n’a jamais réalisé de film.",
+   "Lors d’un séjour à Londres en 1950, il a vu *Le Voleur de bicyclette* de De Sica. Il en retient qu’on peut filmer la vie réelle avec peu de moyens et des acteurs non professionnels.",
+   "Pour financer le tournage, il met en gage les bijoux de sa femme et s’endette. Faute d’argent, le tournage s’étale sur environ trois ans, par à-coups.",
+   "Sorti en 1955, le film obtient à Cannes en 1956 le prix du « meilleur document humain ». Satyajit Ray recevra un Oscar d’honneur en 1992.",
+   "Les négatifs de la trilogie d’Apu ont été gravement endommagés par un incendie dans un laboratoire londonien en 1993. Une restauration a été menée à partir des éléments sauvés."
+  ],
+  "voir": "*Pather Panchali*, Satyajit Ray (1955)",
+  "q": "Pather Panchali Satyajit Ray financement tournage restauration"
+ },
+ {
+  "id": "sembene-noire",
+  "titre": "Sembène, le docker devenu cinéaste",
+  "cats": [
+   "africain",
+   "auteur"
+  ],
+  "slides": [
+   "Ousmane Sembène, né au Sénégal en 1923, travaille comme docker à Marseille avant de devenir écrivain.",
+   "Il constate que ses romans touchent peu de monde dans son pays, où beaucoup ne lisent pas le français. Il décide d’apprendre le cinéma, à Moscou, au début des années 1960.",
+   "*La Noire de…* (1966) raconte l’histoire de Diouana, une jeune Sénégalaise engagée comme domestique par un couple français et emmenée en France. Il s’inspire d’un fait divers.",
+   "Ce film d’à peine plus d’une heure est considéré comme le premier long métrage d’un réalisateur d’Afrique subsaharienne à rencontrer un public international. Il reçoit le prix Jean Vigo en 1966.",
+   "Sembène est aujourd’hui souvent appelé « le père du cinéma africain »."
+  ],
+  "voir": "*La Noire de…*, Ousmane Sembène (1966)",
+  "q": "Ousmane Sembène La Noire de… histoire cinéma africain"
+ },
+ {
+  "id": "close-up-sabzian",
+  "titre": "Le faux Makhmalbaf joue son propre rôle",
+  "cats": [
+   "iranien",
+   "auteur"
+  ],
+  "slides": [
+   "En 1989, à Téhéran, Hossein Sabzian, un homme au chômage, prend le bus avec un livre du cinéaste Mohsen Makhmalbaf. Une passagère le croit réalisateur, et il se laisse faire.",
+   "Il s’installe chez la famille de cette femme et promet de la faire tourner dans son prochain film. Soupçonné d’escroquerie, il est arrêté.",
+   "Abbas Kiarostami apprend l’affaire et obtient de filmer le procès. Il reconstitue ensuite les faits avec les vrais protagonistes, qui jouent leurs propres rôles.",
+   "Le résultat, *Close-up* (1990), brouille volontairement la frontière entre documentaire et fiction.",
+   "Dans la dernière scène, le vrai Makhmalbaf rencontre Sabzian, le prend sur sa moto et l’emmène chez la famille, un bouquet de fleurs à la main."
+  ],
+  "voir": "*Close-up*, Abbas Kiarostami (1990)",
+  "q": "Close-up Kiarostami Sabzian Makhmalbaf histoire vraie"
+ },
+ {
+  "id": "bout-de-souffle-coupes",
+  "titre": "À bout de souffle, des faux raccords volontaires",
+  "cats": [
+   "francais",
+   "coulisses"
+  ],
+  "slides": [
+   "Tourné à l’été 1959 et sorti en 1960, *À bout de souffle* est le premier long métrage de Jean-Luc Godard. L’intrigue vient d’une idée de François Truffaut.",
+   "Godard travaille avec très peu d’argent. Le chef opérateur Raoul Coutard filme caméra à la main, et on raconte qu’il se déplace parfois dans une charrette de la Poste pour faire des travellings.",
+   "Le film fini est trop long. Selon la légende, Jean-Pierre Melville, qui joue un petit rôle, lui conseille de couper à l’intérieur des plans plutôt que de supprimer des scènes entières.",
+   "Ces coupes brusques, appelées « jump cuts », donnent au film son rythme saccadé et sa liberté de ton, qui frappent les spectateurs de l’époque.",
+   "Godard reçoit l’Ours d’argent de la mise en scène à Berlin en 1960. Le film devient un symbole de la Nouvelle Vague."
+  ],
+  "voir": "*À bout de souffle*, Jean-Luc Godard (1960)",
+  "q": "À bout de souffle Godard jump cut montage Melville"
+ },
+ {
+  "id": "rashomon-soleil",
+  "titre": "Rashōmon, le soleil dans l’objectif",
+  "cats": [
+   "japonais",
+   "coulisses"
+  ],
+  "slides": [
+   "Dans *Rashōmon* (1950), Akira Kurosawa raconte le même crime à travers quatre témoignages qui se contredisent. Le public doit choisir qui croire.",
+   "Le chef opérateur Kazuo Miyagawa passe pour l’un des premiers à avoir pointé sa caméra directement vers le soleil, à travers les feuillages de la forêt. Des miroirs servent à renvoyer la lumière sur les visages.",
+   "Au Japon, le film reçoit un accueil mitigé. Une Italienne installée à Tokyo, Giuliana Stramigioli, l’inscrit à la Mostra de Venise. Kurosawa lui-même n’en savait rien.",
+   "En 1951, *Rashōmon* remporte le Lion d’or. C’est la première fois qu’un film japonais est autant remarqué en Occident.",
+   "Il reçoit ensuite un Oscar d’honneur, et le terme « effet Rashōmon » désigne aujourd’hui plusieurs versions contradictoires d’un même événement."
+  ],
+  "voir": "*Rashōmon*, Akira Kurosawa (1950)",
+  "q": "Rashōmon Kurosawa Lion d’or 1951 Venise histoire"
+ }
+]

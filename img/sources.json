@@ -1,0 +1,74 @@
+{
+ "voyage-lune": {
+  "file": "voyage-lune.jpg",
+  "w": 1100,
+  "h": 851,
+  "lic": "Public domain",
+  "artist": "Breve Storia del Cinema",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Trip_to_the_Moon_(Le_Voyage_dans_la_Lune).jpg",
+  "kb": 139
+ },
+ "nosferatu": {
+  "file": "nosferatu.jpg",
+  "w": 1100,
+  "h": 1404,
+  "lic": "Public domain",
+  "artist": "F. W. Murnau",
+  "page": "https://commons.wikimedia.org/wiki/File:Max_Schreck_as_Count_Orlok_in_Nosferatu_%E2%80%93_Eine_Symphonie_des_Grauens_(1922).jpg",
+  "kb": 62
+ },
+ "caligari": {
+  "file": "caligari.jpg",
+  "w": 1100,
+  "h": 860,
+  "lic": "Public domain",
+  "artist": "Robert Wiene / Carl Mayer / Hans Janowitz",
+  "page": "https://commons.wikimedia.org/wiki/File:Publicity_still_for_The_Cabinet_of_Dr._Caligari_(1920)_03.jpg",
+  "kb": 304
+ },
+ "potemkine": {
+  "file": "potemkine.jpg",
+  "w": 1100,
+  "h": 868,
+  "lic": "Public domain",
+  "artist": "Sergei Eisenstein",
+  "page": "https://commons.wikimedia.org/wiki/File:Odessastepsbaby.jpg",
+  "kb": 103
+ },
+ "golem": {
+  "file": "golem.jpg",
+  "w": 1100,
+  "h": 743,
+  "lic": "Public domain",
+  "artist": "Unknown photographer",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Golem_(1920)_-_1.jpg",
+  "kb": 19
+ },
+ "intolerance": {
+  "file": "intolerance.jpg",
+  "w": 1100,
+  "h": 1018,
+  "lic": "Public domain",
+  "artist": "Triangle Film Corporation",
+  "page": "https://commons.wikimedia.org/wiki/File:Intolerance_(1916)_-_Night_Battle_for_Babylon.jpg",
+  "kb": 39
+ },
+ "vol-grand-rapide": {
+  "file": "vol-grand-rapide.jpg",
+  "w": 1100,
+  "h": 815,
+  "lic": "Public domain",
+  "artist": "Paramount Pictures (photo credit reads \"Courtesy Paramount\")",
+  "page": "https://commons.wikimedia.org/wiki/File:The-Great-Train-Robbery-1903.jpg",
+  "kb": 495
+ },
+ "fantomas": {
+  "file": "fantomas.jpg",
+  "w": 1100,
+  "h": 1642,
+  "lic": "Public domain",
+  "artist": "AnonymousUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File:Fant%C3%B4mas_-_Louis_Feuillade_(1913).jpg",
+  "kb": 103
+ }
+}

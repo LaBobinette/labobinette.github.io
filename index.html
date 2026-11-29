@@ -827,6 +827,25 @@ div.av-node{cursor:default}
 /* ---------- cartes à collectionner (v58) : tout est en unités cqw, la carte se dessine pareil à toutes les tailles ---------- */
 .bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
 @media (max-width:520px){.bcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+/* v107 : vitrine de cartes du profil, doublons rares, pile « À placer » de Mon classement */
+.vc-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.vc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rare-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.rare-l li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.rk-pile{margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.rk-pile-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rk-pile-h h2{margin:0;font-size:1.15rem}
+.rk-pile-h h2 b{margin-left:6px;font-size:.85em;color:var(--muted)}
+.rk-pile-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.rk-pile-l li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.rk-pile-l small{color:var(--muted)}
+.be-soon{color:var(--muted)}
+.al-l{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.al-l li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.al-on{color:var(--ok);font-weight:600}
+.al-add input{flex:1 1 200px;min-height:44px}
+.inv{margin-top:12px;display:grid;gap:8px}
+.inv input{width:100%;min-height:44px}
 .bcard{--tb:#F6D658;--tb2:#D0AA2A;--t1:#BFE0FA;--t2:#5B9BD8;container-type:inline-size;position:relative;display:block;width:100%;aspect-ratio:63/88;padding:0;border:0;border-radius:4.6%/3.3%;background:linear-gradient(150deg,var(--tb),var(--tb2) 55%,var(--tb));box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;text-align:left;color:#1b1b1b;font:inherit;transition:transform .25s,box-shadow .25s}
 .bcard:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.32)}
 .bcard:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -992,6 +1011,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 /* Avatar et accès au profil */
 .av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;background:var(--accent);color:#fff;font-family:var(--f-display);font-weight:800;font-size:1rem;line-height:1;overflow:hidden;vertical-align:middle}
 .av-ic{font-size:.95rem}
+.av-sil{background:#2A2E38;padding:0}.av-sil svg{display:block;width:100%;height:100%}
 .av.av-s{width:24px;height:24px;font-size:.82rem;margin-right:8px}
 .av.av-m{width:44px;height:44px;font-size:1.3rem}
 .av.av-xl{width:88px;height:88px;font-size:2.6rem;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 6px 18px rgba(0,0,0,.25)}
@@ -2383,6 +2403,46 @@ section.cine.sx-mine{border-left:3px solid var(--accent)}
 .avr-n{font-family:var(--f-mono);font-weight:700;width:26px;color:var(--muted)}
 .avr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avr-s{font-family:var(--f-mono);color:var(--accent);font-weight:700;white-space:nowrap}
+/* v107 §4 (nettoyage sans effet visible) : pas de zoom au double toucher, interlignes moins serrés */
+button,a.btn,.mini{touch-action:manipulation}
+.cal-t{line-height:1.2}.xr-t{line-height:1.25}.sd-mn{line-height:1.25}
+/* v107 §4 : corrections visibles validées par l’utilisateur (29/11) */
+/* 1. plus de texte de 9 à 11 px (sauf dans l’anneau d’XP de 38 px, trop petit pour grossir) */
+@media (max-width:600px){.lbg-x{font-size:.74rem}}
+.pk-win .pk-cr,.pk-tear,.pk-kind{font-size:.7rem}
+.po-motif,.po-seen,.badge .b-t,.pf-num span,.ym span{font-size:.75rem}
+/* 5. étiquettes un peu plus grandes */
+.tag,.chip,.msg-t{font-size:.78rem}
+/* 6. libellé des cartes de jeux lisible sur l’affiche */
+.lbg-x{background:rgba(12,12,18,.62)}
+/* 2 et 4. cibles de 44 px au toucher (téléphone, tablette) ; rien ne change à la souris */
+@media (pointer:coarse){
+  .mini{padding:13px 14px}
+  .btn{min-height:44px}
+  .s-btn{padding:13px 14px}
+  .fds-card.mini .s-btn{padding:12px 14px}
+  .filters button{min-height:44px}
+  .sx-star{min-width:44px;min-height:44px}
+  .sx-cal{width:44px;height:44px}
+  .hb-chip{min-height:44px}
+}
+/* 3. barre du bas : 44 px par onglet */
+@media (max-width:820px){
+  .bnav a,.bn-menu{min-height:44px;align-content:center;font-size:.78rem}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  #toasts{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .subtabs a{min-height:44px;display:flex;align-items:center;justify-content:center}
+}
+/* v107 : « vu, sans classer » (Mon classement) */
+.sv-b.skip{grid-column:1/-1;width:100%;margin-top:8px;background:transparent;border:1px dashed currentColor;opacity:.85}
+.sv-b.skip kbd{margin-left:6px}
+.rk-pile-l li .mini+.mini{margin-left:6px}
+.rk-skip{margin-top:10px}.rk-skip .note{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rk-skip .rk-pile-l{margin-top:6px}
+/* v107 : avatars personnages de film */
+.av-perso{display:inline-block;border-radius:50%;background-repeat:no-repeat;flex:none}
+.avg.avp{background-color:#1B1E27;background-repeat:no-repeat;background-origin:border-box;height:52px}
+.avglyphs{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
 </style>
 
 <header class="top">
@@ -2420,7 +2480,7 @@ section.cine.sx-mine{border-left:3px solid var(--accent)}
   </div>
 </footer>
 
-<script src="blobs.js"></script><script src="core.js"></script>
+<script src="blobs.js"></script><script src="backend.js"></script><script src="core.js"></script>
 <script src="histoires.js"></script><script src="voix.js"></script>
 <script src="jeux.js"></script>
 <script src="jeux2.js"></script><script src="jeux4.js"></script>
@@ -2430,11 +2490,11 @@ section.cine.sx-mine{border-left:3px solid var(--accent)}
 <script src="explorer.js"></script><script src="cineastes2.js"></script>
 <script src="moncine.js"></script>
 <script src="social.js"></script>
-<script src="cinema.js"></script><script src="seances2.js"></script>
+<script src="cinema.js"></script><script src="seances2.js"></script><script src="seances3.js"></script>
 <script src="legal.js"></script>
 <script src="film.js"></script>
 <script src="affiches.js"></script>
-<script src="messages.js"></script><script src="amis.js"></script>
+<script src="messages.js"></script><script src="amis.js"></script><script src="invite.js"></script>
 <script src="journal2.js"></script>
 <script src="classement.js"></script>
 <script src="classement2.js"></script>

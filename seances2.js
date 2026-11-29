@@ -53,7 +53,7 @@
 
   async function sxSave(nom,txt){
     if(typeof window.dlSave==="function"){await window.dlSave(nom,txt,"text/calendar");return;}
-    try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(dl){await dl.save({filename:nom,data:txt});return;}}catch(e){}
+    try{const dl=await BACKEND.cap("downloads");if(dl){await dl.save({filename:nom,data:txt});return;}}catch(e){}
     const u=URL.createObjectURL(new Blob([txt],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");
     a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   }
@@ -67,7 +67,7 @@
     else delete S.prefs.cineMoi;
     save();viewCinemas();
   }
-  ACTS["sx-moi"]=el=>{const id=el.dataset.c;if(moi()===id){setMoi(null);toast("Cinéma favori retiré");}else{setMoi(id);toast("« "+cineById(id).nom+" » est ton cinéma");}};
+  ACTS["sx-moi"]=el=>{const id=el.dataset.c;if(typeof cineToggle==="function"){cineToggle(id);return;}if(moi()===id){setMoi(null);toast("Cinéma favori retiré");}else{setMoi(id);toast("« "+cineById(id).nom+" » est ton cinéma");}};
   ACTS["sx-proche"]=el=>{
     if(!navigator.geolocation){toast("Localisation indisponible ici : choisis ton cinéma avec l’étoile.");return;}
     el.disabled=true;
@@ -109,12 +109,12 @@
     const box=root.querySelector(".cines");if(!box)return;
     box.querySelectorAll(":scope > section.cine").forEach(sec=>{
       const h3=sec.querySelector("h3"),c=h3&&CINEMAS.find(x=>x.nom===h3.textContent);if(!c)return;
-      const d=CINE.docs[c.id]||{},isMine=mine===c.id;
+      const d=CINE.docs[c.id]||{},isMine=(typeof cineMine==="function"?cineMine():[mine]).includes(c.id);
       sec.dataset.cid=c.id;
-      if(isMine){sec.classList.add("sx-mine");h3.insertAdjacentHTML("afterend",'<span class="sx-badge">Mon cinéma</span>');}
+      if(isMine){sec.classList.add("sx-mine");h3.insertAdjacentHTML("afterend",'<span class="sx-badge">Dans mes cinémas</span>');}
       const row=sec.querySelector(":scope > .row");
       if(row){const b=document.createElement("button");b.type="button";b.className="sx-star";b.dataset.act="sx-moi";b.dataset.c=c.id;
-        b.setAttribute("aria-pressed",String(isMine));b.setAttribute("aria-label",(isMine?"Retirer des favoris : ":"C’est mon cinéma : ")+c.nom);b.title=isMine?"Mon cinéma (cliquer pour retirer)":"C’est mon cinéma";
+        b.setAttribute("aria-pressed",String(isMine));b.setAttribute("aria-label",(isMine?"Retirer de mes cinémas : ":"Ajouter à mes cinémas : ")+c.nom);b.title=isMine?"Dans mes cinémas (cliquer pour retirer)":"Ajouter à mes cinémas";
         b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="'+(isMine?"currentColor":"none")+'"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
         row.appendChild(b);}
       const films=d.films||[];

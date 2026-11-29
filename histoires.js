@@ -184,7 +184,7 @@ function onPlayerClick(e){
   else if(a==="nextstory")location.hash="court-"+b.dataset.id;
 }
 async function connectTts(){
-  if(!window.claude||typeof window.claude.use!=="function")return;
+  if(BACKEND.mode!=="claude")return;
   try{
     const t=await window.claude.use("tts");
     if(!t)return;

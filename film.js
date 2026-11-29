@@ -205,8 +205,7 @@ DBREADY.push(db=>{
   },e=>console.warn("Images",e));}catch(e){console.warn(e);}
 });
 async function connectAssets(){
-  if(!window.claude||typeof window.claude.use!=="function")return;
-  try{ASSETS=await window.claude.use("assets");}catch(e){ASSETS=null;}
+  ASSETS=await BACKEND.cap("assets");
   if(ASSETS&&/^#film-/.test(location.hash))softRoute();
 }
 function shrinkImage(file){

@@ -93,8 +93,31 @@ function viewBadges(){
 
 /* ---------- photo de profil ---------- */
 let ME=null,CANEDIT=false;
-const AV_GLYPHS=["🎬","🍿","🎞️","🎥","📽️","🎭","🎟️","⭐","🦈","👽","🤖","🕵️","🧛","👻","🦖","🚀","🐒","🌹"];
-const AV_COLORS=["#9E5800","#9A2237","#2B7749","#2F4E8C","#5B3A8C","#1B1E27"];
+/* v107 : avatars « personnages de film » — visage cadré dans l’affiche TMDB (z = zoom, x/y = background-position en %) */
+const AV_PERSOS=[
+{k:"chihiro",n:"Chihiro",f:"chihiro",src:"p",z:2,x:54,y:45},
+{k:"travis",n:"Travis Bickle",f:"taxi-driver",src:"p",z:5,x:50,y:13},
+{k:"amelie",n:"Amélie Poulain",f:"amelie",src:"p",z:1.4,x:39,y:18},
+{k:"leon",n:"Léon",f:"leon",src:"p",z:1.25,x:100,y:39},
+{k:"mia",n:"Mia Wallace",f:"pulp-fiction",src:"p",z:1.8,x:43,y:42},
+{k:"totoro",n:"Totoro",f:"totoro",src:"p",z:1.7,x:99,y:49},
+{k:"samourai",n:"Un des Sept Samouraïs",f:"sept-samourais",src:"p",z:4.5,x:45,y:53},
+{k:"marion",n:"Marion Crane",f:"psychose",src:"p",z:1.25,x:100,y:26},
+{k:"jack",n:"Jack Torrance",f:"shining",src:"p",z:1.3,x:49,y:51},
+{k:"neo",n:"Neo",f:"matrix",src:"p",z:5,x:57,y:10},
+{k:"leia",n:"Princesse Leia",f:"star-wars",src:"p",z:3,x:34,y:15},
+{k:"han",n:"Han Solo",f:"star-wars",src:"p",z:3,x:71,y:2},
+{k:"luke",n:"Luke Skywalker",f:"star-wars",src:"p",z:3,x:0,y:36},
+{k:"deckard",n:"Rick Deckard",f:"blade-runner",src:"p",z:3,x:30,y:0},
+{k:"alex",n:"Alex DeLarge",f:"orange-mecanique",src:"p",z:2.3,x:47,y:28},
+{k:"ilsa",n:"Ilsa Lund",f:"casablanca",src:"p",z:2.4,x:100,y:56}
+];
+const persoOf=k=>AV_PERSOS.find(p=>p.k===k);
+function persoStyle(p){
+  const u=p&&typeof TMDB!=="undefined"&&TMDB[p.f]&&TMDB[p.f][p.src];
+  if(!u||/['")\s]/.test(u))return "";
+  return "background:#1B1E27 url('"+u+"') no-repeat;background-size:"+Math.round(p.z*100)+"%;background-position:"+p.x+"% "+p.y+"%";
+}
 DBREADY.push(()=>loadMe());
 async function loadMe(){
   if(!USER)return;
@@ -106,24 +129,35 @@ async function loadMe(){
 const okId=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{8,64}$/.test(id);
 function avHTML(av,url,cls,label){
   cls="av"+(cls?" "+cls:"");
-  if(av&&av.k==="ic"){const g=AV_GLYPHS[(+av.g)|0]||AV_GLYPHS[0],c=AV_COLORS[(+av.c)|0]||AV_COLORS[0];return '<span class="'+cls+' av-ic" style="background:'+c+'" aria-hidden="true">'+g+'</span>';}
-  const src=av&&av.k==="asset"&&okId(av.id)?blobUrl(av.id):url;
+  if(av&&av.k==="perso"){const p=persoOf(av.p),st=p?persoStyle(p):"";if(st)return '<span class="'+cls+' av-perso" style="'+esc(st)+'" role="img" aria-label="Avatar : '+esc(p.n)+'"></span>';}
+  if(av&&(av.k==="perso"||av.k==="ic"))return '<span class="'+cls+' av-ic av-sil" aria-hidden="true">'+AV_SIL+'</span>'; /* ancien avatar émoji ou personnage inconnu : silhouette */
+  const ph=av&&av.k==="photo"&&AV_PHOTO_OK(av.d)?av.d:null; /* v107 : photo recadrée en data-URL (copie publique) */
+  const src=ph||(av&&av.k==="asset"&&okId(av.id)?blobUrl(av.id):url);
   if(src)return '<img class="'+cls+'" src="'+esc(src)+'" alt=""'+(url&&src!==url?' data-fb="'+esc(url)+'"':'')+'>';
-  return '<span class="'+cls+' av-ic" aria-hidden="true">'+(label?esc(label.charAt(0).toUpperCase()):"🎬")+'</span>';
+  return '<span class="'+cls+' av-ic av-sil" aria-hidden="true">'+AV_SIL+'</span>';
 }
+/* silhouette neutre (v107) : remplace l’initiale et l’émoji de repli */
+const AV_SIL='<svg viewBox="0 0 40 40" width="100%" height="100%" focusable="false"><rect width="40" height="40" fill="#2A2E38"/><circle cx="20" cy="15.5" r="7" fill="#8A909C"/><path d="M5 40c0-9.5 6.7-14.5 15-14.5S35 30.5 35 40z" fill="#8A909C"/></svg>';
+const AV_PHOTO_OK=d=>typeof d==="string"&&d.length<120000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(d);
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.dataset&&t.dataset.fb){const f=t.dataset.fb;t.removeAttribute("data-fb");t.src=f;}},true);
 function myAv(){return S.prefs.avatar||{k:"claude"};}
-function avPublic(){const a=myAv();return a.k==="asset"&&okId(a.id)?{k:"asset",id:a.id}:a.k==="ic"?{k:"ic",g:(+a.g)|0,c:(+a.c)|0}:{k:"claude"};}
+function avPublic(){const a=myAv();return a.k==="asset"&&okId(a.id)?{k:"asset",id:a.id}:a.k==="perso"&&persoOf(a.p)?{k:"perso",p:a.p}:a.k==="photo"&&typeof BACKEND!=="undefined"&&BACKEND.mode==="firebase"&&AV_PHOTO_OK(a.d)?{k:"photo",d:a.d}:{k:"claude"};}
+/* v107 : libellé du compte = pseudo Letterboxd, sinon prénom claude.ai, sinon « Mon compte » */
+function acctName(){
+  const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";
+  return p||(ME&&ME.name?String(ME.name).split(/\s+/)[0]:"")||"Mon compte";
+}
 function avChip(){
-  const nm=ME&&ME.name?String(ME.name).split(/\s+/)[0]:"Mon compte",L=(h,l)=>'<a href="#'+h+'">'+l+'</a>';
-  return '<details class="me-menu"><summary class="me-chip" aria-label="Menu du compte">'+avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name)+'<span class="me-l">'+(typeof nameHTML==="function"?nameHTML(nm,colsDone()):esc(nm))+'</span><span class="me-car" aria-hidden="true">▾</span></summary>'+
-    '<nav class="me-drop" aria-label="Mon compte">'+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
+  const nm=acctName(),L=(h,l)=>'<a href="#'+h+'">'+l+'</a>';
+  return '<details class="me-menu"><summary class="me-chip" aria-label="Menu du compte : '+esc(nm)+'">'+avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name)+'<span class="me-l">'+(typeof nameHTML==="function"?nameHTML(nm,colsDone()):esc(nm))+'</span><span class="me-car" aria-hidden="true">▾</span></summary>'+
+    '<nav class="me-drop" aria-label="'+esc(nm)+'">'+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
     '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+'</nav></details>';
 }
 document.addEventListener("click",e=>{document.querySelectorAll("details.me-menu[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".me-drop a"))d.removeAttribute("open");});});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.me-menu[open]").forEach(d=>{d.removeAttribute("open");const su=d.querySelector("summary");if(su)su.focus();});});
 function setAvatar(patch){
   S.prefs.avatar=Object.assign({},myAv(),patch,{t:Date.now()});
+  if(S.prefs.avatar.k!=="photo")delete S.prefs.avatar.d; /* pas de donnée lourde gardée une fois la photo retirée */
   save();syncProfile();renderStats();
   if(location.hash==="#profil")route();
 }
@@ -131,12 +165,13 @@ function avatarSection(){
   const av=myAv(),can=!!ASSETS;
   return '<section class="card avcard"><p class="eyebrow">Photo de profil</p><div class="avpick">'+
     '<button class="avopt'+(av.k==="claude"?" on":"")+'" data-act="av-claude">'+avHTML(null,ME&&ME.avatarUrl,"av-m",ME&&ME.name)+'<span>Photo du compte</span></button>'+
+    (!can&&av.k==="photo"&&AV_PHOTO_OK(av.d)?'<button class="avopt on" data-act="av-photo">'+avHTML(av,null,"av-m")+'<span>Ma photo</span></button><button class="avopt" data-act="av-rm"><span>Retirer la photo</span></button>':'')+
+    (!can?'<button class="avopt" data-act="av-pick"><span class="av av-m av-ic av-add" aria-hidden="true">+</span><span>'+(av.k==="photo"?"Changer de photo":"Choisir une photo")+'</span></button>':'')+
     (can?(okId(av.id)?'<button class="avopt'+(av.k==="asset"?" on":"")+'" data-act="av-asset">'+avHTML({k:"asset",id:av.id},null,"av-m")+'<span>Ma photo</span></button>':'')+
       '<button class="avopt" data-act="av-pick"><span class="av av-m av-ic av-add" aria-hidden="true">+</span><span>'+(okId(av.id)?"Changer de photo":"Envoyer une photo")+'</span></button>':'')+
-    '</div><p class="note">Ou une icône ciné :</p><div class="avglyphs">'+AV_GLYPHS.map((g,i)=>'<button class="avg'+(av.k==="ic"&&((+av.g)|0)===i?" on":"")+'" data-act="av-ic" data-g="'+i+'" aria-label="Icône '+(i+1)+'">'+g+'</button>').join("")+'</div>'+
-    (av.k==="ic"?'<div class="avcols">'+AV_COLORS.map((c,i)=>'<button class="avc'+(((+av.c)|0)===i?" on":"")+'" data-act="av-col" data-c="'+i+'" style="background:'+c+'" aria-label="Couleur '+(i+1)+'"></button>').join("")+'</div>':'')+
-    (can?'<input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" class="sr" tabindex="-1">':'')+
-    '<p class="note" id="av-msg">'+(can?'Pour reprendre ta photo Letterboxd : ouvre ton profil Letterboxd, enregistre ta photo sur ton appareil (appui long sur mobile), puis envoie-la ici. Tu pourras la recadrer avant l’envoi.':'Tes amis voient ta photo du compte claude.ai ou ton icône. L’envoi d’une photo personnelle n’est pas disponible pour ce compte.')+'</p></section>';
+    '</div><p class="note">Ou un personnage de film :</p><div class="avglyphs">'+AV_PERSOS.filter(p=>persoStyle(p)).map(p=>{const fm=(typeof FILMS!=="undefined"&&FILMS.find(f=>f.id===p.f))||null,lb=p.n+(fm?" (« "+fm.t+" »)":"");return '<button class="avg avp'+(av.k==="perso"&&av.p===p.k?" on":"")+'" data-act="av-perso" data-p="'+p.k+'" style="'+esc(persoStyle(p))+'" aria-pressed="'+(av.k==="perso"&&av.p===p.k)+'" aria-label="'+esc(lb)+'" title="'+esc(lb)+'"></button>';}).join("")+'</div><p class="note">Images : TMDB</p>'+
+    ('<input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" class="sr" tabindex="-1">')+
+    '<p class="note" id="av-msg">'+(can?'Pour reprendre ta photo Letterboxd : ouvre ton profil Letterboxd, enregistre ta photo sur ton appareil (appui long sur mobile), puis envoie-la ici. Tu pourras la recadrer avant l’envoi.':'Ta photo reste sur cet appareil (réduite à 256 px). Tes amis verront ton icône ou la silhouette tant que le partage en ligne n’est pas activé.')+'</p></section>';
 }
 /* Recadrage générique : cropImage(file,{title,ratios:[{l,r}],round,max}) -> Promise<{blob,w,h}|null> */
 function cropImage(file,o){
@@ -149,10 +184,9 @@ function cropImage(file,o){
 }
 function openCropper(file){
   const say=t=>{const m=document.getElementById("av-msg");if(m)m.textContent=t;};
-  if(!ASSETS){say("L’envoi de photo n’est pas disponible ici.");return;}
   if(!/^image\/(jpeg|png|webp)$/.test(file.type)){say("Choisis une image JPEG, PNG ou WebP.");return;}
-  cropImage(file,{title:"Recadrer ta photo",ratios:[{l:"Carré",r:1}],round:true,max:360})
-    .then(res=>{if(res)uploadAvatar(res.blob);})
+  cropImage(file,{title:"Recadrer ta photo",ratios:[{l:"Carré",r:1}],round:true,max:ASSETS?360:512})
+    .then(res=>{if(res)(ASSETS?uploadAvatar:savePhotoLocal)(res.blob);})
     .catch(()=>say("Impossible de lire cette image."));
 }
 function buildCropper(im,url,o,resolve){
@@ -212,6 +246,31 @@ function buildCropper(im,url,o,resolve){
   });
   wrap.querySelector('[data-c="ok"]').focus({preventScroll:true});
 }
+/* v107 : hors claude.ai (pas d’ASSETS) la photo carrée est réduite à 256 px et stockée en data-URL JPEG < 50 Ko dans S.prefs.avatar */
+async function savePhotoLocal(b){
+  const say=t=>{const m=document.getElementById("av-msg");if(m)m.textContent=t;};
+  say("Enregistrement de la photo…");
+  try{
+    const url=URL.createObjectURL(b);
+    const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("lecture"));i.src=url;}).finally(()=>URL.revokeObjectURL(url));
+    const cv=document.createElement("canvas");cv.width=cv.height=256;
+    const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,256,256);ctx.drawImage(im,0,0,256,256);
+    let out=null;
+    for(let q=0.85;q>=0.45;q-=0.05){
+      out=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",q));
+      if(!out)throw new Error("encodage");
+      if(out.size<50000)break;
+    }
+    if(!out||out.size>=50000)throw new Error("trop lourd");
+    const d=typeof BACKEND!=="undefined"&&BACKEND.blobToDataUrl?await BACKEND.blobToDataUrl(out):await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(new Error("lecture"));r.readAsDataURL(out);});
+    if(!AV_PHOTO_OK(d))throw new Error("format");
+    setAvatar({k:"photo",d});
+    toast("Photo de profil mise à jour");
+  }catch(e){
+    console.warn(e);
+    say("Impossible de lire ou d’enregistrer cette image. Essaie une autre photo (JPEG, PNG ou WebP).");
+  }
+}
 async function uploadAvatar(b){
   const say=t=>{const m=document.getElementById("av-msg");if(m)m.textContent=t;};
   if(!ASSETS){say("L’envoi de photo n’est pas disponible ici.");return;}
@@ -229,9 +288,10 @@ async function uploadAvatar(b){
 }
 ACTS["av-claude"]=()=>setAvatar({k:"claude"});
 ACTS["av-asset"]=()=>setAvatar({k:"asset"});
+ACTS["av-photo"]=()=>setAvatar({k:"photo"});
+ACTS["av-rm"]=()=>{setAvatar({k:"claude"});toast("Photo retirée");};
 ACTS["av-pick"]=()=>{const i=document.getElementById("av-file");if(i){i.value="";i.click();}};
-ACTS["av-ic"]=el=>{const a=myAv();setAvatar({k:"ic",g:+el.dataset.g,c:a.k==="ic"?(+a.c)|0:Math.floor(Math.random()*AV_COLORS.length)});};
-ACTS["av-col"]=el=>setAvatar({k:"ic",c:+el.dataset.c});
+ACTS["av-perso"]=el=>{if(persoOf(el.dataset.p)){setAvatar({k:"perso",p:el.dataset.p});toast("Avatar : "+persoOf(el.dataset.p).n);}};
 CHANGES.push(e=>{const i=e.target.closest("#av-file");if(i&&i.files[0])openCropper(i.files[0]);});
 
 /* ---------- profil ---------- */
@@ -252,7 +312,8 @@ function myProfileData(){
     cineastes:Object.keys(real).sort((a,b)=>real[b]-real[a]).slice(0,3),
     listes:typeof lstPublic==="function"?lstPublic():[],
     rk:typeof rkPublic==="function"?rkPublic():[],
-    maj:todayStr()
+    maj:todayStr(),
+    ...(typeof BACKEND!=="undefined"?BACKEND.profileExtra():{})
   };
 }
 function syncProfile(){
@@ -344,6 +405,7 @@ function profileCard(p,name,isMe,url){
       (revs.length?'<section class="lb-sec">'+lbHead("Critiques récentes",isMe?"#journal":"",isMe?"Plus":"")+'<ul class="pf-revs">'+revs.map(e=>'<li>'+entryPoster(e)+'<div><h3>'+titleLink(e)+(e.a?' <span class="muted">'+e.a+'</span>':'')+'</h3><p class="mono muted">'+(e.r?stars(e.r)+' · ':'')+(e.date?"vu le "+frDate(e.date):"")+(e.like?' · <span class="heart">♥</span>':'')+'</p><p>'+esc(String(e.c).slice(0,420))+(String(e.c).length>420?"…":"")+'</p></div></li>').join("")+'</ul></section>':'')+
       (typeof rkProfileSec==="function"?rkProfileSec(p,isMe):'')+(typeof lstProfileSec==="function"?lstProfileSec(p,isMe,p.uid):'')+
       '<section class="lb-sec">'+lbHead("Cinéastes les plus vus","","")+(reals.length?'<ul class="clean">'+reals.map(realLi).join("")+'</ul>':'<p class="muted">Calculé à partir du journal, pour les films présents dans la base du site.</p>')+'</section>'+
+      (typeof vcHTML==="function"&&(isMe||(Array.isArray(p.vc)&&p.vc.length))?'<section class="lb-sec vc-sec">'+lbHead(isMe?"Ma vitrine de cartes":"Sa vitrine de cartes",isMe?"#collection":"",isMe?"Collection":"")+vcHTML(isMe?vcList().filter(vcOwned):p.vc.filter(k=>typeof k==="string"),isMe)+'</section>':'')+
       (badges.length?'<section class="lb-sec">'+lbHead("Badges",isMe?"#badges":"",isMe?"Tous":"")+'<div class="badges">'+badges.map(b=>badgeHTML(b,true)).join("")+'</div></section>':'')+
     '</div><aside class="pf-side">'+
       (isMe?'<section class="lb-sec">'+lbHead("À voir","#journal-avoir",String(nW))+(nW?'<a class="pf-stack" href="#journal-avoir">'+JOURNAL.watch.slice(0,4).map(w=>watchPoster(w)).join("")+'</a>':'<p class="muted">Liste vide.</p>')+'</section>':'')+
@@ -359,6 +421,7 @@ async function viewProfil(id){
     checkBadges();
     let name="Toi";
     if(typeof USER!=="undefined"&&USER){try{const m=await USER.me();name=m.name||"Toi";}catch(e){}}
+    {const lp=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";if(lp)name=lp;} /* v107 : pseudo Letterboxd en priorité */
     if(!/^#profil/.test(location.hash))return;
     app().innerHTML=jTabs("p")+profileCard(myProfileData(),name,true,ME&&ME.avatarUrl)+bannerSection()+avatarSection()+
       '<section class="card"><p class="eyebrow">Partage</p><label class="seen"><input type="checkbox" id="pub"'+(S.prefs.public!==false?" checked":"")+'> Rendre mon profil visible par les personnes qui ont accès au site</label>'+
@@ -402,15 +465,18 @@ PATTERNS.push({re:/^profil-(u_[A-Za-z0-9_-]+)$/,fn:m=>viewProfil(m[1])});
 
 /* fonds d'écran discrets : images des coups de cœur de chaque utilisateur */
 const BGF={pool:null,sig:""};
+/* v107 : sur la copie publique, TMDB[id].b est un chemin de fichier (tmdb/xxx-b.jpg), pas un /_blob/<id> : BN_OK le rejetait, d’où un fond vide */
+const BG_OK=u=>BN_OK(u)||(typeof u==="string"&&/^tmdb\/[a-z0-9-]+-[pb]\.jpg$/.test(u));
 function bgPool(){
   const E=jn(),sig=E.length+"|"+((S.prefs.banner&&S.prefs.banner.t)||0)+"|"+Object.keys(AFF).length+"|"+Object.keys(TMDB).length;
   if(BGF.pool&&BGF.sig===sig)return BGF.pool;
-  const seen=new Set(),out=[],add=u=>{if(BN_OK(u)&&!seen.has(u)){seen.add(u);out.push(u);}};
+  const seen=new Set(),out=[],add=u=>{if(BG_OK(u)&&!seen.has(u)){seen.add(u);out.push(u);}};
   const img=e=>{const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a);return f?(TMDB[f.id]&&TMDB[f.id].b):(typeof affB==="function"?affB(jslug(e.t,e.a)):null);};
   E.forEach(e=>{if(e.like)add(img(e));});
   add(bnUrl(S.prefs.banner));
   if(out.length<6)E.forEach(e=>{if((+e.r||0)>=4.5)add(img(e));});
-  if(!out.length)FILMS.forEach(f=>add(TMDB[f.id]&&TMDB[f.id].b));
+  /* v107 : réserve tirée du catalogue quand le journal donne peu d’images (copie publique : journal vide) */
+  if(out.length<8)FILMS.forEach(f=>add(TMDB[f.id]&&TMDB[f.id].b));
   BGF.pool=out;BGF.sig=sig;return out;
 }
 function bgFilm(h){

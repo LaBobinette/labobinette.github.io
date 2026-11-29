@@ -11,7 +11,7 @@ const CINEMAS=[
   {id:"aix-mazarin",nom:"Le Mazarin",ville:"Aix-en-Provence",type:"Art et essai",zone:"aix"},
   {id:"aix-institut",nom:"Institut de l’image",ville:"Aix-en-Provence",type:"Cinémathèque",zone:"aix"}
 ];
-const ZONES={nord:"Lille et métropole",aix:"Aix-en-Provence",autre:"Une autre ville"};
+const ZONES={mes:"Mes cinémas",nord:"Lille et métropole",aix:"Aix-en-Provence",autre:"Une autre ville"};
 const CINE={docs:{},loaded:false,unsub:null};
 let cineZone=null,cineVO=false,cineQ="";
 
@@ -21,6 +21,7 @@ DBREADY.push(db=>{
       snap.docs.forEach(d=>{CINE.docs[d.id]=d.data();});
       CINE.loaded=true;
       if(typeof lbxSync==="function")lbxSync();
+      if(typeof cineAlertCheck==="function")cineAlertCheck();
       if(/^#(cinemas|sorties|bandes-annonces)/.test(location.hash)&&!document.activeElement.closest("input"))softRoute();
     },err=>{console.warn("Programmes",err);CINE.loaded=true;});
   }catch(e){console.warn(e);}
@@ -57,7 +58,9 @@ function cineSpecials(list){
 }
 function viewCinemas(){
   setTab("seances");
-  const zone=cineZone||S.prefs.cineZone||"nord",list=CINEMAS.filter(c=>c.zone===zone);
+  const mineL=typeof cineMine==="function"?cineMine():[];
+  let zone=cineZone||S.prefs.cineZone||(mineL.length?"mes":"nord");if(!ZONES[zone])zone="nord";
+  const list=zone==="mes"?CINEMAS.filter(c=>mineL.includes(c.id)).sort((a,b)=>mineL.indexOf(a.id)-mineL.indexOf(b.id)):CINEMAS.filter(c=>c.zone===zone);
   const q=norm(cineQ);
   const anyData=CINEMAS.some(c=>CINE.docs[c.id]&&(CINE.docs[c.id].films||[]).length);
   const cards=zone==="autre"?cineAutre():list.map(c=>{
@@ -79,7 +82,9 @@ function viewCinemas(){
   app().innerHTML=pageHead("Au cinéma","Les séances de la semaine","Les programmes de tes cinémas, relevés chaque mercredi. Cherche un titre ou filtre en VO.")+cineTabs("c")+
     '<div class="filters">'+Object.keys(ZONES).map(z=>'<button data-act="cine-zone" data-v="'+z+'" aria-pressed="'+(zone===z)+'">'+ZONES[z]+'</button>').join("")+'<button data-act="cine-vo" aria-pressed="'+cineVO+'">VO seulement</button></div>'+
     '<div class="guess"><label for="cineq" class="sr">Chercher un film</label><input id="cineq" placeholder="Où passe ce film ? Tape un titre…" value="'+esc(cineQ)+'"></div>'+
-    (!DB?'<div class="card"><p>Les programmes s’affichent quand le site est ouvert depuis claude.ai. En attendant, utilise les liens de chaque cinéma.</p></div>':(!anyData&&CINE.loaded?'<p class="note">Aucun programme enregistré pour l’instant : la première mise à jour est en cours ou aura lieu mercredi.</p>':''))+
+    (typeof alertesHTML==="function"?alertesHTML(list):'')+
+    (zone==="mes"&&!list.length?'<p class="note">Touche l’étoile d’un cinéma (dans sa ville) pour l’ajouter à tes cinémas : son programme de la semaine s’affiche aussitôt ici.</p>':'')+
+    (!DB&&!CINE.loaded?'<div class="card"><p>'+(typeof SEANCES_URL!=="undefined"&&SEANCES_URL?'Chargement des programmes…':'Les programmes s’affichent quand le site est ouvert depuis claude.ai. En attendant, utilise les liens de chaque cinéma.')+'</p></div>':(!anyData&&CINE.loaded?'<p class="note">Aucun programme enregistré pour l’instant : la première mise à jour est en cours ou aura lieu mercredi.</p>':''))+
     '<div class="cines">'+cards+'</div>'+(zone==="autre"?'':cineSpecials(list))+'<p class="note">Les horaires peuvent changer : vérifie toujours sur le site du cinéma avant de te déplacer.</p>';
   cineAutreBind();
   const inp=document.getElementById("cineq");

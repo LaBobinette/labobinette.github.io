@@ -142,8 +142,7 @@ ROUTES["jeu-anagramme"]=viewAnagramme;
 /* ---------- Duel en direct ---------- */
 const DUEL={room:null,code:null,host:false,qs:null,epoch:0,i:0,score:0,done:false,unsub:null,lock:false,names:{}};
 async function connectRoom(){
-  if(!window.claude||typeof window.claude.use!=="function")return;
-  try{ROOM=await window.claude.use("room");}catch(e){ROOM=null;}
+  ROOM=await BACKEND.cap("room");
 }
 function viewDuel(){
   setTab("jouer");

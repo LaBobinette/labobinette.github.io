@@ -5,7 +5,7 @@
 
 /* ---------- téléchargement d'un fichier (claude.ai, sinon navigateur) ---------- */
 async function dlSave(filename,data,mime){
-  try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+  try{const dl=await BACKEND.cap("downloads");
     if(dl){await dl.save({filename,data});return "ok";}}
   catch(e){if(e&&e.code==="declined")return "declined";}
   try{
@@ -31,7 +31,7 @@ ACTS["ui-big"]=el=>{uiSet("big",el.dataset.v==="1"?1:0);viewReglages();};
 
 /* fusion entre appareils : préférences datées, le plus récent gagne */
 (function(){const m0=merge;merge=function(a,b){const m=m0(a,b);
-  ["ui","vitrine"].forEach(k=>{const x=a&&a.prefs&&a.prefs[k],y=b&&b.prefs&&b.prefs[k],w=(y&&(!x||(+y.t||0)>=(+x.t||0)))?y:x;if(w)m.prefs[k]=w;});
+  ["ui","vitrine","vitcartes","cines","alertes"].forEach(k=>{const x=a&&a.prefs&&a.prefs[k],y=b&&b.prefs&&b.prefs[k],w=(y&&(!x||(+y.t||0)>=(+x.t||0)))?y:x;if(w)m.prefs[k]=w;});
   return m;};})();
 
 /* ---------- export / import de la progression (fichier JSON) ---------- */
@@ -121,7 +121,7 @@ viewReglages=function(){
       '<div class="rg-row rg-danger"><div><b>Recommencer</b><p class="note">Remet séances, XP et cartes à zéro. Le journal est gardé.</p></div><div id="reset" class="row"></div></div></section>'+
     '<details class="card rg-sec" id="rg-regles"><summary><span class="eyebrow">Règles du jeu</span> · barème d’XP et grades</summary>'+
       '<div class="grid2" style="margin-top:12px"><div><div class="tablewrap"><table class="xpt"><thead><tr><th>Action</th><th>Gain</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-      '<p class="note">Un booster de '+PACK_N+' cartes tous les '+PACK_XP+' XP (100 XP par jour comptent au maximum), et 1 booster contre '+PACK_DUPES+' doublons.</p></div>'+
+      '<p class="note">Un booster de '+PACK_N+' cartes tous les '+PACK_XP+' XP (100 XP par jour comptent au maximum), et 1 booster contre '+PACK_DUPES+' doublons. '+(typeof PK_RATE_TXT!=="undefined"?PK_RATE_TXT:"")+'</p></div>'+
       '<div><ol class="levels">'+lvls+'</ol><p class="mono">'+S.xp+' XP · '+(lv.next?lv.toNext+' XP avant « '+esc(lv.next)+' »':'Grade maximal atteint')+'</p></div></div></details>';
   drawReset();
   if(typeof vxPanelFill==="function"){vxPanelFill();const on=(id,k)=>{const e=document.getElementById(id);if(e)e.addEventListener("change",()=>{S.prefs[k]=e.value;save();if(id==="vx-m")viewReglages();});};on("vx-m","voix");on("vx-n","voixNom");on("vx-v","voixVit");}
@@ -147,7 +147,7 @@ function vitSec(p,isMe){
     (isMe&&!L.length?'<p class="note">Les quatre films qui te ressemblent le plus. Tes amis les voient en haut de ton profil.</p>':'')+'</section>';
 }
 (function(){const pc=profileCard;profileCard=function(p,name,isMe,url){const h=pc.apply(this,arguments);try{return h.replace('<div class="pf-main">','<div class="pf-main">'+vitSec(p,isMe));}catch(e){return h;}};})();
-(function(){const md=myProfileData;myProfileData=function(){const d=md.apply(this,arguments);try{d.vit=vitList().map(x=>[String(x.t).slice(0,150),x.a||null]);}catch(e){}return d;};})();
+(function(){const md=myProfileData;myProfileData=function(){const d=md.apply(this,arguments);try{d.vit=vitList().map(x=>[String(x.t).slice(0,150),x.a||null]);}catch(e){}try{if(typeof vcList==="function")d.vc=vcList().filter(vcOwned);}catch(e){}return d;};})();
 const VIT={i:0,q:""};
 function vitCands(){
   const seen=new Set(),out=[];

@@ -101,16 +101,16 @@ const SD_H5='<svg viewBox="0 0 60 50" aria-hidden="true"><circle cx="40" cy="26"
 /* ---------- accès par ère (0 = Ran, dans studio.js) ---------- */
 const SD_ART_ERA=[
   null,
-  {film:{t:"Chantons sous la pluie",a:1952,r:"Stanley Donen et Gene Kelly"},truck:SD_V1,car:SD_C1,figs:SD_F1,hide:SD_H1,hideT:"Don Lockwood chante sous la pluie, accroché à son lampadaire"},
-  {film:{t:"Le Voyage de Chihiro",a:2001,r:"Hayao Miyazaki"},truck:SD_V2,car:SD_C2,figs:SD_F2,hide:SD_H2,hideT:"Chihiro regarde la maison de bains depuis la colline"},
-  {film:{t:"In the Mood for Love",a:2000,r:"Wong Kar-wai"},truck:SD_V3,car:SD_C3,figs:SD_F3,hide:SD_H3,hideT:"M. Chow fume dans la ruelle, sous les fenêtres du 2046"},
-  {film:{t:"Eyes Wide Shut",a:1999,r:"Stanley Kubrick"},truck:SD_V4,car:SD_C4,figs:SD_F4,hide:SD_H4,hideT:"Un homme masqué, devant les guirlandes de Noël"},
-  {film:{t:"Aftersun",a:2022,r:"Charlotte Wells"},truck:SD_V5,car:SD_C5,figs:SD_F5,hide:SD_H5,hideT:"Calum filme le coucher de soleil avec son caméscope"}
+  {pays:"us",film:{t:"Chantons sous la pluie",a:1952,r:"Stanley Donen et Gene Kelly"},truck:SD_V1,car:SD_C1,figs:SD_F1,hide:SD_H1,hideT:"Don Lockwood chante sous la pluie, accroché à son lampadaire"},
+  {pays:"jp",film:{t:"Le Voyage de Chihiro",a:2001,r:"Hayao Miyazaki"},truck:SD_V2,car:SD_C2,figs:SD_F2,hide:SD_H2,hideT:"Chihiro regarde la maison de bains depuis la colline"},
+  {pays:"hk",film:{t:"In the Mood for Love",a:2000,r:"Wong Kar-wai"},truck:SD_V3,car:SD_C3,figs:SD_F3,hide:SD_H3,hideT:"M. Chow fume dans la ruelle, sous les fenêtres du 2046"},
+  {pays:"gb",film:{t:"Eyes Wide Shut",a:1999,r:"Stanley Kubrick"},truck:SD_V4,car:SD_C4,figs:SD_F4,hide:SD_H4,hideT:"Un homme masqué, devant les guirlandes de Noël"},
+  {pays:"gb",film:{t:"Aftersun",a:2022,r:"Charlotte Wells"},truck:SD_V5,car:SD_C5,figs:SD_F5,hide:SD_H5,hideT:"Calum filme le coucher de soleil avec son caméscope"}
 ];
 function sdArt(era){
   const a=SD_ART_ERA[Math.min(Math.max(era||0,0),5)];
   if(a)return a;
-  return {film:{t:"Ran",a:1985,r:"Akira Kurosawa"},truck:SD_TRUCK,car:SD_CAR,figs:SD_FIGS,hide:SD_HIDE,hideT:"Hidetora Ichimonji, le vieux seigneur de Ran, regarde passer ses cavaliers"};
+  return {pays:"jp",film:{t:"Ran",a:1985,r:"Akira Kurosawa"},truck:SD_TRUCK,car:SD_CAR,figs:SD_FIGS,hide:SD_HIDE,hideT:"Hidetora Ichimonji, le vieux seigneur de Ran, regarde passer ses cavaliers"};
 }
 
 /* sixième poste (v74) : « La chambre 21 », Old Boy (Park Chan-wook, 2003) ; image de fond TMDB */

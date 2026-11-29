@@ -93,9 +93,52 @@ function dvMask(txt,f){
   return s;
 }
 function dvBig(f){return f.x&&f.ov&&f.c&&f.c.length>=2&&f.nv>=3000;}
-function cluesFor(f){
-  if(f.x)return ["Genre : "+f.g+" · "+Math.floor(f.d/60)+" h "+pad(f.d%60),"L’histoire : "+dvMask(f.ov,f),"Années "+decade(f.a)+" · "+paysNom(f.p),"Avec "+f.c.slice(0,3).join(", "),"Réalisé par "+f.r+", sorti en "+f.a];
-  return [f.i[0],f.i[1],"Années "+decade(f.a)+" · "+paysNom(f.p)+" · "+f.g,f.i[2],"Réalisé par "+f.r+", sorti en "+f.a];
+/* Aléa à graine (xmur3 + mulberry32) : même graine = mêmes indices. Partie libre : graine aléatoire ; film du jour : date + id du film. */
+function dvRng(seed){
+  const s=String(seed);let h=1779033703^s.length;
+  for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=(h<<13)|(h>>>19);}
+  let a=Math.imul(h^(h>>>16),2246822507)^Math.imul(h^(h>>>13),3266489909);a>>>=0;
+  return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
+}
+/* 5 indices : 4 indices variés du moins au plus précis (tirés selon la graine), puis le synopsis masqué en dernier.
+   Le genre n’est jamais seul (toujours avec décennie ou pays). « stable » = film du jour : on ignore les données chargées en différé (note, casting des fiches du site) pour que l’ordre soit identique chez tout le monde. */
+function cluesFor(f,seed,stable){
+  const rnd=dvRng(seed==null?Math.random():seed),M=s=>dvMask(s,f);
+  const dec=decade(f.a),pays=paysNom(f.p),g=String(f.g||"").trim(),du=f.d>0?Math.floor(f.d/60)+" h "+pad(f.d%60):"";
+  const late=stable&&!f.x,cast=!late&&Array.isArray(f.c)?f.c.filter(Boolean):[];
+  const tt=String(f.t||""),nw=tt.split(/\s+/).filter(Boolean).length,nl=tt.replace(/[^\p{L}\p{N}]/gu,"").length;
+  const L1=(tt.replace(/^[^\p{L}\p{N}]+/u,"")[0]||"").toUpperCase();
+  const ini=String(f.r||"").split(/\s+/).filter(w=>/^\p{Lu}/u.test(w)).map(w=>w.split("-").map(x=>x[0]).join("-")+".").join(" ");
+  const cands=[],add=(id,tier,atoms,txt)=>{if(txt)cands.push({id:id,tier:tier,atoms:atoms,txt:txt});};
+  add("gD",1,"GD",g&&"Années "+dec+" · "+g);
+  add("gP",1,"GP",g&&pays&&pays+" · "+g);
+  add("dD",1,"UD",du&&"Années "+dec+" · durée : "+du);
+  add("dP",1,"UP",du&&pays&&"Durée : "+du+" · "+pays);
+  add("tm",1,"T",nw&&"Le titre compte "+nw+" mot"+(nw>1?"s":"")+" ("+nl+" lettres)");
+  add("nt",2,"N",!late&&f.n>0&&f.nv>=300&&"Note moyenne des spectateurs (TMDB) : "+f.n.toFixed(1).replace(".",",")+" / 10");
+  add("dP2",2,"DP","Années "+dec+" · "+pays);
+  add("gDP",2,"GDP",g&&"Années "+dec+" · "+pays+" · "+g);
+  add("i1",2.5,"h",f.i&&f.i[1]&&M(f.i[1]));
+  add("i2",3,"H",f.i&&f.i[2]&&M(f.i[2]));
+  add("yr",3,"Y","Sorti en "+f.a);
+  add("iR",3,"R",ini&&"Le réalisateur a pour initiales "+ini);
+  add("tI",3,"T",L1&&"Le titre commence par la lettre « "+L1+" »");
+  add("c1",3.2,"C",cast.length>=1&&"Au casting, entre autres : "+cast[0]);
+  add("c3",3.8,"C",cast.length>=2&&"Avec "+cast.slice(0,3).join(", "));
+  add("dir",4,"R",f.r&&"Réalisé par "+f.r);
+  add("dirY",4,"RY",f.r&&"Réalisé par "+f.r+", sorti en "+f.a);
+  const ov=f.x?String(f.ov||""):String((f.i&&f.i[0])||"");
+  const syn=ov.length>=25?"L’histoire : "+M(ov):"";
+  const n=syn?4:5,T=syn?[1,2,3,4]:[1,1.75,2.5,3.25,4],ch=[],used=new Set();
+  for(let s=0;s<n;s++){
+    const av=cands.filter(c=>ch.indexOf(c)<0),fr=av.filter(c=>![...c.atoms].some(a=>used.has(a))),pool=fr.length?fr:av;
+    const best=Math.min(...pool.map(c=>Math.abs(c.tier-T[s]))),near=pool.filter(c=>Math.abs(c.tier-T[s])<=best+0.6);
+    const c=near[Math.floor(rnd()*near.length)];
+    ch.push(c);[...c.atoms].forEach(a=>used.add(a));
+  }
+  const ord=ch.map(c=>({c:c,k:c.tier+rnd()*1.1})).sort((x,y)=>x.k-y.k).map(o=>o.c);
+  if(ord[0].tier>2.5){const j=ord.indexOf(ch.slice().sort((x,y)=>x.tier-y.tier)[0]);const t=ord[0];ord[0]=ord[j];ord[j]=t;}
+  return ord.map(c=>c.txt).concat(syn?[syn]:[]);
 }
 function guessOk(f,g){
   const n=norm(String(g).replace(/\(\d{4}\)\s*$/,""));
@@ -116,7 +159,8 @@ function startDevine(mode){
     f=big.length&&Math.random()<0.5?pick(big):pick(pool.length?pool:FILMS);
     G.devRecent.push(f.id);if(G.devRecent.length>40)G.devRecent.shift();
   }
-  G.dev={mode:mode,f:f,clue:0,guesses:[],over:false,won:false,pts:0,session:(G.dev&&G.dev.mode==="libre"&&mode==="libre")?G.dev.session:0,n:(G.dev&&G.dev.mode==="libre"&&mode==="libre")?G.dev.n:0};
+  const seed=mode==="jour"?todayStr()+"|"+f.id:Math.random().toString(36).slice(2)+Date.now().toString(36);
+  G.dev={mode:mode,f:f,cl:cluesFor(f,seed,mode==="jour"),clue:0,guesses:[],over:false,won:false,pts:0,session:(G.dev&&G.dev.mode==="libre"&&mode==="libre")?G.dev.session:0,n:(G.dev&&G.dev.mode==="libre"&&mode==="libre")?G.dev.n:0};
   drawDevine();
 }
 function viewDevine(mode){
@@ -137,7 +181,7 @@ function viewDevine(mode){
 }
 function drawDevine(){
   const g=G.dev,box=document.getElementById("devine");if(!box)return;
-  const cl=cluesFor(g.f);
+  const cl=g.cl||cluesFor(g.f,"x|"+g.f.id,true);
   let list="";
   for(let k=0;k<5;k++){
     const shown=k<=g.clue||g.over;
@@ -196,28 +240,44 @@ function pmPick(mode,a){
 }
 const PM_MODES={annee:"Année de sortie",duree:"Durée",note:"Note du public"};
 function viewPlusMoins(){
-  setTab("jouer");
+  setTab("jouer");pmStop();
   const st=gst("plusmoins"),md=G.pmMode||"annee";
   app().innerHTML=gameHead("Plus ou moins","Avant ou après, plus long ou plus court, mieux noté ? +10 par réussite, −5 par erreur, trois vies.")+
     '<div class="filters" style="margin-bottom:6px">'+Object.keys(PM_MODES).map(k=>'<button data-act="pm-mode" data-v="'+k+'" aria-pressed="'+(md===k)+'">'+PM_MODES[k]+'</button>').join("")+'</div>'+
+    '<div class="filters" role="group" aria-label="Question suivante" style="margin-bottom:6px">'+[["1","Défilement automatique"],["0","Passage manuel"]].map(m=>'<button data-act="pm-auto" data-v="'+m[0]+'" aria-pressed="'+((m[0]==="1")===!!st.auto)+'">'+m[1]+'</button>').join("")+'</div>'+
     '<p class="mono muted" style="margin:0 0 14px">'+(md==="note"?"Note moyenne des spectateurs sur TMDB, sur 10. ":"")+'Record dans ce mode : '+((st.bm&&st.bm[md])||0)+' pts · meilleure série : '+(st.bestStreak||0)+'</p><div id="pm"></div>';
   if(md==="note"&&!(typeof SOIR!=="undefined"&&SOIR&&SOIR.f)){if(typeof loadSoir==="function")loadSoir();document.getElementById("pm").innerHTML='<div class="card"><p>Chargement des notes…</p></div>';const tid=setTimeout(()=>{if(location.hash==="#jeu-plusmoins")viewPlusMoins();},900);STOPPERS.push(()=>clearTimeout(tid));return;}
   startPM(md);
 }
 function startPM(mode){
-  G.pmMode=mode;
+  pmStop();G.pmMode=mode;
   const a=pick(gPool(f=>pmOk(f,mode)));
-  G.pm={mode:mode,a:a,b:pmPick(mode,a),score:0,lives:3,streak:0,maxStreak:0,over:false,lock:false,n:0};
+  G.pm={mode:mode,a:a,b:pmPick(mode,a),score:0,lives:3,streak:0,maxStreak:0,over:false,lock:false,n:0,hist:[]};
   drawPM();
+}
+/* Défilement automatique (S.games.plusmoins.auto) : un seul minuteur, G.pmTid, toujours annulé avant d’en armer un autre. */
+function pmAuto(){return !!gst("plusmoins").auto;}
+function pmStop(){if(G.pmTid){clearTimeout(G.pmTid);G.pmTid=0;}}
+function pmSchedule(ms){
+  pmStop();const g=G.pm;if(!g||g.over||!g.lock)return;
+  G.pmTid=setTimeout(()=>{G.pmTid=0;if(G.pm===g&&g.lock&&!g.over&&location.hash==="#jeu-plusmoins")pmAdvance();},ms);
+  STOPPERS.push(pmStop);
 }
 function pmNum(f,mode){return mode==="annee"?f.a:mode==="note"?f.n:f.d;}
 function pmVal(f,mode){return mode==="annee"?String(f.a):mode==="note"?f.n.toFixed(1).replace(".",",")+" / 10":Math.floor(f.d/60)+" h "+pad(f.d%60);}
+/* Récapitulatif de la partie (G.pm.hist, jamais sauvegardé) : les deux films de chaque manche, leur valeur comparée, juste ou faux. */
+function pmRecap(g){
+  const h=g.hist||[];if(!h.length)return "";
+  const one=f=>'<b>'+esc(f.t)+'</b>'+(g.mode==="annee"?'':' ('+f.a+')')+' : '+pmVal(f,g.mode);
+  return '<details class="recapd" open><summary>Récapitulatif de la partie · '+h.length+' manche'+(h.length>1?'s':'')+'</summary><ol class="recap">'+
+    h.map(r=>'<li><span class="m '+(r.ok?"ok":"ko")+'" aria-hidden="true">'+(r.ok?"✓":"✗")+'</span><span>'+one(r.a)+' <span class="muted">contre</span> '+one(r.b)+' · <span class="fb '+(r.ok?"ok":"ko")+'">'+(r.ok?"Juste":"Faux")+'</span></span></li>').join("")+'</ol></details>';
+}
 function drawPM(res){
   const g=G.pm,box=document.getElementById("pm");if(!box)return;
   const hearts='<span class="hearts" aria-label="'+g.lives+' vies">'+"♥".repeat(g.lives)+'<span class="lost">'+"♥".repeat(3-g.lives)+'</span></span>';
   if(g.over){
     const st=gst("plusmoins");
-    box.innerHTML='<section class="card"><p class="eyebrow">Partie terminée</p><div class="score">'+g.score+'<small> pts</small></div><p>'+g.n+' réponse'+(g.n>1?"s":"")+' · meilleure série de la partie : '+g.maxStreak+'</p><p class="mono muted">Record '+PM_MODES[g.mode].toLowerCase()+' : '+((st.bm&&st.bm[g.mode])||0)+' pts · meilleure série : '+(st.bestStreak||0)+(g.rec?' · nouveau record !':'')+'</p>'+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+'<div class="row"><button class="btn primary" data-act="pm-restart">Rejouer</button></div></section>';
+    box.innerHTML='<section class="card"><p class="eyebrow">Partie terminée</p><div class="score">'+g.score+'<small> pts</small></div><p>'+g.n+' réponse'+(g.n>1?"s":"")+' · meilleure série de la partie : '+g.maxStreak+'</p><p class="mono muted">Record '+PM_MODES[g.mode].toLowerCase()+' : '+((st.bm&&st.bm[g.mode])||0)+' pts · meilleure série : '+(st.bestStreak||0)+(g.rec?' · nouveau record !':'')+'</p>'+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+pmRecap(g)+'<div class="row"><button class="btn primary" data-act="pm-restart">Rejouer</button></div></section>';
     return;
   }
   const lab=g.mode==="annee"?["Avant","Après"]:g.mode==="note"?["Moins bien noté","Mieux noté"]:["Plus court","Plus long"];
@@ -238,10 +298,12 @@ function pmAnswer(dir){
   let bonus=false;
   if(ok){g.score+=10;g.streak++;g.maxStreak=Math.max(g.maxStreak,g.streak);if(g.streak%5===0){g.score+=10;bonus=true;}}
   else{g.score=Math.max(0,g.score-5);g.streak=0;g.lives--;}
+  (g.hist=g.hist||[]).push({a:g.a,b:g.b,ok:ok});
   drawPM({ok:ok,bonus:bonus});
+  if(pmAuto())pmSchedule(ok?1600:2800);
 }
 function pmAdvance(){
-  const g=G.pm;if(!g||!document.getElementById("pm"))return;
+  pmStop();const g=G.pm;if(!g||!document.getElementById("pm"))return;
   if(g.lives<=0){g.over=true;const st=gst("plusmoins");st.played=(st.played||0)+1;st.best=Math.max(st.best||0,g.score);st.bm=st.bm||{};g.rec=g.score>(st.bm[g.mode]||0);st.bm[g.mode]=Math.max(st.bm[g.mode]||0,g.score);st.bestStreak=Math.max(st.bestStreak||0,g.maxStreak);g.xp=gameGain(g.score/40);save();}
   else{g.a=g.b;g.b=pmPick(g.mode,g.a);g.lock=false;}
   drawPM();
@@ -249,7 +311,12 @@ function pmAdvance(){
 ACTS["pm-cont"]=pmAdvance;
 ACTS["pm-ans"]=el=>pmAnswer(+el.dataset.v);
 ACTS["pm-restart"]=()=>startPM(G.pmMode||"annee");
-ACTS["pm-mode"]=el=>{G.pmMode=el.dataset.v;viewPlusMoins();};
+ACTS["pm-mode"]=el=>{pmStop();G.pmMode=el.dataset.v;viewPlusMoins();};
+ACTS["pm-auto"]=el=>{
+  const st=gst("plusmoins");st.auto=el.dataset.v==="1";save();
+  document.querySelectorAll('[data-act="pm-auto"]').forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="1")===st.auto)));
+  pmStop();if(st.auto)pmSchedule(1600);
+};
 ROUTES["jeu-plusmoins"]=viewPlusMoins;
 
 /* ---------- La frise ---------- */

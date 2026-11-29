@@ -378,7 +378,7 @@ ACTS["lb-export"]=async()=>{
   const csv=head+JOURNAL.entries.map(e=>[e.t,e.a||"",e.r||"",e.date||"",e.rw?"true":"false",e.c||""].map(csvCell).join(",")).join("\n");
   const out=document.getElementById("lb-out");
   let dl=null;
-  try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;}catch(e){dl=null;}
+  try{dl=await BACKEND.cap("downloads");}catch(e){dl=null;}
   if(dl){
     try{await dl.save({filename:"journal-bobine-letterboxd.csv",data:csv});out.innerHTML='<p class="fb ok">Fichier enregistré. Importe-le sur la page d’import de Letterboxd.</p>';return;}
     catch(e){if(e&&e.code==="declined"){out.innerHTML='<p class="note">Téléchargement annulé.</p>';return;}}
@@ -551,14 +551,16 @@ function cardHTML(c,owned,n,big){
     '<div class="tc-meta"><span>Image : '+(c.img?"TMDB":"—")+'</span><span class="tc-col" title="'+esc(col.nom)+'">'+esc(col.sig||"I")+'</span><span>'+num+' <b class="tc-rs" title="'+RAR[c.rar]+'">'+RAR_SYM[c.rar]+'</b></span></div></div>';
   const fa=!!c.fa,cls='bcard t-'+ty+' r'+c.rar+(fa&&c.rar!==4?' r4':'')+(fa?' fa':'')+' tcol'+c.col+(big?' big':'');
   return big?'<div class="'+cls+'" style="--t1:'+T.c1+';--t2:'+T.c2+';--ic:\''+T.ic+'\'">'+inner+st+'</div>':
-    '<button type="button" class="'+cls+'" style="--t1:'+T.c1+';--t2:'+T.c2+';--ic:\''+T.ic+'\'" data-act="tc-zoom" data-id="'+esc(c.id)+'" aria-label="'+esc(c.title)+', carte '+RAR[c.rar].toLowerCase()+'">'+inner+st+'</button>';
+    '<button type="button" class="'+cls+'" style="--t1:'+T.c1+';--t2:'+T.c2+';--ic:\''+T.ic+'\'" data-act="tc-zoom" data-id="'+esc(c.id)+'"'+(fa?' data-fa="1"':'')+' aria-label="'+esc(c.title)+', carte '+(fa?"full art":RAR[c.rar].toLowerCase())+'">'+inner+st+'</button>';
 }
 /* Carte agrandie : clic sur une carte de la collection (inclinaison et reflet qui suivent le doigt ou la souris). */
 ACTS["tc-zoom"]=el=>{
-  const c=cardPool().find(x=>x.id===el.dataset.id);if(!c)return;
+  const c0=cardPool().find(x=>x.id===el.dataset.id);if(!c0)return;
+  const isFa=el.dataset.fa==="1",c=isFa?Object.assign({},c0,{fa:true}):c0,nz=isFa?((S.fa||{})[c.id]||1):S.cards[c.id];
   let z=document.getElementById("tc-zoom");if(z)z.remove();
   z=document.createElement("div");z.id="tc-zoom";z.className="tc-zoom";z.setAttribute("role","dialog");z.setAttribute("aria-label",c.title);
-  z.innerHTML='<div class="tc-zw">'+cardHTML(c,true,S.cards[c.id],1)+'</div><div class="row tc-zb"><a class="btn primary" href="'+c.href+'">'+(c.kind==="Film"?"La fiche du film":"La fiche du cinéaste")+'</a><button class="btn ghost" data-act="tc-close">Fermer</button></div>';
+  const vk=vcKey(c.id,isFa),inV=vcList().includes(vk),own=isFa?((S.fa||{})[c.id]||0)>0:!!S.cards[c.id];
+  z.innerHTML='<div class="tc-zw">'+cardHTML(c,true,nz,1)+'</div><div class="row tc-zb"><a class="btn primary" href="'+c.href+'">'+(c.kind==="Film"?"La fiche du film":"La fiche du cinéaste")+'</a>'+(own?'<button class="btn" data-act="vc-tog" data-k="'+esc(vk)+'">'+(inV?"Retirer de ma vitrine":"Mettre dans ma vitrine")+'</button>':'')+'<button class="btn ghost" data-act="tc-close">Fermer</button></div>';
   document.body.appendChild(z);
   const card=z.querySelector(".bcard");
   const mv=e=>{const r=card.getBoundingClientRect(),p=e.touches?e.touches[0]:e,x=(p.clientX-r.left)/r.width,y=(p.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;card.style.setProperty("--mx",(x*100).toFixed(1)+"%");card.style.setProperty("--my",(y*100).toFixed(1)+"%");card.style.setProperty("--rx",((.5-y)*14).toFixed(1)+"deg");card.style.setProperty("--ry",((x-.5)*18).toFixed(1)+"deg");};
@@ -580,48 +582,109 @@ ACTS["pack-daily"]=()=>{
   viewCollection();
 };
 function viewCollection(drawn){
-  setTab("moncine");
+  setTab("moncine");cardsFix();
   if(!S.fixRan){S.fixRan=1;if(!S.cards["f-ran"]){S.cards["f-ran"]=1;toast("Ta carte légendaire « Ran » est de retour");}save();}
   if(typeof loadSoir==="function"&&!SOIR)loadSoir();
   const pool=cardPool(),owned=pool.filter(c=>S.cards[c.id]).length,pk=packsAvailable(),nfa=Object.keys(S.fa||{}).length,full=owned>=pool.length;
-  const dupes=Object.values(S.cards).reduce((s,n)=>s+Math.max(0,n-1),0);
+  const dupes=dupesCommon().reduce((s,x)=>s+x.n,0);
   const tab=G.colTab||"tous";
-  const shown=pool.filter(c=>tab==="tous"||(tab==="films"?c.kind==="Film":c.kind==="Cinéaste")).sort((a,b)=>(S.cards[b.id]?1:0)-(S.cards[a.id]?1:0)||b.rar-a.rar);
-  app().innerHTML=jTabs("c")+pageHead("Collection","Cartes à collectionner","Un booster de "+PACK_N+" cartes tous les "+PACK_XP+" XP (100 XP par jour au maximum). Touche une carte pour l’agrandir et la faire briller.")+
+  const inTab=c=>tab==="tous"||(tab==="films"?c.kind==="Film":c.kind==="Cinéaste");
+  /* v107 : ordre = légendaires possédées, puis full art possédées (cartes à part), puis le reste par rareté */
+  const own=c=>S.cards[c.id]?1:0,cls=pool.filter(inTab).sort((a,b)=>own(b)-own(a)||b.rar-a.rar);
+  const fas=pool.filter(c=>inTab(c)&&((S.fa||{})[c.id]||0)>0).map(c=>Object.assign({},c,{fa:true}));
+  const k4=cls.findIndex(c=>!(own(c)&&c.rar===4)),cut=k4<0?cls.length:k4;
+  const grid=cls.slice(0,cut).map(c=>cardHTML(c,true,S.cards[c.id])).concat(fas.map(c=>cardHTML(c,true,S.fa[c.id])),cls.slice(cut).map(c=>cardHTML(c,!!S.cards[c.id],S.cards[c.id])));
+  app().innerHTML=jTabs("c")+pageHead("Collection","Cartes à collectionner","Un booster de "+PACK_N+" cartes tous les "+PACK_XP+" XP (100 XP par jour au maximum). Touche une carte pour l’agrandir et la faire briller. "+PK_RATE_TXT)+
     '<section class="card packs"><div class="pk-mini" aria-hidden="true">'+pkArt(COLLECTIONS[0])+'</div><div><p class="eyebrow">Boosters</p><div class="score">'+pk+'<small> à ouvrir</small></div><p class="mono muted">'+owned+' / '+pool.length+' cartes · '+dupes+' doublon'+(dupes>1?"s":"")+(nfa?' · '+nfa+' full art':'')+'</p><p class="note">Prochain booster : '+(S.bp?S.bp.pts:0)+' / '+PACK_XP+' XP · encore '+bpLeftToday()+' XP comptés aujourd’hui.</p>'+(full?'<p class="note"><b>Collection complète !</b> Les boosters donnent maintenant des doublons (à échanger) et des chances de full art.</p>':'')+'</div>'+
-    '<div class="row"><button class="btn primary" data-act="pack-open"'+(pk?"":" disabled")+'>Ouvrir un booster</button>'+(dailyPacks()?'<button class="btn" data-act="pack-daily">Récupérer mes 2 boosters du jour</button>':'<span class="pill">Boosters du jour récupérés · série : '+((S.dg&&S.dg.s)||0)+' j / 7</span>')+'<button class="btn ghost" data-act="pack-trade"'+(dupes>=PACK_DUPES?"":" disabled")+'>Échanger '+PACK_DUPES+' doublons contre 1 booster</button></div></section>'+
+    '<div class="row"><button class="btn primary" data-act="pack-open"'+(pk?"":" disabled")+'>Ouvrir un booster</button>'+(dailyPacks()?'<button class="btn" data-act="pack-daily">Récupérer mes 2 boosters du jour</button>':'<span class="pill">Boosters du jour récupérés · série : '+((S.dg&&S.dg.s)||0)+' j / 7</span>')+(G.trc==="dupes"?'<span class="pill">Échanger '+PACK_DUPES+' doublons courants contre 1 booster ?</span><button class="btn primary" data-act="pack-trade" data-ok="1">Oui, échanger</button><button class="btn ghost" data-act="trc-no">Annuler</button>':'<button class="btn ghost" data-act="pack-trade"'+(dupes>=PACK_DUPES?"":" disabled")+'>Échanger '+PACK_DUPES+' doublons contre 1 booster</button>')+'</div></section>'+rareSection()+
     (drawn?'<section class="drawn"><p class="eyebrow">Ton booster</p><div class="bcards">'+drawn.map((c,i)=>'<div class="flip" style="animation-delay:'+(i*0.25)+'s">'+cardHTML(c,true,0)+(c.isNew?'<span class="newb">Nouvelle</span>':'')+'</div>').join("")+'</div></section>':'')+
     trSection()+
     COLLECTIONS.map(k=>{const s=colStat(k.n);return '<section class="card"><p class="eyebrow">'+k.nom+' · '+s.own+' / '+s.tot+(s.own===s.tot?' · complète ✓':'')+'</p><div class="colbar"><i style="width:'+(s.tot?Math.round(100*s.own/s.tot):0)+'%"></i></div><p class="mono muted">Récompense : '+k.rew+(s.own===s.tot?' (obtenue)':'')+'. De nouvelles cartes viendront former la collection suivante, avec une autre récompense.</p></section>';}).join('')+
     '<div class="filters" style="margin:18px 0 10px"><button data-act="col-tab" data-v="tous" aria-pressed="'+(tab==="tous")+'">Toutes</button><button data-act="col-tab" data-v="films" aria-pressed="'+(tab==="films")+'">Films</button><button data-act="col-tab" data-v="cineastes" aria-pressed="'+(tab==="cineastes")+'">Cinéastes</button></div>'+
-    '<div class="bcards">'+shown.map(c=>cardHTML(S.fa&&S.fa[c.id]?Object.assign({},c,{fa:true}):c,!!S.cards[c.id],S.cards[c.id])).join("")+'</div>';
+    '<div class="bcards">'+grid.join("")+'</div>';
 }
 ACTS["col-tab"]=el=>{G.colTab=el.dataset.v;viewCollection();};
 ACTS["pack-open"]=()=>{
   if(!packsAvailable())return;
+  cardsFix();
   const pool=cardPool(),drawn=[];
-  /* v102 : une chance sur deux d'avoir une carte nouvelle (si la rareté tirée en a encore), sinon une carte déjà possédée ; full art 1 fois sur 25 */
+  /* v102 : une chance sur deux d'avoir une carte nouvelle (si la rareté tirée en a encore), sinon une carte déjà possédée.
+     v107 : au plus 1 légendaire et au plus 1 full art par booster (PK_RATES) ; la full art est une carte à part (S.fa), jamais légendaire. */
+  const u=Math.random(),R=PK_RATES,hasLeg=u<R.both+R.leg,hasFa=u<R.both||(u>=R.both+R.leg&&u<R.both+R.leg+R.fa);
+  const legSlot=hasLeg?Math.floor(Math.random()*PACK_N):-1;
+  let faSlot=-1;if(hasFa){do{faSlot=Math.floor(Math.random()*PACK_N);}while(faSlot===legSlot);}
   for(let i=0;i<PACK_N;i++){
-    const r=Math.random(),rar=r<0.04?4:r<0.16?3:r<0.45?2:1;
+    const r=Math.random(),rar=i===legSlot?4:r<0.125?3:r<0.427?2:1;
     const cand=pool.filter(c=>c.rar===rar),ids=drawn.map(d=>d.id);
     const unowned=cand.filter(c=>!S.cards[c.id]&&!ids.includes(c.id)),owned=cand.filter(c=>S.cards[c.id]);
     const wantNew=Math.random()<0.5;
     const c=pick(wantNew&&unowned.length?unowned:owned.length?owned:unowned.length?unowned:cand);
-    const fa=Math.random()<FA_CHANCE;
-    drawn.push(Object.assign({},c,{isNew:!S.cards[c.id],fa}));
-    S.cards[c.id]=(S.cards[c.id]||0)+1;
-    if(fa){S.fa=S.fa||{};S.fa[c.id]=(S.fa[c.id]||0)+1;}
+    const fa=i===faSlot;S.fa=S.fa||{};
+    drawn.push(Object.assign({},c,{isNew:fa?!S.fa[c.id]:!S.cards[c.id],fa}));
+    if(fa)S.fa[c.id]=(S.fa[c.id]||0)+1;else S.cards[c.id]=(S.cards[c.id]||0)+1;
   }
   const before=colsDone().length;
   S.packsOpened++;save();viewCollection(drawn);pkShow(drawn);
   if(colsDone().length>before){toast("Collection complète ! Ton pseudo devient argenté.");if(typeof syncProfile==="function")syncProfile();}
 };
-ACTS["pack-trade"]=()=>{
-  let need=PACK_DUPES;
-  Object.keys(S.cards).forEach(k=>{while(need>0&&S.cards[k]>1){S.cards[k]--;need--;}});
-  if(need===0){S.bonusPacks++;save();toast("Échange réussi : un booster de plus");}
+/* ---------- v107 : full art à part, taux des boosters, échanges de doublons ---------- */
+const PK_RATES={both:0.005,leg:0.17,fa:0.17}; // par booster : légendaire + full art 0,5 % ; légendaire seule 17 % ; full art seule 17 %
+const PK_RATE_TXT="Par booster : au plus 1 légendaire et au plus 1 full art (chacune dans environ 17 % des boosters) ; les deux dans le même booster : 0,5 %.";
+const TRADE_LEG=3,TRADE_FA=1;
+/* migration unique : avant v107, une full art comptait aussi comme exemplaire classique (S.cards). On retire ces exemplaires,
+   en gardant au moins 1 classique à qui en avait un. */
+function cardsFix(){if(S.faSplit===107)return;S.faSplit=107;S.fa=S.fa||{};Object.keys(S.fa).forEach(k=>{const n=S.cards[k]||0;if(n>0)S.cards[k]=Math.max(1,n-(+S.fa[k]||0));});save();}
+let RARMAP=null;
+const cardRar=id=>{if(!RARMAP||RARMAP.n!==FILMS.length){RARMAP={n:FILMS.length,m:{}};cardPool().forEach(c=>{RARMAP.m[c.id]=c.rar;});}return RARMAP.m[id]||1;};
+/* doublons « courants » : tout sauf les légendaires (qui s'échangent à part, au choix) */
+function dupesCommon(){return Object.keys(S.cards).filter(k=>S.cards[k]>1&&cardRar(k)<4).map(k=>({k,n:S.cards[k]-1,r:cardRar(k)}));}
+ACTS["trc-no"]=()=>{G.trc=null;viewCollection();};
+ACTS["pack-trade"]=el=>{
+  cardsFix();
+  if(!(el&&el.dataset.ok)){G.trc="dupes";viewCollection();return;}
+  G.trc=null;
+  let need=PACK_DUPES;const L=dupesCommon().sort((a,b)=>a.r-b.r||b.n-a.n);
+  if(L.reduce((s,x)=>s+x.n,0)<need){viewCollection();return;}
+  L.forEach(x=>{while(need>0&&S.cards[x.k]>1){S.cards[x.k]--;need--;}});
+  S.bonusPacks++;save();toast("Échange réussi : un booster de plus");
   viewCollection();
 };
+function rareSection(){
+  const leg=Object.keys(S.cards).filter(k=>S.cards[k]>1&&cardRar(k)===4).map(cardById).filter(Boolean);
+  const fa=Object.keys(S.fa||{}).filter(k=>S.fa[k]>1).map(cardById).filter(Boolean);
+  if(!leg.length&&!fa.length)return '<section class="card rare-tr"><p class="eyebrow">Doublons rares</p><p class="note">Un doublon de légendaire s’échange contre '+TRADE_LEG+' boosters, un doublon de full art contre '+TRADE_FA+' booster. Tu n’en as pas pour l’instant.</p></section>';
+  const row=(c,kind)=>{const k=kind+":"+c.id,n=kind==="fa"?S.fa[c.id]:S.cards[c.id],gain=kind==="fa"?TRADE_FA:TRADE_LEG;
+    return '<li><span><b>'+esc(c.title)+'</b> <small class="muted">'+(kind==="fa"?"full art":"légendaire")+' · ×'+n+'</small></span>'+
+      (G.trc===k?'<span class="row"><button class="btn primary" data-act="rare-tr" data-k="'+esc(k)+'" data-ok="1">Confirmer : 1 exemplaire contre '+gain+' booster'+(gain>1?"s":"")+'</button><button class="btn ghost" data-act="trc-no">Annuler</button></span>'
+      :'<button class="btn" data-act="rare-tr" data-k="'+esc(k)+'">Échanger 1 doublon (+'+gain+' booster'+(gain>1?"s":"")+')</button>')+'</li>';};
+  return '<section class="card rare-tr"><p class="eyebrow">Doublons rares</p><p class="note">Choisis ce que tu échanges : un doublon de légendaire = '+TRADE_LEG+' boosters, un doublon de full art = '+TRADE_FA+' booster. Tu gardes toujours au moins un exemplaire.</p><ul class="rare-l">'+leg.map(c=>row(c,"leg")).concat(fa.map(c=>row(c,"fa"))).join("")+'</ul></section>';
+}
+ACTS["rare-tr"]=el=>{
+  cardsFix();const k=el.dataset.k||"",i=k.indexOf(":"),kind=k.slice(0,i),id=k.slice(i+1);
+  if(!el.dataset.ok){G.trc=k;viewCollection();return;}
+  G.trc=null;
+  if(kind==="fa"){if(((S.fa||{})[id]||0)<2){toast("Ce doublon n’est plus disponible.");viewCollection();return;}S.fa[id]--;S.bonusPacks=(S.bonusPacks||0)+TRADE_FA;}
+  else if(kind==="leg"){if((S.cards[id]||0)<2||cardRar(id)!==4){toast("Ce doublon n’est plus disponible.");viewCollection();return;}S.cards[id]--;S.bonusPacks=(S.bonusPacks||0)+TRADE_LEG;}
+  else return;
+  save();toast("Échange réussi : +"+(kind==="fa"?TRADE_FA+" booster":TRADE_LEG+" boosters"));viewCollection();
+};
+/* ---------- vitrine de 4 cartes (profil) : S.prefs.vitcartes = {l:["f-ran","fa:l-chihiro",…], t} ---------- */
+const VC_N=4;
+const vcKey=(id,fa)=>(fa?"fa:":"")+id;
+function vcList(){const v=S.prefs&&S.prefs.vitcartes;return v&&Array.isArray(v.l)?v.l.filter(k=>typeof k==="string").slice(0,VC_N):[];}
+function vcOwned(k){return k.startsWith("fa:")?((S.fa||{})[k.slice(3)]||0)>0:!!S.cards[k];}
+ACTS["vc-tog"]=el=>{
+  const k=el.dataset.k;let l=vcList().filter(vcOwned);
+  if(l.includes(k))l=l.filter(x=>x!==k);else{if(l.length>=VC_N){toast("Ta vitrine a déjà "+VC_N+" cartes : retires-en une d’abord.");return;}l.push(k);}
+  S.prefs.vitcartes={l,t:Date.now()};save();if(typeof syncProfile==="function")syncProfile();
+  el.textContent=l.includes(k)?"Retirer de ma vitrine":"Mettre dans ma vitrine";toast(l.includes(k)?"Carte ajoutée à ta vitrine":"Carte retirée de ta vitrine");
+};
+/* rendu de la vitrine : liste de clés (les miennes ou celles d'un profil public) */
+function vcHTML(keys,isMe){
+  const L=(keys||[]).slice(0,VC_N).map(k=>{const fa=k.startsWith("fa:"),c=cardById(fa?k.slice(3):k);return c?Object.assign({},c,{fa}):null;}).filter(Boolean);
+  if(!L.length)return isMe?'<p class="note">Choisis jusqu’à '+VC_N+' cartes : ouvre une carte dans ta <a href="#collection">Collection</a>, puis « Mettre dans ma vitrine ».</p>':'';
+  return '<div class="bcards vc-grid">'+L.map(c=>cardHTML(c,true,0)).join("")+'</div>';
+}
 
 /* ---------- ouverture de pochette animée (v59) ----------
    Pochette scellée qui oscille → on la touche, le haut se déchire → les cartes sortent face cachée,
@@ -838,8 +901,7 @@ document.addEventListener("click",e=>{if(e.target.id==="tr")trClose();});
 /* ---------- projectionniste ---------- */
 const RULES="Tu es « le Projectionniste », le guide cinéphile du site La Bobine du jour. Réponds en français, avec enthousiasme et précision, en 120 à 250 mots sauf si l’on te demande plus court ou plus long.\n\nRègles de fiabilité, à respecter strictement :\n1. Appuie-toi d’abord sur les « Extraits du site » fournis : ils ont été relus. Signale ce qui en vient par [Site].\n2. Pour le reste, n’utilise que des faits largement documentés (filmographies, récompenses officielles, histoire du cinéma). Signale-les par [À vérifier].\n3. N’invente jamais de chiffre, de date, de citation, de lien ni d’anecdote. Si tu n’es pas sûr, dis-le franchement : mieux vaut « je ne sais pas » qu’une erreur.\n4. Distingue les faits établis des légendes de tournage (« selon la légende », « d’après le réalisateur »).\n5. Pour les films sortis après 2024, préviens que tes informations peuvent être incomplètes.\n6. Termine par une ligne « Pour vérifier : » qui cite 1 à 3 sources fiables à consulter, par leur nom seulement (par exemple : La Cinémathèque française, le BFI, le site officiel du Festival de Cannes ou de l’Académie des Oscars, des entretiens publiés du cinéaste, l’article Wikipédia du film). N’écris aucune adresse web.\n7. Ne parle que de cinéma. Préviens avant tout spoiler important.\n8. Texte simple : paragraphes courts, **gras** permis, pas de titres.";
 async function connectSample(){
-  if(!window.claude||typeof window.claude.use!=="function")return;
-  try{SAMPLE=await window.claude.use("sample");}catch(e){SAMPLE=null;}
+  SAMPLE=await BACKEND.cap("sample");
   const fab=document.getElementById("fab");if(fab)fab.hidden=!SAMPLE;
   if(location.hash==="#projectionniste")viewProj();
 }

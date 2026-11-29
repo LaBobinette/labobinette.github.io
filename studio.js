@@ -65,10 +65,10 @@ function sdMain(){const m=gst("studio");if(m.rv!==SD_RV){const bak=m.v?JSON.stri
 /* v83 : plusieurs salles (cartes), une seule monnaie d’étoiles. La salle 1 est le studio d’origine ; chaque salle suivante s’ouvre quand la précédente
    a été terminée (rétrospective), rejoue toutes les ères en plus difficile, et peut recevoir des billets d’une salle plus avancée (virement avec frais). */
 const SD_MAPS=[
-  {nom:"Studio de Paris",ic:"🗼",d:"La salle d’origine."},
-  {nom:"Hollywood",ic:"🌴",d:"Tout repart de l’ère du Muet, mais les billets valent 3,3 fois moins."},
-  {nom:"Cinecittà",ic:"🏛️",d:"Encore plus dur : les billets valent 11 fois moins."},
-  {nom:"Bollywood",ic:"🪘",d:"La salle finale : les billets valent 37 fois moins."}
+  {nom:"Studio de Paris",pays:"fr",ic:"🗼",d:"La salle d’origine."},
+  {nom:"Hollywood",pays:"us",ic:"🌴",d:"Tout repart de l’ère du Muet, mais les billets valent 3,3 fois moins."},
+  {nom:"Cinecittà",pays:"it",ic:"🏛️",d:"Encore plus dur : les billets valent 11 fois moins."},
+  {nom:"Bollywood",pays:"in",ic:"🪘",d:"La salle finale : les billets valent 37 fois moins."}
 ];
 function sdMapOf(j){
   const m=sdMain();if(!j)return m;
@@ -84,13 +84,13 @@ function sdSt(){return sdMapOf(sdMapIdx());}
 function sdMapBar(){
   const cur=sdMapIdx();
   const b=SD_MAPS.map((M,j)=>{const ok=sdMapOk(j),x=ok?sdMapOf(j):null;
-    return '<button class="sd-mode" data-act="sdn-map" data-v="'+j+'" aria-pressed="'+(cur===j)+'"'+(ok?'':' disabled')+'><b>'+M.ic+' '+esc(M.nom)+'</b><small>'+(ok?'Ère '+(x.era+1)+' · '+sdN(x.cash)+' billets'+((x.retro||0)?' · terminée '+x.retro+' fois':''):'Termine la rétrospective de « '+esc(SD_MAPS[j-1].nom)+' » pour l’ouvrir')+'</small></button>';}).join("");
+    return '<button class="sd-mode" data-act="sdn-map" data-v="'+j+'" aria-pressed="'+(cur===j)+'"'+(ok?'':' disabled')+'><b>'+sdFlag(M.pays,20)+M.ic+' '+esc(M.nom)+'</b><small>'+(ok?'Ère '+(x.era+1)+' · '+sdN(x.cash)+' billets'+((x.retro||0)?' · terminée '+x.retro+' fois':''):'Termine la rétrospective de « '+esc(SD_MAPS[j-1].nom)+' » pour l’ouvrir')+'</small></button>';}).join("");
   const opened=SD_MAPS.map((_,j)=>j).filter(sdMapOk);
   let tr="";
   if(opened.length>1){
     const s=sdSt();
     tr='<div class="sd-xfer"><b>Virements</b><small>Envoie la moitié de tes billets vers une autre salle : elle en reçoit le quart (frais de change), sans dépasser deux fois son objectif d’ère. Utile pour lancer vite une salle plus simple avec la fortune d’une salle plus avancée.</small><div class="row">'+
-      opened.filter(j=>j!==cur).map(j=>'<button class="btn ghost" data-act="sdn-send" data-v="'+j+'"'+(s.cash<10?' disabled':'')+'>Vers '+esc(SD_MAPS[j].nom)+'</button>').join("")+'</div></div>';
+      opened.filter(j=>j!==cur).map(j=>'<button class="btn ghost" data-act="sdn-send" data-v="'+j+'"'+(s.cash<10?' disabled':'')+'>Vers '+sdFlag(SD_MAPS[j].pays,14)+esc(SD_MAPS[j].nom)+'</button>').join("")+'</div></div>';
   }
   return '<div class="sd-modes" role="group" aria-label="Choisir la salle">'+b+'</div>'+tr;
 }
@@ -238,10 +238,26 @@ const SD_TRUCK_OLD='<svg viewBox="0 0 66 36" aria-hidden="true"><rect x="2" y="5
   '<path d="M40 11h11.5c1.5 0 2.4.6 3.2 1.6L60 20v7H40z" fill="#34342F" stroke="#111"/><path d="M43 13.5h8.2l4 5.5H43z" fill="#B8CCD2" opacity=".85"/>'+
   '<circle cx="58.5" cy="21" r="1.8" fill="#F1D48C"/><rect x="57" y="25" width="7" height="2.2" rx="1" fill="#A9A49A"/><rect x="0" y="25" width="5" height="2.2" rx="1" fill="#A9A49A"/>'+
   '<circle cx="13" cy="28" r="5.5" fill="#151515"/><circle cx="13" cy="28" r="2.2" fill="#B9B3A6"/><circle cx="50" cy="28" r="5.5" fill="#151515"/><circle cx="50" cy="28" r="2.2" fill="#B9B3A6"/></svg>';
+/* Drapeaux dessinés pour la Bobine (formes géométriques simplifiées) ; drapeaux nationaux = domaine public. */
+/* Pas d’émojis drapeaux (Windows ne les affiche pas) : SVG inline 3:2 ; sdFlag(code,largeur,attributs) renvoie le SVG redimensionné. */
+const SD_FLAGS={
+  fr:'<svg viewBox="0 0 30 20" role="img" aria-label="Drapeau de la France"><rect width="10" height="20" fill="#2152A8"/><rect x="10" width="10" height="20" fill="#FFF"/><rect x="20" width="10" height="20" fill="#E1283C"/></svg>',
+  us:'<svg viewBox="0 0 30 20" role="img" aria-label="Drapeau des États-Unis"><rect width="30" height="20" fill="#FFF"/>'+[0,2,4,6,8,10,12].map(i=>'<rect y="'+(i*20/13).toFixed(2)+'" width="30" height="'+(20/13).toFixed(2)+'" fill="#B8243A"/>').join("")+'<rect width="13" height="10.77" fill="#2B3A82"/>'+[[2.5,2.2],[6.5,2.2],[10.5,2.2],[4.5,5.4],[8.5,5.4],[2.5,8.6],[6.5,8.6],[10.5,8.6]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r=".7" fill="#FFF"/>').join("")+'</svg>',
+  it:'<svg viewBox="0 0 30 20" role="img" aria-label="Drapeau de l’Italie"><rect width="10" height="20" fill="#1E8F4E"/><rect x="10" width="10" height="20" fill="#FFF"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>',
+  in:'<svg viewBox="0 0 30 20" role="img" aria-label="Drapeau de l’Inde"><rect width="30" height="20" fill="#FFF"/><rect width="30" height="6.67" fill="#F28C28"/><rect y="13.33" width="30" height="6.67" fill="#1F8A3C"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#1B2F8C" stroke-width="1"/></svg>',
+  jp:'<svg viewBox="0 0 30 20" role="img" aria-label="Drapeau du Japon"><rect width="30" height="20" fill="#FFF"/><circle cx="15" cy="10" r="6" fill="#BC002D"/></svg>',
+  hk:'<svg viewBox="0 0 30 20" role="img" aria-label="Drapeau de Hong Kong"><rect width="30" height="20" fill="#DE2910"/><g fill="#FFF">'+[0,72,144,216,288].map(a=>'<ellipse cx="15" cy="6.4" rx="1.9" ry="3.4" transform="rotate('+a+' 15 10)"/>').join("")+'</g></svg>',
+  gb:'<svg viewBox="0 0 30 20" role="img" aria-label="Drapeau du Royaume-Uni"><rect width="30" height="20" fill="#1D2F78"/><path d="M0 0L30 20M30 0L0 20" stroke="#FFF" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.4"/><path d="M15 0v20M0 10h30" stroke="#FFF" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.4"/></svg>'
+};
+function sdFlag(code,w,attrs){
+  const f=SD_FLAGS[code];if(!f)return "";
+  w=w||18;
+  return f.replace("<svg ",'<svg class="sd-flag" width="'+w+'" height="'+(w*2/3).toFixed(1)+'" '+(attrs||'style="vertical-align:-2px;margin-right:5px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.4)" ')+'focusable="false" ');
+}
 /* ---------- Ran (Akira Kurosawa, 1985) : cavalier, nacelle du château, personnages (v66) ---------- */
 /* cavalier du clan Ichimonji (bannière jaune de Taro) qui porte le coffre de billets ; les jambes galopent quand il roule (.run) */
 const SD_TRUCK='<svg class="sd-horse" viewBox="0 -16 70 56" aria-hidden="true">'+
-  '<g class="flag"><path d="M27 -15v30" stroke="#2A1E12" stroke-width="1.4"/><path d="M27.6 -15h10.5v13.5H27.6z" fill="#E8C23A" stroke="#7A5A12" stroke-width=".6"/><path d="M29.5 -8.2h6.5" stroke="#1A1208" stroke-width="2"/></g>'+
+  '<g class="flag"><path d="M27 -15v30" stroke="#2A1E12" stroke-width="1.4"/>'+sdFlag("jp",12,'x="27.6" y="-15" ')+'</g>'+
   '<path d="M16 21c-4 1-6 6-8 12" stroke="#1A120C" stroke-width="3" fill="none" stroke-linecap="round"/>'+
   '<g class="legs"><path class="lg l1" d="M20 25l-1 12" /><path class="lg l2" d="M24 25l1 12"/><path class="lg l3" d="M42 25l-1 12"/><path class="lg l4" d="M46 24l1 12"/></g>'+
   '<ellipse cx="32" cy="21" rx="16" ry="7.2" fill="#4A3022"/><path d="M43 18l6-11 6 1 1 4-5 2-4 9z" fill="#4A3022"/><path d="M49 7l9 3.5-1.4 3.6-8-2z" fill="#3B2619"/><circle cx="54.5" cy="9.6" r=".8" fill="#000"/><path d="M48 6.5l-4 9" stroke="#1A120C" stroke-width="2.2"/>'+
@@ -340,7 +356,7 @@ function sdDraw(){
   const goal=1?'<div class="sd-goal"><span class="sd-next" style="background-image:url('+sdEraImg(s.era+1,"w")+')" title="Le décor de la prochaine salle"><small>Prochaine salle</small></span><span>Objectif : '+(sdLast(s)?'rétrospective':'ère « '+esc(SD_ERAS[s.era+1].nom)+' »')+'</span><div class="sd-gbar"><i id="sd-goal" style="width:'+Math.min(100,s.earned/sdNeed(s)*100)+'%"></i></div><small id="sd-goal-t">'+sdN(s.earned)+' / '+sdN(sdNeed(s))+' billets gagnés · '+s.fl.filter(x=>x>0).length+' / 5 plateaux</small></div>':'';
   const v=sdValue(s,false);
   app().innerHTML=back("#jouer","Jouer")+
-    '<div class="sd-head" style="--c1:'+E.c1+';--c2:'+E.c2+';background-image:linear-gradient(90deg,rgba(10,8,6,.82),rgba(10,8,6,.35) 70%,rgba(10,8,6,.1)),url('+sdEraImg(s.era,"h")+')"><p class="eyebrow">Jeu idle · bêta</p><h1>Idle Miner Ciné</h1><p>Tourne, monte, distribue. Engage de grands cinéastes pour automatiser ton studio : ils continuent un peu à travailler quand tu n’es pas là.</p><div class="sd-chips"><span class="sd-era">Ère '+(s.era+1)+' : '+esc(E.nom)+' · 1 bobine = '+(v<100?v.toFixed(2).replace(".",","):sdN(v))+' billet'+(v>=2?"s":"")+'</span><a class="sd-era sd-site" href="#collection" title="+1 % par carte de ta collection, +5 % par grade">★ Bonus du site +'+Math.round((site.m-1)*100)+' % · '+site.cards+' carte'+(site.cards>1?"s":"")+' · grade '+(site.grade+1)+'</a><button class="sd-era sd-snd" data-act="sdn-snd" aria-pressed="'+(!s.mute)+'">'+(s.mute?"Son coupé":"Son activé")+'</button></div></div>'+
+    '<div class="sd-head" style="--c1:'+E.c1+';--c2:'+E.c2+';background-image:linear-gradient(90deg,rgba(10,8,6,.82),rgba(10,8,6,.35) 70%,rgba(10,8,6,.1)),url('+sdEraImg(s.era,"h")+')"><p class="eyebrow">Jeu idle · bêta</p><h1>Idle Miner Ciné</h1><p>Tourne, monte, distribue. Engage de grands cinéastes pour automatiser ton studio : ils continuent un peu à travailler quand tu n’es pas là.</p><div class="sd-chips"><span class="sd-era">'+sdFlag(sdArt(s.era).pays,16)+'Ère '+(s.era+1)+' : '+esc(E.nom)+' · 1 bobine = '+(v<100?v.toFixed(2).replace(".",","):sdN(v))+' billet'+(v>=2?"s":"")+'</span><a class="sd-era sd-site" href="#collection" title="+1 % par carte de ta collection, +5 % par grade">★ Bonus du site +'+Math.round((site.m-1)*100)+' % · '+site.cards+' carte'+(site.cards>1?"s":"")+' · grade '+(site.grade+1)+'</a><button class="sd-era sd-snd" data-act="sdn-snd" aria-pressed="'+(!s.mute)+'">'+(s.mute?"Son coupé":"Son activé")+'</button></div></div>'+
     sdMapBar()+away+
     '<div class="sd-frame">'+
     '<div class="sd-hud">'+
@@ -354,7 +370,7 @@ function sdDraw(){
     '<div class="sd-world" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.05) 180px,rgba(12,10,8,.55) 300px,rgba(12,10,8,.82) 100%),url('+sdEraImg(s.era,"w")+')">'+SD_DEFS+''+
       '<ol class="sd-guide"><li id="sd-g1"><b>1</b>Tourne sur un plateau</li><li id="sd-g2"><b>2</b>Envoie la navette</li><li id="sd-g3"><b>3</b>Livre les cinémas</li><li id="sd-g4"><b>4</b>Engage des cinéastes</li></ol>'+
       '<div class="sd-buy" role="group" aria-label="Quantité de niveaux à acheter"><span>Acheter</span>'+[[1,"×1"],[10,"×10"],["max","Max"]].map(([k,l])=>'<button data-act="sdn-bx" data-v="'+k+'" aria-pressed="'+((s.bx||1)===k)+'">'+l+'</button>').join("")+'<small>★ = l’amélioration la plus rentable</small></div>'+
-      '<div class="sd-surface"><span class="sd-hide" title="'+esc(sdArt(s.era).hideT)+'">'+sdArt(s.era).hide+'</span><div class="sd-bld"><span class="sd-bic">'+SD_MONT+'</span><span>Salle de montage</span><b id="sd-mont">'+sdN(s.mont)+'</b></div><div class="sd-road"><span class="sd-truck" id="sd-truck">'+sdArt(s.era).truck+'</span></div><div class="sd-bld cine"><span class="sd-bic">'+SD_CINE+'</span><span>Cinémas</span><b id="sd-gain">+0</b></div></div>'+
+      '<div class="sd-surface"><span class="sd-hide" title="'+esc(sdArt(s.era).hideT)+'">'+sdArt(s.era).hide+'</span><div class="sd-bld"><span class="sd-bic">'+SD_MONT+'</span><span>Salle de montage</span><b id="sd-mont">'+sdN(s.mont)+'</b></div><div class="sd-road"><span class="sd-truck" id="sd-truck">'+sdArt(s.era).truck+'</span></div><div class="sd-bld cine"><span class="sd-bic">'+SD_CINE+'</span><span>'+sdFlag(SD_MAPS[sdMapIdx()].pays,14)+'Cinémas</span><b id="sd-gain">+0</b></div></div>'+
       '<div class="sd-panel sd-station"><span class="sd-step">3</span>'+sdTap("sd-tap-dist","sdn-dist",null,sdPush("dist"),"Livrer",!!s.mg.dist)+'<div class="sd-fbody"><div class="sd-ft"><b>Distribution</b><span class="sd-lv">Niv. '+s.dist+'</span></div><small>Livre '+sdN(sdDistCap(s))+' bobines en '+sdDistT(s,false)+' s</small></div><div class="sd-acts">'+sdUpBtn("dist",s)+sdMgrChip(s,"dist")+'</div></div>'+
       '<div class="sd-panel sd-station"><span class="sd-step">2</span>'+sdTap("sd-tap-nav","sdn-nav",null,sdPush("nav"),"Envoyer",!!s.mg.nav)+'<div class="sd-fbody"><div class="sd-ft"><b>Navette du montage</b><span class="sd-lv">Niv. '+s.nav+'</span></div><small>Charge '+sdN(sdNavCap(s))+' bobines · aller-retour '+sdNavT(s,false).toFixed(1).replace(".",",")+' s</small></div><div class="sd-acts">'+sdUpBtn("nav",s)+sdMgrChip(s,"nav")+'</div></div>'+
       '<div class="sd-body"><div class="sd-shaft"><span class="sd-car" id="sd-car">'+sdArt(s.era).car+'</span></div><div class="sd-floors"><p class="sd-zone"><span class="sd-step">1</span>Les plateaux de tournage</p>'+rows+'</div></div>'+

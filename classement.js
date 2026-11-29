@@ -538,7 +538,7 @@ ACTS["rk-copy"]=el=>{const t=rkText(+el.dataset.n);navigator.clipboard.writeText
 ACTS["rk-send"]=()=>{if(typeof shareOpen==="function")shareOpen({k:"liste",nom:RK.title||"Mes films préférés",items:RK.items.slice(0,30).map(x=>({t:x.t+" · "+rkFmt(x.n),a:x.a}))});};
 ACTS["rk-csv"]=async()=>{
   const csv="Position,Title,Year,tmdbID,Directors,Rating10,Note\n"+RK.items.map((x,i)=>[i+1,x.t,x.a||"",x.tm||"",x.r||"",Math.max(1,Math.round(x.n*2)),rkFmt(x.n)].map(csvCell).join(",")).join("\n");
-  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;}catch(e){dl=null;}
+  let dl=null;try{dl=await BACKEND.cap("downloads");}catch(e){dl=null;}
   if(dl){try{await dl.save({filename:"mon-classement-bobine.csv",data:csv});toast("Fichier enregistré");return;}catch(e){if(e&&e.code==="declined"){toast("Téléchargement annulé");return;}}}
   navigator.clipboard.writeText(csv).then(()=>toast("Téléchargement indisponible : le CSV est copié"),()=>toast("Téléchargement indisponible ici"));
 };
@@ -568,7 +568,7 @@ function rkAddMany(list,src){
   let add=0,skip=0;const P=RK.sv.pile;
   list.forEach(o=>{
     const x=rkMake(o);
-    if(!x)return;if(rkHas(x)>=0||P.some(p=>p.k===x.k)){skip++;return;}P.push(x);add++;
+    if(!x)return;if(rkHas(x)>=0||P.some(p=>p.k===x.k)||rkSkipHas(x)){skip++;return;}P.push(x);add++;
   });
   rkPileSort();rkSvSave();
   toast(add+" film"+(add>1?"s":"")+" dans ta pile"+(skip?" · "+skip+" déjà classé"+(skip>1?"s":"")+" ou en attente":"")+(src?" depuis "+src:""));
@@ -582,7 +582,7 @@ function rkImportedList(){
 function rkUnimport(){
   const L=rkImportedList(),P=RK.sv.pile;if(!L.length)return 0;
   const ks=new Set(L.map(x=>x.k));RK.items=RK.items.filter(x=>!ks.has(x.k));
-  L.forEach(x=>{const c=rkClean(Object.assign({},x,{au:0,pr:0}));if(c&&!P.some(p=>p.k===c.k))P.push(c);});
+  L.forEach(x=>{const c=rkClean(Object.assign({},x,{au:0,pr:0}));if(c&&!P.some(p=>p.k===c.k)){rkSkipDel(c.k);P.push(c);}});
   rkPileSort();rkSvSave();return L.length;
 }
 ACTS["rk-unimp"]=()=>{
@@ -593,7 +593,7 @@ ACTS["rk-unimp"]=()=>{
 /* coups de cœur du journal (même sans note) pas encore classés : ils vont dans la pile, placée par duels */
 function rkJLiked(){
   const m=new Map();JOURNAL.entries.forEach(e=>{if(!e.t||!e.like)return;const k=e.fid||norm(e.t)+"|"+(e.a||"");if(!m.has(k))m.set(k,{t:e.t,a:e.a,fid:e.fid});});
-  return Array.from(m.values()).map(rkMake).filter(x=>x&&rkHas(x)<0);
+  return Array.from(m.values()).map(rkMake).filter(x=>x&&rkHas(x)<0&&!rkSkipHas(x));
 }
 ACTS["rk-liked"]=()=>{
   const L=rkJLiked(),P=RK.sv.pile;if(!L.length){toast("Tous tes coups de cœur sont déjà classés");return;}
@@ -645,14 +645,20 @@ const RK_SVMAX=4000;
 const RK_GENRES=["Drame","Comédie","Action","Aventure","Policier","Thriller","Horreur","Science-fiction","Fantastique","Animation","Romance","Guerre","Western","Historique","Musical","Documentaire","Familial","Mystère"];
 function rkSvInit(){
   const s=RK.sv&&typeof RK.sv==="object"?RK.sv:{},str=a=>Array.from(new Set((Array.isArray(a)?a:[]).filter(x=>typeof x==="string"&&x).map(x=>x.slice(0,200)))).slice(-RK_SVMAX);
-  RK.sv={no:str(s.no),vu:str(s.vu),pile:(Array.isArray(s.pile)?s.pile:[]).map(rkClean).filter(Boolean).slice(0,2000)};
+  RK.sv={no:str(s.no),vu:str(s.vu),pile:(Array.isArray(s.pile)?s.pile:[]).map(rkClean).filter(Boolean).slice(0,2000),skip:(Array.isArray(s.skip)?s.skip:[]).map(rkClean).filter(Boolean).slice(0,2000)};
 }
+/* v108 : « vu, sans classer » = RK.sv.skip (films complets, comme la pile) ; jamais reproposés ni remis dans la pile */
+function rkSkipHas(x){return RK.sv.skip.some(s=>s.k===x.k||(x.tm&&s.tm===x.tm)||(x.fid&&s.fid===x.fid));}
+function rkSkipAdd(x){if(!x)return;const P=RK.sv.pile,i=P.findIndex(p=>p.k===x.k);if(i>=0)P.splice(i,1);if(!rkSkipHas(x))RK.sv.skip.unshift(x);}
+function rkSkipDel(k){const a=RK.sv.skip,i=a.findIndex(s=>s.k===k);return i>=0?a.splice(i,1)[0]:null;}
 rkSvInit();
 function rkSvMerge(d){
   const u=(a,b)=>(Array.isArray(b)?b:[]).concat(a);
   RK.sv.no=u(RK.sv.no,d.no);RK.sv.vu=u(RK.sv.vu,d.vu);
   const ks=new Set(RK.sv.pile.map(x=>x.k));
   (Array.isArray(d.pile)?d.pile:[]).forEach(x=>{const c=rkClean(x);if(c&&!ks.has(c.k)){ks.add(c.k);RK.sv.pile.push(c);}});
+  const ks2=new Set(RK.sv.skip.map(x=>x.k));
+  (Array.isArray(d.skip)?d.skip:[]).forEach(x=>{const c=rkClean(x);if(c&&!ks2.has(c.k)){ks2.add(c.k);RK.sv.skip.push(c);}});
   rkSvInit();rkLocal();
 }
 function rkSvKey(o){return o.tm?"m"+o.tm:String(o.k||rkKey(o.t,o.a));}
@@ -680,7 +686,7 @@ function rkSvProfile(){
 /* ce qu'on ne repropose pas */
 function rkSvSeenSet(){
   const S=new Set(RK.sv.no.concat(RK.sv.vu)),T=new Map();
-  RK.sv.pile.forEach(x=>{S.add(rkSvKey(x));S.add(x.k);});
+  RK.sv.pile.concat(RK.sv.skip).forEach(x=>{S.add(rkSvKey(x));S.add(x.k);if(x.fid)S.add("f"+x.fid);});
   RK.items.forEach(x=>{S.add(rkSvKey(x));S.add(x.k);if(x.fid)S.add("f"+x.fid);});
   const tA=(t,a)=>{const n=norm(t||"");if(!n)return;if(!T.has(n))T.set(n,[]);T.get(n).push(+a||0);};
   JOURNAL.entries.forEach(e=>tA(e.t,e.a));(JOURNAL.watch||[]).forEach(w=>tA(w.t,w.a));
@@ -776,13 +782,13 @@ function rkSvStage(){
   return '<div class="sv-pile">'+back+'<article class="sv-card sv-top'+(G.ask?' ask':'')+'" id="sv-top" aria-label="'+esc(o.t)+(o.a?' ('+o.a+')':'')+'">'+rkSvFace(o)+
       '<span class="sv-stamp s-vu" aria-hidden="true">Vu</span><span class="sv-stamp s-no" aria-hidden="true">Pas vu</span><span class="sv-stamp s-w" aria-hidden="true">À voir</span>'+(G.ask?rkSvAsk():'')+'</article></div>'+
     '<div class="sv-side">'+rkSvInfo(o)+'<p class="sv-why">'+esc(rkSvWhy(o))+'</p>'+(o.ov?'<p class="sv-ov">'+esc(o.ov)+'</p>':'')+
-    '<div class="sv-acts"'+(G.ask?' hidden':'')+'><button class="sv-b no" data-act="sv-no" title="Flèche gauche"><span aria-hidden="true">←</span> Pas vu</button><button class="sv-b w" data-act="sv-w" title="Flèche bas"><span aria-hidden="true">↓</span> À voir</button><button class="sv-b vu" data-act="sv-vu" title="Flèche droite">Vu <span aria-hidden="true">→</span></button></div></div>';
+    '<div class="sv-acts"'+(G.ask?' hidden':'')+'><button class="sv-b no" data-act="sv-no" title="Flèche gauche"><span aria-hidden="true">←</span> Pas vu</button><button class="sv-b w" data-act="sv-w" title="Flèche bas"><span aria-hidden="true">↓</span> À voir</button><button class="sv-b vu" data-act="sv-vu" title="Flèche droite">Vu <span aria-hidden="true">→</span></button><button class="sv-b skip" data-act="sv-skip" title="Touche S : vu, mais je ne veux pas le classer">Vu, sans classer <kbd>S</kbd></button></div></div>';
 }
 function rkSvFoot(){
   const G=RKG.sv,c=G.c,P=RK.sv.pile.length;
   return '<div class="sv-cnt"><span><b>'+c.vu+'</b> vu'+(c.vu>1?'s':'')+'</span><span><b>'+c.no+'</b> pas vu'+(c.no>1?'s':'')+'</span><span><b>'+c.w+'</b> à voir</span>'+(G.hist.length?'<button class="mini" data-act="sv-undo" title="Touche Z">↶ Annuler</button>':'')+'</div>'+
-    (P?'<button class="btn sv-pl" data-act="sv-pile">Placer ma pile<b>'+P+'</b></button>':'')+
-    '<p class="sv-keys">Clavier : ← pas vu · → vu · ↓ à voir · Z annuler. Sur téléphone, fais glisser la carte.</p>';
+    (P?'<button class="btn sv-pl" data-act="sv-pile" title="Place maintenant le dernier film vu, puis les suivants de la pile">Placer maintenant<b>'+P+'</b></button>':'')+
+    '<p class="sv-keys">Clavier : ← pas vu · → vu · ↓ à voir · S vu sans classer · Z annuler. Sur téléphone, fais glisser la carte.</p>';
 }
 function rkSvHTML(){
   const G=RKG.sv;if(!G)return "";const f=G.f,Y=new Date().getFullYear(),decs=[];for(let d=1910;d<=Y;d+=10)decs.push(d);
@@ -825,10 +831,12 @@ function rkSvFly(dir,done){
 function rkSvObj(o){const f=o.fid?filmById(o.fid):null;return rkClean({k:o.k||rkKey(o.t,o.a),t:o.t,a:o.a,vo:o.vo,en:o.en,r:o.r||(f&&f.r),p:o.p||(f&&f.p),tm:o.tm||(f&&TMDB[f.id]&&TMDB[f.id].id),fid:o.fid,d:todayStr(),n:0});}
 function rkSvGo(kind){
   const G=RKG.sv;if(!G||G.busy||!G.deck[0])return;const o=G.deck[0],k=rkSvKey(o);
-  if(kind==="vu"){G.ask=true;rkSvDraw();const b=document.querySelector(".sv-ask .btn");if(b)b.focus();return;}
   G.ask=false;
-  if(kind==="no"){RK.sv.no.push(k);G.c.no++;}
+  /* v107 : « vu » met directement le film en tête de la pile « À placer » (sans doublon) et passe au suivant */
+  if(kind==="vu"){const x=rkSvObj(o);if(x&&rkHas(x)<0){const P=RK.sv.pile,i=P.findIndex(p=>p.k===x.k);if(i>=0)P.splice(i,1);P.unshift(x);}G.c.vu++;toast("« "+o.t+" » est dans ta pile à placer");}
+  else if(kind==="no"){RK.sv.no.push(k);G.c.no++;}
   else if(kind==="meh"){RK.sv.vu.push(k);G.c.vu++;}
+  else if(kind==="skip"){rkSkipAdd(rkSvObj(o));G.c.vu++;toast("Vu, pas classé");}
   else if(kind==="later"){const x=rkSvObj(o);if(x)RK.sv.pile.push(x);G.c.vu++;}
   else if(kind==="w"){addWatch(o.t,o.a);G.c.w++;}
   ["no","vu"].forEach(a=>{if(RK.sv[a].length>RK_SVMAX)RK.sv[a].splice(0,RK.sv[a].length-RK_SVMAX);});
@@ -843,6 +851,7 @@ ACTS["sv-w"]=()=>rkSvGo("w");
 ACTS["sv-vu"]=()=>rkSvGo("vu");
 ACTS["sv-later"]=()=>rkSvGo("later");
 ACTS["sv-meh"]=()=>rkSvGo("meh");
+ACTS["sv-skip"]=()=>rkSvGo("skip");
 ACTS["sv-back"]=()=>{if(RKG.sv){RKG.sv.ask=false;rkSvDraw();}};
 ACTS["sv-place"]=()=>{const G=RKG.sv;if(!G||!G.deck[0])return;const o=G.deck.shift();G.ask=false;G.c.vu++;G.hist.push({o:o,kind:"place"});rkSvStartIns(rkSvObj(o),"deck");};
 ACTS["sv-pile"]=()=>{const x=rkSvNextPile();if(!x){toast("Ta pile est vide");return;}rkSvSave();rkSvStartIns(x,"pile");};
@@ -852,13 +861,14 @@ ACTS["sv-undo"]=()=>{
   let redraw=false;
   if(h.kind==="no"){rm(RK.sv.no,k);G.c.no--;}
   else if(h.kind==="meh"){rm(RK.sv.vu,k);G.c.vu--;}
+  else if(h.kind==="skip"){rkSkipDel(kk);G.c.vu--;}
   else if(h.kind==="w"){const i=JOURNAL.watch.findIndex(w=>norm(w.t)===norm(o.t)&&(+w.a||0)===(+o.a||0));if(i>=0){JOURNAL.watch.splice(i,1);saveJournal();}G.c.w--;}
   else{const pi=RK.sv.pile.findIndex(p=>p.k===kk);if(pi>=0)RK.sv.pile.splice(pi,1);const ri=rkIdx(kk);if(ri>=0){RK.items.splice(ri,1);rkSave();redraw=true;}G.c.vu--;}
   G.ask=false;G.deck.unshift(o);rkSvSave();
   if(redraw)viewRank();else rkSvDraw();
   toast("Annulé : « "+o.t+" » revient");
 };
-function rkSvNextPile(){const P=RK.sv.pile;while(P.length&&rkHas(P[0])>=0)P.shift();return P.shift()||null;}
+function rkSvNextPile(){const P=RK.sv.pile;while(P.length&&(rkHas(P[0])>=0||rkSkipHas(P[0])))P.shift();return P.shift()||null;}
 /* placement par duels depuis le défilement ou la pile ; on revient ensuite au défilement */
 function rkSvStartIns(x,src){
   if(!x)return;const ja=rkJAvg(x);x.n=ja?r3(ja):4;
@@ -888,6 +898,7 @@ KEYS.push(e=>{
   if(k==="ArrowRight"||k==="v"||k==="V")rkSvGo("vu");
   else if(k==="ArrowLeft"||k==="n"||k==="N")rkSvGo("no");
   else if(k==="ArrowDown"||k==="a"||k==="A")rkSvGo("w");
+  else if(k==="s"||k==="S")rkSvGo("skip");
   else if(k==="z"||k==="Z"||k==="Backspace")ACTS["sv-undo"]();
   else return false;
   e.preventDefault();return true;

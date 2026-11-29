@@ -11,7 +11,7 @@ const MODULES=[
 ];
 const LEVELS=[[0,"Spectateur"],[150,"Habitué des salles"],[400,"Ciné-clubiste"],[800,"Critique en herbe"],[1400,"Programmateur"],[2200,"Cinéphile"],[3200,"Cinémathécaire"],[4500,"Légende du 7e art"]];
 const PASS=3, LS_KEY="bobine-progress-v1", ROMAN=["","I","II","III","IV","V","VI"];
-const GAME_CAP=40, PACK_XP=30,PACK_N=5, JOURNAL_CAP=15, PACK_DAY=100, PACK_DUPES=5, PACK_OLD_XP=20, FA_CHANCE=1/25;
+const GAME_CAP=40, PACK_XP=30,PACK_N=5, JOURNAL_CAP=15, PACK_DAY=100, PACK_DUPES=10, PACK_OLD_XP=20, FA_CHANCE=1/25; // v107 : 10 doublons = 1 booster ; FA_CHANCE n'est plus utilisé (taux par booster : PK_RATES, moncine.js)
 const XP_RULES=[
   ["Valider une séance du programme","30 XP + 10 par bonne réponse, +10 si 5/5","Le plus difficile : une séance par jour"],
   ["Voir un film du programme","20 XP","Il faut le regarder en entier"],
@@ -154,10 +154,10 @@ function setSync(mode){
     :"Progression enregistrée dans ce navigateur.";
 }
 async function connectDb(){
-  if(!window.claude||typeof window.claude.use!=="function"){setSync("local");return;}
+  if(typeof BACKEND==="undefined"){setSync("local");return;}
   try{
-    const res=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
-    const db=res[0],user=res[1];
+    const cx=await BACKEND.connect();
+    const db=cx.db,user=cx.user;
     USER=user;
     if(!db||!user){setSync("local");return;}
     const uid=await user.id();
@@ -567,7 +567,7 @@ function viewReglages(){
   const lvls=LEVELS.map((l,i)=>'<li class="'+(i===lv.idx?"cur":i<lv.idx?"past":"")+'"><span class="mono">'+l[0]+' XP</span> '+l[1]+'</li>').join("");
   app().innerHTML=jTabs("r")+pageHead("Règles et réglages","Comment gagner de l’XP","Plus c’est exigeant, plus ça rapporte. Les jeux sont plafonnés, la culture reste la récompense.")+
     '<div class="grid2"><section class="card"><p class="eyebrow">Barème</p><div class="tablewrap"><table class="xpt"><thead><tr><th>Action</th><th>Gain</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<p class="note">Un booster de '+PACK_N+' cartes tous les '+PACK_XP+' XP (100 XP par jour comptent au maximum), 2 boosters offerts chaque jour, et 1 booster contre '+PACK_DUPES+' doublons.</p></section>'+
+    '<p class="note">Un booster de '+PACK_N+' cartes tous les '+PACK_XP+' XP (100 XP par jour comptent au maximum), 2 boosters offerts chaque jour, et 1 booster contre '+PACK_DUPES+' doublons. '+(typeof PK_RATE_TXT!=="undefined"?PK_RATE_TXT:"")+'</p></section>'+
     '<section class="card"><p class="eyebrow">Grades</p><ol class="levels">'+lvls+'</ol><p class="mono">'+S.xp+' XP · '+(lv.next?lv.toNext+' XP avant « '+esc(lv.next)+' »':'Grade maximal atteint')+'</p></section></div>'+
     navSettings()+
     '<section class="card" style="margin-top:16px"><p class="eyebrow">Fond d’écran</p><p>Une image d’un de tes coups de cœur apparaît en filigrane derrière chaque page. Elle change selon la page et chaque jour.</p><div class="row"><button class="mini'+(S.prefs.bgoff?"":" on")+'" data-act="bg-set" data-v="1">Activé</button><button class="mini'+(S.prefs.bgoff?" on":"")+'" data-act="bg-set" data-v="0">Désactivé</button></div></section>'+

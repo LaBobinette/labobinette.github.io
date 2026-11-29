@@ -65,7 +65,7 @@ function vxMp3(lines,file){
 /* la voix claude.ai devient une source parmi d'autres */
 connectTts=async function(){
   TTS=VOIXH;
-  if(!window.claude||typeof window.claude.use!=="function")return;
+  if(BACKEND.mode!=="claude")return;
   try{
     const t=await window.claude.use("tts");if(!t)return;VX.claude=t;
     t.onState(e=>{if(VX.eng!=="claude")return;VX.stateCbs.forEach(f=>{try{f(e);}catch(x){}});});

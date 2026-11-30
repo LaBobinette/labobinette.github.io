@@ -370,10 +370,11 @@ function jNudgeEntry(){
 function jNudgeQs(e){const skip=String(e.id).split("").reduce((s,c)=>s+c.charCodeAt(0),0)%NUDGE_Q.length;return NUDGE_Q.filter((q,i)=>i!==skip);}
 function jNudgeHTML(){
   const e=jNudgeEntry();if(!e)return "";
-  return '<section class="card nudge" style="margin-bottom:16px"><p class="eyebrow">Un mot pour t’en souvenir ?</p><p>Tu as noté <em>'+esc(e.t)+'</em> sans critique. Quelques mots suffisent, tout est facultatif.</p>'+
+  const ph=window.matchMedia&&matchMedia("(max-width:640px)").matches;
+  return (ph?'<details class="nudge-fold" data-jk="nudge"'+(typeof jkAttr==="function"?jkAttr("nudge",false):"")+'><summary>Un mot pour t’en souvenir ? (1)</summary>':'')+'<section class="card nudge" style="margin-bottom:16px">'+(ph?'':'<p class="eyebrow">Un mot pour t’en souvenir ?</p>')+'<p>Tu as noté <em>'+esc(e.t)+'</em> sans critique. Quelques mots suffisent, tout est facultatif.</p>'+
     '<div class="formgrid">'+jNudgeQs(e).map(q=>'<div class="formrow wide"><label for="nq-'+q[0]+'">'+q[1]+'</label><input id="nq-'+q[0]+'" maxlength="120" autocomplete="off"></div>').join("")+'</div>'+
     '<div class="row"><button class="btn primary" type="button" data-act="nudge-ok">Ajouter à ma critique</button><button class="btn ghost" type="button" data-act="nudge-later">Plus tard</button></div>'+
-    '<p class="note">Tu peux désactiver ce rappel dans Règles.</p></section>';
+    '<p class="note">Tu peux désactiver ce rappel dans Règles.</p></section>'+(ph?'</details>':'');
 }
 ACTS["nudge-ok"]=()=>{
   const e=jNudgeEntry();if(!e)return;

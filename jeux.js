@@ -50,7 +50,9 @@ function filmLine(f){return '<em>'+esc(f.t)+'</em> <span class="muted">('+f.a+')
 
 /* ---------- Hub ---------- */
 /* v105 : familles de jeux (filtre mémorisé pour la session) */
-const JG={fam:(()=>{try{return localStorage.getItem("bobine-jfam")||"tous";}catch(e){return "tous";}})()};
+const JG={fam:(()=>{try{return localStorage.getItem("bobine-jfam")||"tous";}catch(e){return "tous";}})(),op:(()=>{try{return JSON.parse(sessionStorage.getItem("bobine-jop")||"{}")||{};}catch(e){return {};}})(),build:{}};
+/* v108 (téléphone) : familles repliables, état mémorisé ; la grille n’est construite qu’à l’ouverture */
+document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.lbg-det"))return;const f=d.dataset.jf;JG.op[f]=d.open;try{sessionStorage.setItem("bobine-jop",JSON.stringify(JG.op));}catch(x){}if(d.open){const g=d.querySelector(".lbg");if(g&&!g.firstChild&&JG.build[f])g.innerHTML=JG.build[f]();}},true);
 ACTS.jfam=el=>{JG.fam=el.dataset.f;try{localStorage.setItem("bobine-jfam",JG.fam);}catch(e){}const y=scrollY;viewJouer();scrollTo(0,y);};
 function viewJouer(){
   setTab("jouer");
@@ -78,10 +80,15 @@ function viewJouer(){
   const fams=[["img","Images","Reconnaître un film à l’œil"],["gens","Gens du cinéma","Acteurs, cinéastes, répliques"],["dates","Dates et chiffres","Années, chronologie, entrées"],["deux","À deux","En direct avec un ami"]];
   const cur=fams.some(f=>f[0]===JG.fam)?JG.fam:"tous";
   const card=g=>'<a class="lbg-c" href="#'+g[0]+'" title="'+esc(g[1])+'"><span class="lbg-p" style="'+gameStyle(g[0])+'"'+(GAME_IMG[g[0]]?' data-img="1"':'')+'>'+gImg(g[0])+(GAME_TXT[g[0]]?'<span class="lbg-x">'+GAME_TXT[g[0]]+'</span>':'')+'</span><b>'+g[1]+'</b><small>'+g[2]+'</small><em>'+g[3]+'</em></a>';
+  const mob=matchMedia("(max-width:640px)").matches;
+  const grid=f=>games.filter(g=>(FAM[g[0]]||"gens")===f[0]).map(card).join("");
+  const shown=fams.filter(f=>cur==="tous"||f[0]===cur);
+  JG.build={};
+  const famHTML=mob?shown.map((f,i)=>{const op=JG.op[f[0]]===undefined?i===0:!!JG.op[f[0]];JG.build[f[0]]=()=>grid(f);return '<details class="lbg-grp lbg-det" data-jf="'+f[0]+'"'+(op?' open':'')+'><summary class="lbg-h">'+f[1]+' <small>'+games.filter(g=>(FAM[g[0]]||"gens")===f[0]).length+' jeux</small></summary><div class="lbg" data-jf="'+f[0]+'">'+(op?grid(f):'')+'</div></details>';}).join(""):shown.map(f=>'<div class="lbg-grp"><h3 class="lbg-h">'+f[1]+' <small>'+f[2]+'</small></h3><div class="lbg">'+grid(f)+'</div></div>').join("");
   app().innerHTML='<div class="lb-hello"><p class="eyebrow">Jouer</p><h1>La salle de <span>jeux</span></h1><p class="lede">Des parties sans fin pour enrichir ta culture. L’XP des jeux est plafonnée à '+GAME_CAP+' par jour.</p><div class="row">'+xpLine()+'</div></div>'+
     '<section class="lb-sec">'+lbHead("À LA UNE")+'<div class="lbg-feat">'+feat.map(g=>'<a class="lbg-f" href="#'+g[0]+'"><span class="lbg-p" style="'+gameStyle(g[0])+'"'+(GAME_IMG[g[0]]?' data-img="1"':'')+'>'+gImg(g[0])+'</span><span class="lbg-t"><small>'+g[2]+'</small><b>'+g[1]+'</b><span>'+g[3]+'</span></span></a>').join("")+'</div></section>'+
     '<section class="lb-sec">'+lbHead("PARTIES À VOLONTÉ")+'<nav class="lbg-fam" aria-label="Familles de jeux">'+[["tous","Tous les jeux"]].concat(fams).map(f=>'<button data-act="jfam" data-f="'+f[0]+'"'+(f[0]===cur?' aria-pressed="true"':' aria-pressed="false"')+'>'+f[1]+'</button>').join("")+'</nav>'+
-      fams.filter(f=>cur==="tous"||f[0]===cur).map(f=>'<div class="lbg-grp"><h3 class="lbg-h">'+f[1]+' <small>'+f[2]+'</small></h3><div class="lbg">'+games.filter(g=>(FAM[g[0]]||"gens")===f[0]).map(card).join("")+'</div></div>').join("")+'<p class="note">Affiches de Six degrés, Box-office, Qui a dit ? et L’Affiche floue : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB ↗</a></p></section>';
+      famHTML+'<p class="note">Affiches de Six degrés, Box-office, Qui a dit ? et L’Affiche floue : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB ↗</a></p></section>';
 }
 
 /* ---------- Devine le film ---------- */

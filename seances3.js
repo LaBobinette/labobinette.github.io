@@ -64,11 +64,12 @@ function alertesHTML(list){
   const L=alList(),q=String(typeof cineQ==="string"?cineQ:"").trim();
   const qHit=q.length>=2&&(list||[]).some(c=>((CINE.docs[c.id]||{}).films||[]).some(f=>alMatch(f.t,norm(q))));
   const nm=id=>(CINEMAS.find(c=>c.id===id)||{}).nom;
-  return '<section class="card cine-al"><p class="eyebrow">Mes alertes</p><p class="note">Je te préviens à l’ouverture du site dès qu’un film passe dans '+(cineMine().length?"tes cinémas":"les cinémas suivis")+'.</p>'+
+  let ph=false;try{ph=matchMedia("(max-width:640px)").matches;}catch(e){}
+  return (ph?'<details class="cine-aldet" data-ck="al"'+(typeof cineOp==="function"?cineOp("al",false):"")+'><summary>Mes alertes ('+L.length+')</summary>':'')+'<section class="card cine-al"><p class="eyebrow">Mes alertes</p><p class="note">Je te préviens à l’ouverture du site dès qu’un film passe dans '+(cineMine().length?"tes cinémas":"les cinémas suivis")+'.</p>'+
     (q.length>=2&&!qHit&&!L.some(a=>a.n===norm(q))?'<p><button class="btn primary" data-act="al-add" data-t="'+esc(q)+'">M’alerter quand « '+esc(q)+' » passe</button></p>':'')+
     (L.length?'<ul class="al-l">'+L.map((a,i)=>{const names=[...new Set(alHits(a).map(x=>nm(x.id)).filter(Boolean))];
       return '<li><span><b><em>'+esc(a.t)+'</em></b><br><small class="'+(names.length?"al-on":"muted")+'">'+(names.length?"À l’affiche : "+esc(names.join(", ")):"Pas encore programmé")+'</small></span><button class="mini" data-act="al-rm" data-i="'+i+'" aria-label="Supprimer l’alerte : '+esc(a.t)+'">Retirer</button></li>';}).join("")+'</ul>':'')+
-    '<div class="row al-add"><label for="al-q" class="sr">Titre du film à surveiller</label><input id="al-q" placeholder="Titre du film à surveiller" maxlength="120" enterkeyhint="done"><button class="btn" data-act="al-add">Créer l’alerte</button></div></section>';
+    '<div class="row al-add"><label for="al-q" class="sr">Titre du film à surveiller</label><input id="al-q" placeholder="Titre du film à surveiller" maxlength="120" enterkeyhint="done"><button class="btn" data-act="al-add">Créer l’alerte</button></div></section>'+(ph?'</details>':'');
 }
 ACTS["al-add"]=el=>{
   const i=document.getElementById("al-q"),t=String((el&&el.dataset&&el.dataset.t)||(i&&i.value)||"").trim().slice(0,120);

@@ -45,6 +45,10 @@ function hmStack(urls){urls=(urls||[]).filter(Boolean).slice(0,3);return '<span 
 function hmSmall(href,eye,title,sub,urls,act){return '<a class="hm-s" href="'+href+'"'+(act||"")+'>'+hmStack(urls)+'<span class="hm-st"><span class="hm-e">'+eye+'</span><b>'+title+'</b><span class="hm-sub">'+sub+'</span></span></a>';}
 function hmMid(href,eye,title,sub,bg){return '<a class="hm-m'+(bg?"":" nobg")+'" href="'+href+'"'+(bg?' style="--bg:url('+esc(bg)+')"':'')+'><span class="hm-e">'+eye+'</span><b>'+title+'</b><span class="hm-sub">'+sub+'</span></a>';}
 function goBtn(label,attrs){return '<button data-act="films-go" '+attrs+'>'+esc(label)+'</button>';}
+/* v108 : sur téléphone, « Parcourir » est replié (état conservé entre les redessins) */
+const hmPhone=()=>{try{return matchMedia("(max-width:640px)").matches;}catch(_){return false;}};
+const hmFoldOpen=()=>{try{return sessionStorage.getItem("hm-fold")==="1";}catch(_){return false;}};
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.id==="lb-fold"){try{sessionStorage.setItem("hm-fold",d.open?"1":"0");}catch(_){}}},true);
 function viewHome(){
   setTab("home");
   const J=typeof JOURNAL!=="undefined"?JOURNAL:{entries:[],watch:[]};
@@ -113,10 +117,10 @@ function viewHome(){
       '<p class="lede">'+(J.entries.length?nM+" film"+(nM>1?"s":"")+" ce mois-ci, "+nY+" cette année. ":"")+'Voici ce qui t’attend cette semaine.</p>'+
       (()=>{const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";return '<p class="note lbx-home">Letterboxd : '+(p?'<a href="https://letterboxd.com/'+encodeURIComponent(p)+'/" target="_blank" rel="noopener"><b>@'+esc(p)+'</b> ↗</a> · <a href="#journal-lb">Gérer</a>':'<a href="#journal-lb">relier ton compte</a>')+'</p>';})()+
       '<div class="row"><button class="btn primary" data-act="lb-log">+ Noter un film</button><a class="btn ghost" href="#journal">Ton journal</a><a class="btn ghost" href="#filmdusoir">Film du soir</a></div></section>'+
-    browse+
+    (hmPhone()?'<details class="lb-fold" id="lb-fold"'+(hmFoldOpen()?" open":"")+'><summary>Parcourir / chercher un film</summary>'+browse+'</details>':browse)+
     '<section class="lb-sec hm-une">'+lbHead("À la une","#films","Plus",' data-act="films-go" data-vu="nonvus"')+lbRow("sel",sel,true)+'<p class="note">Douze films renouvelés chaque lundi, ceux que tu n’as pas vus d’abord.</p></section>'+
-    '<section class="lb-sec">'+lbHead("Pour aujourd’hui")+big+'<div class="hm-mid">'+mid.join("")+'</div></section>'+
-    '<section class="lb-sec">'+lbHead("Ton espace")+'<div class="hm-small">'+small.join("")+'</div></section>';
+    '<section class="lb-sec hm-today">'+lbHead("Pour aujourd’hui")+big+'<div class="hm-mid">'+mid.join("")+'</div></section>'+
+    '<section class="lb-sec hm-espace">'+lbHead("Ton espace")+'<div class="hm-small">'+small.join("")+'</div></section>';
   const q=document.getElementById("lb-q");
   q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();homeFind(q.value);}});
   q.addEventListener("change",()=>{const f=findFilmByTitle(q.value);if(f)location.hash="film-"+f.id;});

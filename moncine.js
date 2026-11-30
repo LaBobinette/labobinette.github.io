@@ -173,20 +173,32 @@ function jBack(e){
   else img=userImg("j-"+slug)||(typeof affB==="function"?affB(slug):null);
   return {img,st:grad(f?f.p:hashKey(slug))};
 }
+/* v108 téléphone : état des <details> repliables (survit aux redessins) */
+const JK={};
+function jkPh(){return window.matchMedia&&matchMedia("(max-width:640px)").matches;}
+function jkOpen(k,def){if(k in JK)return JK[k];try{const v=sessionStorage.getItem("jk-"+k);if(v!==null)return v==="1";}catch(_){}return !!def;}
+function jkAttr(k,def){return jkOpen(k,def)?" open":"";}
+document.addEventListener("toggle",ev=>{const d=ev.target;if(!d||!d.dataset||!d.dataset.jk)return;JK[d.dataset.jk]=d.open;try{sessionStorage.setItem("jk-"+d.dataset.jk,d.open?"1":"0");}catch(_){}},true);
+function jRowPoster(e){
+  const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a),slug=jslug(e.t,e.a);
+  if(f){const t=TMDB[f.id];return (t&&t.p)||userImg(f.id)||null;}
+  return userImg("j-"+slug)||(typeof affP==="function"?affP(slug):null);
+}
 function viewJournal(){
   setTab("journal");
   const byMonth={};
   JOURNAL.entries.forEach(e=>{const m=(e.date||"????-??").slice(0,7);(byMonth[m]=byMonth[m]||[]).push(e);});
-  const months=Object.keys(byMonth).sort().reverse();
+  const months=Object.keys(byMonth).sort().reverse(),ph=jkPh();
   const list=months.map(m=>{
     const label=m.includes("?")?"Date inconnue":new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-    return '<section class="jmonth"><h3>'+esc(label)+'</h3><ul class="jlist">'+byMonth[m].map(e=>{const jb=jBack(e);return '<li class="jbg" style="'+jb.st+'">'+(jb.img?'<span class="jimg" style="background-image:url('+jb.img+')"></span>':'')+'<span class="jd">'+(e.date?+e.date.slice(8,10):"–")+'</span><div class="jm">'+(e.fid?'<a href="#film-'+e.fid+'"><b><em>'+esc(e.t)+'</em></b></a>':'<a href="#jfilm-'+jslug(e.t,e.a)+'"><b><em>'+esc(e.t)+'</em></b></a>')+(e.a?' <span class="muted">'+e.a+'</span>':'')+'<div class="jx">'+stars(e.r)+(e.like?' <span class="heart" aria-label="Coup de cœur">♥</span>':'')+(typeof jRwTag==="function"?jRwTag(e):(e.rw?' <span class="mono muted">revu</span>':''))+(e.salle?' <span class="tag">en salle</span>':'')+'</div>'+
+    return (ph?'<details class="jmonth" data-jk="jm-'+m+'"'+jkAttr("jm-"+m,m===months[0])+'><summary><h3>'+esc(label)+'</h3><span class="jcount">'+byMonth[m].length+'</span></summary>':'<section class="jmonth"><h3>'+esc(label)+'</h3>')+'<ul class="jlist">'+byMonth[m].map(e=>{const jb=jBack(e),jp=ph?jRowPoster(e):null;return '<li class="jbg'+(ph?' jph':'')+'" style="'+jb.st+'">'+(ph?(jp?'<img class="jpost" src="'+jp+'" alt="" loading="lazy">':'<span class="jpost jnopost" aria-hidden="true">'+esc((e.t||"?").charAt(0))+'</span>'):'')+(jb.img?'<span class="jimg" style="background-image:url('+jb.img+')"></span>':'')+'<span class="jd">'+(e.date?+e.date.slice(8,10):"–")+'</span><div class="jm">'+(e.fid?'<a href="#film-'+e.fid+'"><b><em>'+esc(e.t)+'</em></b></a>':'<a href="#jfilm-'+jslug(e.t,e.a)+'"><b><em>'+esc(e.t)+'</em></b></a>')+(e.a?' <span class="muted">'+e.a+'</span>':'')+'<div class="jx">'+stars(e.r)+(e.like?' <span class="heart" aria-label="Coup de cœur">♥</span>':'')+(typeof jRwTag==="function"?jRwTag(e):(e.rw?' <span class="mono muted">revu</span>':''))+(e.salle?' <span class="tag">en salle</span>':'')+'</div>'+
       (e.c?'<details class="jc"><summary>Critique</summary><p>'+esc(e.c)+'</p></details>':'')+'</div>'+
-      '<div class="jb"><button class="mini" data-act="j-edit" data-id="'+e.id+'">Modifier</button><button class="mini'+(jConfirmDel===e.id?" danger":"")+'" data-act="j-del" data-id="'+e.id+'">'+(jConfirmDel===e.id?"Confirmer ?":"Supprimer")+'</button></div></li>';}).join("")+'</ul></section>';
+      (ph?'<details class="jmore"'+(jConfirmDel===e.id?" open":"")+'><summary aria-label="Actions pour '+esc(e.t)+'">⋯</summary>':'')+'<div class="jb"><button class="mini" data-act="j-edit" data-id="'+e.id+'">Modifier</button><button class="mini'+(jConfirmDel===e.id?" danger":"")+'" data-act="j-del" data-id="'+e.id+'">'+(jConfirmDel===e.id?"Confirmer ?":"Supprimer")+'</button></div>'+(ph?'</details>':'')+'</li>';}).join("")+'</ul>'+(ph?'</details>':'</section>');
   }).join("");
   const formOpen=!!(jEdit||jPrefill||G.jOpen);
-  app().innerHTML=jTabs("j")+pageHead("Journal","Tes films notés","Chaque film vu, avec ta note, ton coup de cœur et ta critique.")+(typeof jNudgeHTML==="function"?jNudgeHTML():"")+
-    (formOpen?jForm():'<div class="row" style="margin-bottom:16px"><button class="btn primary" data-act="jf-open">+ Noter un film</button>'+(typeof jViewToggle==="function"?jViewToggle():'')+'</div>')+
+  const nudge=typeof jNudgeHTML==="function"?jNudgeHTML():"";
+  app().innerHTML=jTabs("j")+(ph?pageHead("Journal","Tes films notés","Chaque film vu, avec ta note, ton coup de cœur et ta critique.").replace('class="section-h"','class="section-h jh"'):pageHead("Journal","Tes films notés","Chaque film vu, avec ta note, ton coup de cœur et ta critique."))+(ph?"":nudge)+
+    (formOpen?jForm():'<div class="row" style="margin-bottom:16px"><button class="btn primary" data-act="jf-open">+ Noter un film</button>'+(typeof jViewToggle==="function"?jViewToggle():'')+'</div>')+(ph?nudge:"")+
     (G.jView==="cal"&&typeof jCalHTML==="function"?jCalHTML():list||emptyBlock("journal"));
   bindJForm();
 }
@@ -280,8 +292,11 @@ function viewLetterboxd(){
   setTab("journal");
   app().innerHTML=jTabs("lb")+pageHead("Journal","Relier Letterboxd","Letterboxd n’a pas de synchro automatique : on passe par son fichier d’export, dans les deux sens.")+
     '<div class="grid2"><section class="card"><p class="eyebrow">Importer depuis Letterboxd</p>'+
-    '<ol class="clean num"><li>Sur letterboxd.com, ouvre <b>Settings</b>, puis l’onglet <b>Data</b>, et clique sur <b>Export your data</b>. Un fichier <span class="mono">.zip</span> se télécharge.</li><li>Donne ce fichier ici tel quel, sans le décompresser.</li></ol>'+
-    '<div class="drop" id="lb-drop"><p>Glisse ici ton fichier <span class="mono">.zip</span> Letterboxd (ou un <span class="mono">.csv</span>)</p><button class="btn primary" type="button" id="lb-pick">Choisir le fichier</button><input id="lb-file" type="file" accept=".zip,.csv,application/zip,application/x-zip-compressed,text/csv" class="sr" tabindex="-1"></div>'+
+    '<ol class="clean num"><li>Ouvre <b>letterboxd.com</b> dans ton <b>navigateur</b> (Chrome, Safari), pas dans l’appli Letterboxd.</li><li>Connecte-toi à ton compte.</li><li>Va dans <b>Settings</b>, puis l’onglet <b>Data</b>.</li><li>Touche <b>“Export your data”</b>.</li><li>Un fichier <span class="mono">letterboxd-pseudo-date.zip</span> se télécharge. Ne le décompresse pas.</li><li>Reviens ici et touche <b>Choisir le fichier</b>, puis <b>Parcourir</b> (ou <b>Fichiers</b>) et choisis ce <span class="mono">.zip</span>.</li></ol>'+
+    '<details class="how"><summary style="min-height:44px;display:flex;align-items:center">Sur Android</summary><ol class="clean num"><li>Après l’export, le fichier est dans <b>Téléchargements</b>.</li><li>Tu le retrouves aussi dans l’appli <b>Fichiers</b> (Files).</li><li>Ici, touche <b>Choisir le fichier</b>, puis <b>Téléchargements</b>, puis le <span class="mono">.zip</span>.</li></ol></details>'+
+    '<details class="how"><summary style="min-height:44px;display:flex;align-items:center">Sur iPhone</summary><ol class="clean num"><li>Safari range le fichier dans l’app <b>Fichiers</b>, dossier <b>Téléchargements</b> (dans <b>iCloud Drive</b> ou <b>Sur mon iPhone</b>).</li><li>Ici, touche <b>Choisir le fichier</b>, puis <b>Parcourir</b>, puis le <span class="mono">.zip</span>.</li><li>Si le zip a été décompressé en dossier, ouvre ce dossier et choisis <span class="mono">diary.csv</span> (ou <span class="mono">watched.csv</span>).</li></ol></details>'+
+    '<p class="note">La Bobine ne te demande jamais ton mot de passe Letterboxd.</p>'+
+    '<div class="drop" id="lb-drop"><p>Glisse ici ton fichier <span class="mono">.zip</span> Letterboxd (ou un <span class="mono">.csv</span>)</p><button class="btn primary" type="button" id="lb-pick" style="min-height:44px;min-width:44px">Choisir le fichier</button><input id="lb-file" type="file" accept=".zip,.csv,application/zip,application/x-zip-compressed,text/csv" class="sr" tabindex="-1"></div>'+
     '<p class="note" id="lb-msg">Sont importés : ton journal, tes notes, tes critiques, tes coups de cœur et ta liste À voir. Les films importés ne rapportent pas d’XP.</p>'+
     '<details class="how"><summary>Le bouton ne fait rien ? Colle le contenu à la place</summary><p class="note">Décompresse le fichier, ouvre <span class="mono">diary.csv</span> avec le Bloc-notes, sélectionne tout, copie et colle ici.</p><label for="lb-paste" class="sr">Contenu du fichier CSV</label><textarea id="lb-paste" rows="5" placeholder="Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date"></textarea><button class="btn" type="button" data-act="lb-paste">Importer le texte collé</button></details>'+
     '<a class="mini" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Ouvrir la page d’export de Letterboxd ↗</a></section>'+
@@ -299,6 +314,7 @@ function handleLbFile(file){
   if(!file)return;
   lbMsg("Lecture de <b>"+esc(file.name)+"</b>…");
   if(/\.zip$/i.test(file.name)||/zip/.test(file.type||""))return importZip(file);
+  if(!/\.csv$/i.test(file.name)&&!/csv|text\/plain/.test(file.type||"")){lbMsg("<b>"+esc(file.name)+"</b> n’est ni un <span class=\"mono\">.zip</span> ni un <span class=\"mono\">.csv</span>. Re-télécharge l’export depuis letterboxd.com dans ton navigateur (Settings, Data, “Export your data”), ou choisis directement <span class=\"mono\">diary.csv</span>.");return;}
   const rd=new FileReader();
   rd.onload=()=>importCSV(String(rd.result),file.name);
   rd.onerror=()=>lbMsg("Lecture du fichier impossible. Essaie le copier-coller ci-dessous.");
@@ -316,16 +332,20 @@ function loadJSZip(){
 }
 async function importZip(file){
   try{
-    const JSZip=await loadJSZip();
-    const zip=await JSZip.loadAsync(file);
+    let JSZip;
+    try{JSZip=await loadJSZip();}catch(e){console.warn(e);lbMsg("L’outil qui ouvre les fichiers .zip n’a pas pu se charger (connexion ?). Vérifie ta connexion et réessaie, ou décompresse le zip et choisis <span class=\"mono\">diary.csv</span>.");return;}
+    if(!file.size){lbMsg("Ce fichier est vide. Re-télécharge l’export depuis letterboxd.com dans ton navigateur (pas dans l’appli), ou choisis <span class=\"mono\">diary.csv</span> directement.");return;}
+    let zip;
+    try{zip=await JSZip.loadAsync(file);}catch(e){console.warn(e);lbMsg("Ce fichier .zip est illisible ou incomplet. Re-télécharge l’export depuis letterboxd.com dans ton navigateur (Settings, Data, “Export your data”), ou choisis <span class=\"mono\">diary.csv</span> directement.");return;}
+    if(!Object.keys(zip.files).length){lbMsg("Ce fichier .zip est vide. Re-télécharge l’export depuis letterboxd.com dans ton navigateur, ou choisis <span class=\"mono\">diary.csv</span> directement.");return;}
     const read=async re=>{const f=zip.file(re)[0];return f?parseCSV((await f.async("string")).replace(/^﻿/,"")):null;};
     const src={diary:await read(/(^|\/)diary\.csv$/i),watched:await read(/(^|\/)watched\.csv$/i),ratings:await read(/(^|\/)ratings\.csv$/i),
       reviews:await read(/(^|\/)reviews\.csv$/i),likes:await read(/(^|\/)likes\/films\.csv$/i),watch:await read(/(^|\/)watchlist\.csv$/i)};
-    if(!src.diary&&!src.watched&&!src.ratings&&!src.watch){lbMsg("Ce fichier .zip ne ressemble pas à un export Letterboxd : il ne contient ni diary.csv ni watched.csv.");return;}
+    if(!src.diary&&!src.watched&&!src.ratings&&!src.watch){lbMsg("Ce fichier .zip ne ressemble pas à un export Letterboxd : il ne contient ni diary.csv ni watched.csv. Re-télécharge l’export depuis letterboxd.com dans ton navigateur, ou choisis <span class=\"mono\">diary.csv</span> directement.");return;}
     finishImport(mergeLetterboxd(src));
   }catch(e){
     console.warn(e);
-    lbMsg("Impossible d’ouvrir ce fichier .zip ici. Décompresse-le et choisis <span class=\"mono\">diary.csv</span>, ou colle son contenu ci-dessous.");
+    lbMsg("Le contenu de ce .zip n’a pas pu être lu. Re-télécharge l’export depuis letterboxd.com dans ton navigateur, ou décompresse-le et choisis <span class=\"mono\">diary.csv</span>, ou colle son contenu ci-dessous.");
   }
 }
 function rowsToObjs(rows){
@@ -593,16 +613,33 @@ function viewCollection(drawn){
   const own=c=>S.cards[c.id]?1:0,cls=pool.filter(inTab).sort((a,b)=>own(b)-own(a)||b.rar-a.rar);
   const fas=pool.filter(c=>inTab(c)&&((S.fa||{})[c.id]||0)>0).map(c=>Object.assign({},c,{fa:true}));
   const k4=cls.findIndex(c=>!(own(c)&&c.rar===4)),cut=k4<0?cls.length:k4;
-  const grid=cls.slice(0,cut).map(c=>cardHTML(c,true,S.cards[c.id])).concat(fas.map(c=>cardHTML(c,true,S.fa[c.id])),cls.slice(cut).map(c=>cardHTML(c,!!S.cards[c.id],S.cards[c.id])));
-  app().innerHTML=jTabs("c")+pageHead("Collection","Cartes à collectionner","Un booster de "+PACK_N+" cartes tous les "+PACK_XP+" XP (100 XP par jour au maximum). Touche une carte pour l’agrandir et la faire briller. "+PK_RATE_TXT)+
-    '<section class="card packs"><div class="pk-mini" aria-hidden="true">'+pkArt(COLLECTIONS[0])+'</div><div><p class="eyebrow">Boosters</p><div class="score">'+pk+'<small> à ouvrir</small></div><p class="mono muted">'+owned+' / '+pool.length+' cartes · '+dupes+' doublon'+(dupes>1?"s":"")+(nfa?' · '+nfa+' full art':'')+'</p><p class="note">Prochain booster : '+(S.bp?S.bp.pts:0)+' / '+PACK_XP+' XP · encore '+bpLeftToday()+' XP comptés aujourd’hui.</p>'+(full?'<p class="note"><b>Collection complète !</b> Les boosters donnent maintenant des doublons (à échanger) et des chances de full art.</p>':'')+'</div>'+
-    '<div class="row"><button class="btn primary" data-act="pack-open"'+(pk?"":" disabled")+'>Ouvrir un booster</button>'+(dailyPacks()?'<button class="btn" data-act="pack-daily">Récupérer mes 2 boosters du jour</button>':'<span class="pill">Boosters du jour récupérés · série : '+((S.dg&&S.dg.s)||0)+' j / 7</span>')+(G.trc==="dupes"?'<span class="pill">Échanger '+PACK_DUPES+' doublons courants contre 1 booster ?</span><button class="btn primary" data-act="pack-trade" data-ok="1">Oui, échanger</button><button class="btn ghost" data-act="trc-no">Annuler</button>':'<button class="btn ghost" data-act="pack-trade"'+(dupes>=PACK_DUPES?"":" disabled")+'>Échanger '+PACK_DUPES+' doublons contre 1 booster</button>')+'</div></section>'+rareSection()+
-    (drawn?'<section class="drawn"><p class="eyebrow">Ton booster</p><div class="bcards">'+drawn.map((c,i)=>'<div class="flip" style="animation-delay:'+(i*0.25)+'s">'+cardHTML(c,true,0)+(c.isNew?'<span class="newb">Nouvelle</span>':'')+'</div>').join("")+'</div></section>':'')+
+  const ph=jkPh(),rest0=cls.slice(cut),skip=ph&&!G.colMore,hid=skip?rest0.filter(c=>!S.cards[c.id]).length:0;
+  const grid=cls.slice(0,cut).map(c=>cardHTML(c,true,S.cards[c.id])).concat(fas.map(c=>cardHTML(c,true,S.fa[c.id])),(skip?rest0.filter(c=>S.cards[c.id]):rest0).map(c=>cardHTML(c,!!S.cards[c.id],S.cards[c.id])));
+  const lede="Un booster de "+PACK_N+" cartes tous les "+PACK_XP+" XP (100 XP par jour au maximum). Touche une carte pour l’agrandir et la faire briller. "+PK_RATE_TXT;
+  const packsH='<section class="card packs"><div class="pk-mini" aria-hidden="true">'+pkArt(COLLECTIONS[0])+'</div><div><p class="eyebrow">Boosters</p><div class="score">'+pk+'<small> à ouvrir</small></div><p class="mono muted">'+owned+' / '+pool.length+' cartes · '+dupes+' doublon'+(dupes>1?"s":"")+(nfa?' · '+nfa+' full art':'')+'</p><p class="note">Prochain booster : '+(S.bp?S.bp.pts:0)+' / '+PACK_XP+' XP · encore '+bpLeftToday()+' XP comptés aujourd’hui.</p>'+(full?'<p class="note"><b>Collection complète !</b> Les boosters donnent maintenant des doublons (à échanger) et des chances de full art.</p>':'')+'</div>'+
+    '<div class="row"><button class="btn primary" data-act="pack-open"'+(pk?"":" disabled")+'>Ouvrir un booster</button>'+(dailyPacks()?'<button class="btn" data-act="pack-daily">Récupérer mes 2 boosters du jour</button>':'<span class="pill">Boosters du jour récupérés · série : '+((S.dg&&S.dg.s)||0)+' j / 7</span>')+(G.trc==="dupes"?'<span class="pill">Échanger '+PACK_DUPES+' doublons courants contre 1 booster ?</span><button class="btn primary" data-act="pack-trade" data-ok="1">Oui, échanger</button><button class="btn ghost" data-act="trc-no">Annuler</button>':'<button class="btn ghost" data-act="pack-trade"'+(dupes>=PACK_DUPES?"":" disabled")+'>Échanger '+PACK_DUPES+' doublons contre 1 booster</button>')+'</div></section>',drawnH=(drawn?'<section class="drawn"><p class="eyebrow">Ton booster</p><div class="bcards">'+drawn.map((c,i)=>'<div class="flip" style="animation-delay:'+(i*0.25)+'s">'+cardHTML(c,true,0)+(c.isNew?'<span class="newb">Nouvelle</span>':'')+'</div>').join("")+'</div></section>':''),colH=COLLECTIONS.map(k=>{const s=colStat(k.n);return '<section class="card"><p class="eyebrow">'+k.nom+' · '+s.own+' / '+s.tot+(s.own===s.tot?' · complète ✓':'')+'</p><div class="colbar"><i style="width:'+(s.tot?Math.round(100*s.own/s.tot):0)+'%"></i></div><p class="mono muted">Récompense : '+k.rew+(s.own===s.tot?' (obtenue)':'')+'. De nouvelles cartes viendront former la collection suivante, avec une autre récompense.</p></section>';}).join(''),filtH='<div class="filters" style="margin:18px 0 10px"><button data-act="col-tab" data-v="tous" aria-pressed="'+(tab==="tous")+'">Toutes</button><button data-act="col-tab" data-v="films" aria-pressed="'+(tab==="films")+'">Films</button><button data-act="col-tab" data-v="cineastes" aria-pressed="'+(tab==="cineastes")+'">Cinéastes</button></div>';
+  const gridH='<div class="bcards">'+grid.join("")+'</div>';
+  if(ph){
+    const pct=pool.length?Math.round(100*owned/pool.length):0;
+    app().innerHTML=jTabs("c")+pageHead("Collection","Cartes à collectionner","").replace('class="section-h"','class="section-h jh"')+
+      '<div class="colprog"><span class="mono">'+owned+' / '+pool.length+' cartes</span><div class="colbar" role="img" aria-label="'+pct+' % de la collection"><i style="width:'+pct+'%"></i></div></div>'+
+      filtH+
+      '<button class="btn primary colopen" data-act="pack-open"'+(pk?"":" disabled")+'>Ouvrir un booster ('+pk+')</button>'+
+      drawnH+
+      '<details class="colfold" data-jk="colfold"'+jkAttr("colfold",false)+'><summary>Boosters et échanges</summary><p class="note">'+lede+'</p>'+packsH+rareSection()+trSection()+colH+'</details>'+
+      gridH+
+      (skip?(hid?'<button class="btn colmore" data-act="col-more" data-v="1">Voir les '+hid+' cartes à découvrir</button>':''):(G.colMore?'<button class="btn ghost colmore" data-act="col-more" data-v="0">Masquer les cartes à découvrir</button>':''));
+    return;
+  }
+  app().innerHTML=jTabs("c")+pageHead("Collection","Cartes à collectionner",lede)+
+    packsH+rareSection()+
+    drawnH+
     trSection()+
-    COLLECTIONS.map(k=>{const s=colStat(k.n);return '<section class="card"><p class="eyebrow">'+k.nom+' · '+s.own+' / '+s.tot+(s.own===s.tot?' · complète ✓':'')+'</p><div class="colbar"><i style="width:'+(s.tot?Math.round(100*s.own/s.tot):0)+'%"></i></div><p class="mono muted">Récompense : '+k.rew+(s.own===s.tot?' (obtenue)':'')+'. De nouvelles cartes viendront former la collection suivante, avec une autre récompense.</p></section>';}).join('')+
-    '<div class="filters" style="margin:18px 0 10px"><button data-act="col-tab" data-v="tous" aria-pressed="'+(tab==="tous")+'">Toutes</button><button data-act="col-tab" data-v="films" aria-pressed="'+(tab==="films")+'">Films</button><button data-act="col-tab" data-v="cineastes" aria-pressed="'+(tab==="cineastes")+'">Cinéastes</button></div>'+
-    '<div class="bcards">'+grid.join("")+'</div>';
+    colH+
+    filtH+
+    gridH;
 }
+ACTS["col-more"]=el=>{G.colMore=el.dataset.v==="1";viewCollection();};
 ACTS["col-tab"]=el=>{G.colTab=el.dataset.v;viewCollection();};
 ACTS["pack-open"]=()=>{
   if(!packsAvailable())return;

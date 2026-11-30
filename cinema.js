@@ -13,7 +13,11 @@ const CINEMAS=[
 ];
 const ZONES={mes:"Mes cinémas",nord:"Lille et métropole",aix:"Aix-en-Provence",autre:"Une autre ville"};
 const CINE={docs:{},loaded:false,unsub:null};
-let cineZone=null,cineVO=false,cineQ="";
+let cineZone=null,cineVO=false,cineLang="",cineQ="";
+/* Langue des séances : « Français » (film français), « VO », « VF ». VF/Français seulement si le relevé connaît la langue (d.lg). */
+function cineTags(f,d){return f.fr?' <span class="tag">Français</span>':(f.vo?' <span class="tag">VO</span>':'')+(d&&d.lg&&f.vf?' <span class="tag">VF</span>':'');}
+function cineLgOn(list){return list.some(c=>(CINE.docs[c.id]||{}).lg);}
+function cineKeep(f,d,lg){if(!lg)return !cineVO||f.vo;if(!cineLang)return true;if(cineLang==="vo")return !!f.vo&&!f.fr;if(!d.lg)return false;return cineLang==="vf"?!!f.vf:!!f.fr;}
 
 DBREADY.push(db=>{
   try{
@@ -28,6 +32,11 @@ DBREADY.push(db=>{
 });
 function searchLink(c){return "https://www.google.com/search?q="+encodeURIComponent(c.nom+" "+c.ville+" programme séances");}
 function cineTabs(cur){return '<nav class="subtabs"><a href="#cinemas" class="'+(cur==="c"?"on":"")+'">Programmes de la semaine</a><a href="#sorties" class="'+(cur==="s"?"on":"")+'">Calendrier des sorties</a><a href="#bandes-annonces" class="'+(cur==="b"?"on":"")+'">Bandes-annonces</a></nav>';}
+/* v108 téléphone : état ouvert/fermé des <details> de la page Séances (survit aux redessins) */
+const CINE_OPEN={};
+const cinePh=()=>{try{return matchMedia("(max-width:640px)").matches;}catch(e){return false;}};
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ck)CINE_OPEN[d.dataset.ck]=d.open;},true);
+function cineOp(k,dflt){return (k in CINE_OPEN?CINE_OPEN[k]:dflt)?" open":"";}
 function majLine(d){return d&&d.maj?'Mis à jour le '+frDate(d.maj)+(d.semaine?' · '+esc(d.semaine):''):'';}
 /* Séances spéciales : ressorties de films anciens, cycles, séances présentées ou uniques. Dit en quoi la séance est spéciale. */
 /* jours d’un film triés à partir de la date de relevé, avec le nom entier du jour : « lun. 30 » → « lundi 30 » */
@@ -52,9 +61,10 @@ function cineSpecials(list){
   const items=[];
   list.forEach(c=>{const d=CINE.docs[c.id]||{};(d.films||[]).forEach(f=>{const w=specialWhy(f,c,d);if(w.length)items.push({f:f,c:c,w:w});});});
   if(!items.length)return"";
-  return '<section class="card"><p class="eyebrow">À part</p><h3>Séances spéciales de la semaine</h3><p class="note">Anciens films repassés en salle, cycles, séances présentées ou uniques. La raison est indiquée sous chaque titre.</p><ul class="cfilms">'+
+  const ph=cinePh();
+  return (ph?'<details class="cine-spe" data-ck="spe"'+cineOp("spe",false)+'><summary>Séances spéciales de la semaine ('+items.length+')</summary>':'')+'<section class="card"><p class="eyebrow">À part</p><h3>Séances spéciales de la semaine</h3><p class="note">Anciens films repassés en salle, cycles, séances présentées ou uniques. La raison est indiquée sous chaque titre.</p><ul class="cfilms">'+
     items.map(x=>{const jours=x.f.jours?jourList(x.f,CINE.docs[x.c.id]).map(([j,h])=>esc(j)+" "+esc(h)).join(" · "):"horaires : voir le programme officiel";
-      return '<li><b><em>'+esc(x.f.t)+'</em></b>'+(x.f.r?' <span class="muted">· '+esc(x.f.r)+'</span>':'')+(x.f.vo?' <span class="tag">VO</span>':'')+'<br><span class="mono muted">'+esc(x.c.nom)+' · '+jours+'</span><br>'+x.w.map(t=>'<span class="tag spe">'+esc(t)+'</span>').join(" ")+'</li>';}).join("")+'</ul></section>';
+      return '<li><b><em>'+esc(x.f.t)+'</em></b>'+(x.f.r?' <span class="muted">· '+esc(x.f.r)+'</span>':'')+cineTags(x.f,CINE.docs[x.c.id])+'<br><span class="mono muted">'+esc(x.c.nom)+' · '+jours+'</span><br>'+x.w.map(t=>'<span class="tag spe">'+esc(t)+'</span>').join(" ")+'</li>';}).join("")+'</ul></section>'+(ph?'</details>':'');
 }
 function viewCinemas(){
   setTab("seances");
@@ -62,36 +72,40 @@ function viewCinemas(){
   let zone=cineZone||S.prefs.cineZone||(mineL.length?"mes":"nord");if(!ZONES[zone])zone="nord";
   const list=zone==="mes"?CINEMAS.filter(c=>mineL.includes(c.id)).sort((a,b)=>mineL.indexOf(a.id)-mineL.indexOf(b.id)):CINEMAS.filter(c=>c.zone===zone);
   const q=norm(cineQ);
+  const lgOn=cineLgOn(list);
+  const ph=cinePh(),single=ph&&list.length===1&&zone!=="autre";
   const anyData=CINEMAS.some(c=>CINE.docs[c.id]&&(CINE.docs[c.id].films||[]).length);
   const cards=zone==="autre"?cineAutre():list.map(c=>{
-    const d=CINE.docs[c.id]||{},films=(d.films||[]).filter(f=>(!cineVO||f.vo)&&(!q||fuzzy(f.t,q)));
+    const d=CINE.docs[c.id]||{},films=(d.films||[]).filter(f=>cineKeep(f,d,lgOn)&&(!q||fuzzy(f.t,q)));
     const src=d.source?'<a class="mini" href="'+esc(d.source)+'" target="_blank" rel="noopener">Programme officiel ↗</a>':'<a class="mini" href="'+searchLink(c)+'" target="_blank" rel="noopener">Chercher le programme ↗</a>';
     let body;
     if(!d.maj)body='<p class="muted">Le programme arrive à la prochaine mise à jour du mercredi.</p>';
     else if(d.note&&!(d.films||[]).length)body='<p class="muted">'+esc(d.note)+'</p>';
     else if(!films.length)body='<p class="muted">Aucun film ne correspond à ce filtre.</p>';
-    else body='<ul class="cfilms">'+films.map(f=>{
+    else body='<ul class="cfilms">'+films.map((f,fi)=>{
       const known=findFilmByTitle(f.t);
       const jours=f.jours?jourList(f,d).map(([j,h])=>'<li><span class="mono">'+esc(j)+'</span> '+esc(h)+'</li>').join(""):"";
-      return '<li><details><summary><b><em>'+esc(f.t)+'</em></b>'+(f.vo?' <span class="tag">VO</span>':'')+(specialWhy(f,c,d).length?' <span class="tag spe">Séance spéciale</span>':'')+(f.r?' <span class="muted">· '+esc(f.r)+'</span>':'')+'</summary>'+
+      const ck=ph?c.id+"|"+f.t:"";
+      return '<li><details'+(ph?' data-ck="'+esc(ck)+'"'+cineOp(ck,single&&fi<3):'')+'><summary><b><em>'+esc(f.t)+'</em></b>'+cineTags(f,d)+(specialWhy(f,c,d).length?' <span class="tag spe">Séance spéciale</span>':'')+(f.r?' <span class="muted">· '+esc(f.r)+'</span>':'')+'</summary>'+
         (f.info?'<p>'+esc(f.info)+'</p>':'')+(jours?'<ul class="hor">'+jours+'</ul>':'<p class="muted">Horaires non relevés : vois le programme officiel.</p>')+
         '<div class="row">'+watchBtn(f.t,f.a||"")+(known?'<a class="mini" href="#jeu-devine">Dans la salle de jeux</a>':'')+'</div></details></li>';
     }).join("")+'</ul>';
     return '<section class="card cine"><div class="row" style="justify-content:space-between"><div><h3>'+esc(c.nom)+'</h3><span class="mono muted">'+esc(c.ville)+' · '+esc(c.type)+'</span></div>'+src+'</div><p class="note">'+majLine(d)+'</p>'+body+'</section>';
   }).join("");
-  app().innerHTML=pageHead("Au cinéma","Les séances de la semaine","Les programmes de tes cinémas, relevés chaque mercredi. Cherche un titre ou filtre en VO.")+cineTabs("c")+
-    '<div class="filters">'+Object.keys(ZONES).map(z=>'<button data-act="cine-zone" data-v="'+z+'" aria-pressed="'+(zone===z)+'">'+ZONES[z]+'</button>').join("")+'<button data-act="cine-vo" aria-pressed="'+cineVO+'">VO seulement</button></div>'+
+  app().innerHTML=pageHead("Au cinéma","Les séances de la semaine",ph?"":"Les programmes de tes cinémas, relevés chaque mercredi. "+(lgOn?"Cherche un titre ou filtre par langue : VO, VF ou film français.":"Cherche un titre ou filtre en VO."))+cineTabs("c")+
+    '<div class="filters">'+(ph?'<div class="fz">':'')+Object.keys(ZONES).map(z=>'<button data-act="cine-zone" data-v="'+z+'" aria-pressed="'+(zone===z)+'">'+ZONES[z]+'</button>').join("")+(ph?'</div><div class="fl">':'')+(lgOn?[["","Toutes"],["vo","VO"],["vf","VF"],["fr","Français"]].map(x=>'<button data-act="cine-lang" data-v="'+x[0]+'" aria-pressed="'+(cineLang===x[0])+'" style="min-height:44px">'+x[1]+'</button>').join(""):'<button data-act="cine-vo" aria-pressed="'+cineVO+'">VO seulement</button>')+(ph?'</div>':'')+'</div>'+
     '<div class="guess"><label for="cineq" class="sr">Chercher un film</label><input id="cineq" placeholder="Où passe ce film ? Tape un titre…" value="'+esc(cineQ)+'"></div>'+
-    (typeof alertesHTML==="function"?alertesHTML(list):'')+
+    (!ph&&typeof alertesHTML==="function"?alertesHTML(list):'')+
     (zone==="mes"&&!list.length?'<p class="note">Touche l’étoile d’un cinéma (dans sa ville) pour l’ajouter à tes cinémas : son programme de la semaine s’affiche aussitôt ici.</p>':'')+
     (!DB&&!CINE.loaded?'<div class="card"><p>'+(typeof SEANCES_URL!=="undefined"&&SEANCES_URL?'Chargement des programmes…':'Les programmes s’affichent quand le site est ouvert depuis claude.ai. En attendant, utilise les liens de chaque cinéma.')+'</p></div>':(!anyData&&CINE.loaded?'<p class="note">Aucun programme enregistré pour l’instant : la première mise à jour est en cours ou aura lieu mercredi.</p>':''))+
-    '<div class="cines">'+cards+'</div>'+(zone==="autre"?'':cineSpecials(list))+'<p class="note">Les horaires peuvent changer : vérifie toujours sur le site du cinéma avant de te déplacer.</p>';
+    '<div class="cines">'+cards+'</div>'+(ph&&typeof alertesHTML==="function"?alertesHTML(list):'')+(zone==="autre"?'':cineSpecials(list))+'<p class="note">Les horaires peuvent changer : vérifie toujours sur le site du cinéma avant de te déplacer.</p>';
   cineAutreBind();
   const inp=document.getElementById("cineq");
   inp.addEventListener("input",()=>{cineQ=inp.value;clearTimeout(CINE.t);CINE.t=setTimeout(()=>{const pos=inp.selectionStart;viewCinemas();const n=document.getElementById("cineq");n.focus();n.setSelectionRange(pos,pos);},350);});
 }
 ACTS["cine-zone"]=el=>{cineZone=el.dataset.v;S.prefs.cineZone=cineZone;save();viewCinemas();};
 ACTS["cine-vo"]=()=>{cineVO=!cineVO;viewCinemas();};
+ACTS["cine-lang"]=el=>{cineLang=el.dataset.v||"";viewCinemas();};
 function viewSorties(){
   setTab("seances");
   const d=CINE.docs.sorties||{},weeks=(d.semaines||[]).slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));

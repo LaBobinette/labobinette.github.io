@@ -20,7 +20,7 @@ window.dlSave=dlSave;
 function uiPrefs(){return (S.prefs&&S.prefs.ui)||{theme:"auto",big:0};}
 function applyPrefs(){
   const u=uiPrefs(),r=document.documentElement;
-  if(u.theme==="light"||u.theme==="dark")r.setAttribute("data-theme",u.theme);else r.removeAttribute("data-theme");
+  if(S.prefs&&S.prefs.ui&&S.prefs.ui.theme&&typeof applyTheme==="function")applyTheme(S.prefs.ui.theme);
   r.classList.toggle("big-txt",!!u.big);
 }
 (function(){const rs=renderStats;renderStats=function(){try{applyPrefs();}catch(e){}return rs.apply(this,arguments);};})();
@@ -96,29 +96,49 @@ ACTS["bk-merge"]=()=>{
 };
 
 /* ---------- page Réglages unique ---------- */
+/* v108 : sur téléphone, rubriques repliables dont l'état survit aux redessins */
+const rgPhone=()=>{try{return matchMedia("(max-width:640px)").matches;}catch(_){return false;}};
+const rgOpenGet=(k,def)=>{try{const v=sessionStorage.getItem("rg-"+k);return v===null?def:v==="1";}catch(_){return def;}};
+const rgOpenSet=(k,v)=>{try{sessionStorage.setItem("rg-"+k,v?"1":"0");}catch(_){}};
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.rgk)rgOpenSet(d.dataset.rgk,d.open);},true);
+const rgFold=(id,label,inner,def,cls)=>'<details class="'+(cls||"card")+' rg-sec rg-fold" id="'+id+'" data-rgk="'+id+'"'+(rgOpenGet(id,def)?" open":"")+'><summary>'+label+'</summary>'+inner+'</details>';
 viewReglages=function(){
   setTab("moncine");
+  const ph=rgPhone();
   const u=uiPrefs(),lv=level(S.xp);
   const seg=(act,cur,opts)=>'<div class="seg" role="group">'+opts.map(o=>'<button class="mini'+(cur===o[0]?" on":"")+'" data-act="'+act+'" data-v="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>').join("")+'</div>';
   const rows=XP_RULES.map(r=>'<tr><td>'+r[0]+'</td><td class="mono">'+r[1]+'</td><td class="muted">'+r[2]+'</td></tr>').join("");
   const lvls=LEVELS.map((l,i)=>'<li class="'+(i===lv.idx?"cur":i<lv.idx?"past":"")+'"><span class="mono">'+l[0]+' XP</span> '+l[1]+'</li>').join("");
   const syncTxt=(document.getElementById("sync")||{}).textContent||"";
   const toc=[["rg-aff","Affichage"],["rg-voix","Voix"],["rg-nav","Barre du bas"],["rg-prog","Ma progression"],["rg-regles","Règles du jeu"]];
-  app().innerHTML=pageHead("Compte","Réglages","Tout ce qui se règle sur le site, au même endroit.")+
-    '<nav class="rg-toc" aria-label="Sommaire">'+toc.map(x=>'<a href="#reglages" data-act="rg-go" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
-    '<section class="card rg-sec" id="rg-aff"><p class="eyebrow">Affichage</p>'+
-      '<div class="rg-row"><div><b>Thème</b><p class="note">Clair, sombre, ou comme ton appareil.</p></div>'+seg("ui-theme",u.theme||"auto",[["auto","Auto"],["light","Clair"],["dark","Sombre"]])+'</div>'+
-      '<div class="rg-row"><div><b>Grands caractères</b><p class="note">Tout le texte du site un cran plus grand.</p></div>'+seg("ui-big",u.big?"1":"0",[["0","Normal"],["1","Grand"]])+'</div>'+
-      '<div class="rg-row"><div><b>Fond d’écran</b><p class="note">Une image d’un coup de cœur en filigrane, qui change chaque jour.</p></div>'+seg("bg-set",S.prefs.bgoff?"0":"1",[["1","Activé"],["0","Désactivé"]])+'</div>'+
+  const affA='<div class="rg-row"><div><b>Thème</b><p class="note">Clair, sombre, ou comme ton appareil.</p></div>'+seg("ui-theme",u.theme||"auto",[["auto","Auto"],["light","Clair"],["dark","Sombre"]])+'</div>'+
+      '<div class="rg-row"><div><b>Grands caractères</b><p class="note">Tout le texte du site un cran plus grand.</p></div>'+seg("ui-big",u.big?"1":"0",[["0","Normal"],["1","Grand"]])+'</div>';
+  const affB='<div class="rg-row"><div><b>Fond d’écran</b><p class="note">Une image d’un coup de cœur en filigrane, qui change chaque jour.</p></div>'+seg("bg-set",S.prefs.bgoff?"0":"1",[["1","Activé"],["0","Désactivé"]])+'</div>'+
       '<div class="rg-row"><div><b>Rappel de critique</b><p class="note">Quelques questions après un film noté sans critique.</p></div>'+seg("nudge-set",S.prefs.nudgeOff?"0":"1",[["1","Activé"],["0","Désactivé"]])+'</div>'+
-      (typeof diagOn==="function"?'<div class="rg-row"><div><b>Diagnostic d’affichage</b><p class="note">Un petit compteur en bas à gauche de ce qui redessine la page, si une page tremble ou saute. Cet appareil seulement.</p></div>'+seg("diag-set",diagOn()?"1":"0",[["1","Activé"],["0","Désactivé"]])+'</div>':'')+'</section>'+
-    '<section class="rg-sec" id="rg-voix">'+(typeof vxPanel==="function"?vxPanel().replace('<details class="card vx">','<details class="card vx" open>'):'')+'</section>'+
-    '<section class="rg-sec" id="rg-nav">'+(typeof navSettings==="function"?navSettings():'')+'</section>'+
-    '<section class="card rg-sec" id="rg-prog"><p class="eyebrow">Ma progression</p><p>'+esc(syncTxt)+'</p>'+
+      (typeof diagOn==="function"?'<div class="rg-row"><div><b>Diagnostic d’affichage</b><p class="note">Un petit compteur en bas à gauche de ce qui redessine la page, si une page tremble ou saute. Cet appareil seulement.</p></div>'+seg("diag-set",diagOn()?"1":"0",[["1","Activé"],["0","Désactivé"]])+'</div>':'');
+  const progIn='<p>'+esc(syncTxt)+'</p>'+
       '<div class="rg-row"><div><b>Exporter</b><p class="note">Un fichier JSON avec ton XP, tes séances, tes cartes, ton journal et ton classement.</p></div><button class="btn primary" data-act="bk-export">Télécharger ma progression</button></div>'+
       '<div class="rg-row"><div><b>Importer</b><p class="note">Reprends une sauvegarde : elle se fusionne, rien n’est effacé.</p></div><label class="btn ghost bk-file">Choisir un fichier<input type="file" id="bk-in" accept=".json,application/json" hidden></label></div>'+
       '<div id="bk-out" aria-live="polite"></div>'+
-      '<div class="rg-row rg-danger"><div><b>Recommencer</b><p class="note">Remet séances, XP et cartes à zéro. Le journal est gardé.</p></div><div id="reset" class="row"></div></div></section>'+
+      '<div class="rg-row rg-danger rg-danger-zone"><div><p class="eyebrow">Zone sensible</p><b>Recommencer</b><p class="note">Action définitive : remet séances, XP et cartes à zéro. Le journal est gardé.</p></div><div id="reset" class="row"></div></div>';
+  const reglesIn='<div class="grid2" style="margin-top:12px"><div><div class="tablewrap"><table class="xpt"><thead><tr><th>Action</th><th>Gain</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<p class="note">Un booster de '+PACK_N+' cartes tous les '+PACK_XP+' XP (100 XP par jour comptent au maximum), et 1 booster contre '+PACK_DUPES+' doublons. '+(typeof PK_RATE_TXT!=="undefined"?PK_RATE_TXT:"")+'</p></div>'+
+      '<div><ol class="levels">'+lvls+'</ol><p class="mono">'+S.xp+' XP · '+(lv.next?lv.toNext+' XP avant « '+esc(lv.next)+' »':'Grade maximal atteint')+'</p></div></div>';
+  const head=pageHead("Compte","Réglages","Tout ce qui se règle sur le site, au même endroit.");
+  if(ph){
+    app().innerHTML=head+
+      rgFold("rg-aff","Affichage",affA+rgFold("rg-aff-plus","Plus d’options",affB,false,"rg-sub"),true)+
+      (typeof vxPanel==="function"?'<section class="rg-sec" id="rg-voix">'+vxPanel().replace('<details class="card vx">','<details class="card vx" id="rg-voix-d" data-rgk="rg-voix-d"'+(rgOpenGet("rg-voix-d",false)?" open":"")+'>')+'</section>':'')+
+      rgFold("rg-nav","Niveau et barre du bas",typeof navSettings==="function"?navSettings():'',false)+
+      rgFold("rg-prog","Ma progression",progIn,false)+
+      rgFold("rg-regles","Règles du jeu",reglesIn,false);
+  }else
+  app().innerHTML=head+
+    '<nav class="rg-toc" aria-label="Sommaire">'+toc.map(x=>'<a href="#reglages" data-act="rg-go" data-id="'+x[0]+'">'+x[1]+'</a>').join("")+'</nav>'+
+    '<section class="card rg-sec" id="rg-aff"><p class="eyebrow">Affichage</p>'+affA+affB+'</section>'+
+    '<section class="rg-sec" id="rg-voix">'+(typeof vxPanel==="function"?vxPanel().replace('<details class="card vx">','<details class="card vx" open>'):'')+'</section>'+
+    '<section class="rg-sec" id="rg-nav">'+(typeof navSettings==="function"?navSettings():'')+'</section>'+
+    '<section class="card rg-sec" id="rg-prog"><p class="eyebrow">Ma progression</p>'+progIn+'</section>'+
     '<details class="card rg-sec" id="rg-regles"><summary><span class="eyebrow">Règles du jeu</span> · barème d’XP et grades</summary>'+
       '<div class="grid2" style="margin-top:12px"><div><div class="tablewrap"><table class="xpt"><thead><tr><th>Action</th><th>Gain</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<p class="note">Un booster de '+PACK_N+' cartes tous les '+PACK_XP+' XP (100 XP par jour comptent au maximum), et 1 booster contre '+PACK_DUPES+' doublons. '+(typeof PK_RATE_TXT!=="undefined"?PK_RATE_TXT:"")+'</p></div>'+
@@ -126,7 +146,7 @@ viewReglages=function(){
   drawReset();
   if(typeof vxPanelFill==="function"){vxPanelFill();const on=(id,k)=>{const e=document.getElementById(id);if(e)e.addEventListener("change",()=>{S.prefs[k]=e.value;save();if(id==="vx-m")viewReglages();});};on("vx-m","voix");on("vx-n","voixNom");on("vx-v","voixVit");}
   const fi=document.getElementById("bk-in");if(fi)fi.addEventListener("change",()=>{bkPick(fi.files&&fi.files[0]);fi.value="";});
-  if(G.rgGo){const e=document.getElementById(G.rgGo);G.rgGo=null;if(e)setTimeout(()=>e.scrollIntoView({block:"start"}),30);}
+  if(G.rgGo){const e=document.getElementById(G.rgGo);G.rgGo=null;if(e){if(e.tagName==="DETAILS")e.open=true;setTimeout(()=>e.scrollIntoView({block:"start"}),30);}}
 };
 ROUTES.reglages=viewReglages;ROUTES.regles=viewReglages;
 ACTS["rg-go"]=el=>{const e=document.getElementById(el.dataset.id);if(e){if(e.tagName==="DETAILS")e.open=true;e.scrollIntoView({behavior:"smooth",block:"start"});}};

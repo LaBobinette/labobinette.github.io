@@ -37,7 +37,7 @@
       "END:VTIMEZONE","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+icsStamp(o.now||new Date()),
       "DTSTART;TZID=Europe/Paris:"+ds,"DTEND;TZID=Europe/Paris:"+de,"SUMMARY:"+icsEsc(o.titre)];
     if(o.lieu)L.push("LOCATION:"+icsEsc(o.lieu));
-    L.push("DESCRIPTION:"+icsEsc("Séance en "+(o.vo?"version originale (VO)":"version française (VF)")+". Vérifie l’horaire sur le site du cinéma."));
+    L.push("DESCRIPTION:"+icsEsc((o.fr?"Film français":"Séance en "+(o.vo?"version originale (VO)":"version française (VF)"))+". Vérifie l’horaire sur le site du cinéma."));
     L.push("END:VEVENT","END:VCALENDAR");
     return L.map(icsFold).join("\r\n")+"\r\n";
   }
@@ -84,7 +84,7 @@
     if(!f){toast("Séance introuvable");return;}
     const dt=sxDate(el.dataset.j,d.maj),h=sxHeure(el.dataset.h||"");
     if(!dt||!h){toast("Date ou heure inconnue : impossible de créer l’événement.");return;}
-    const txt=sxIcs({titre:f.t,lieu:c.nom+", "+c.ville,y:dt.y,m:dt.m,d:dt.d,H:h.H,M:h.M,duree:sxDuree(f.info),vo:h.vo});
+    const txt=sxIcs({titre:f.t,lieu:c.nom+", "+c.ville,y:dt.y,m:dt.m,d:dt.d,H:h.H,M:h.M,duree:sxDuree(f.info),vo:h.vo&&!f.fr,fr:!!f.fr});
     try{await sxSave("seance-"+sxSlug(f.t)+"-"+dt.y+p2(dt.m)+p2(dt.d)+"-"+p2(h.H)+p2(h.M)+".ics",txt);toast("Séance prête pour ton agenda");}
     catch(e){toast("Le fichier n’a pas pu être créé.");}
   };
@@ -105,7 +105,11 @@
   function sxEnhance(mine){
     const root=app();if(!root)return;
     const fl=root.querySelector(".filters");
-    if(fl&&!fl.querySelector('[data-act="sx-proche"]')){const b=document.createElement("button");b.type="button";b.className="sx-near";b.dataset.act="sx-proche";b.textContent="Le plus proche de moi";fl.appendChild(b);}
+    if(fl&&!fl.querySelector('[data-act="sx-proche"]')){const b=document.createElement("button");b.type="button";b.className="sx-near";b.dataset.act="sx-proche";b.textContent="Le plus proche de moi";
+      let ph=false;try{ph=matchMedia("(max-width:640px)").matches;}catch(e){}
+      const gs=ph&&root.querySelector(".guess");
+      if(gs){b.classList.add("sx-near-ph");b.setAttribute("aria-label","Le plus proche de moi");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Près de moi</span>';gs.appendChild(b);}
+      else fl.appendChild(b);}
     const box=root.querySelector(".cines");if(!box)return;
     box.querySelectorAll(":scope > section.cine").forEach(sec=>{
       const h3=sec.querySelector("h3"),c=h3&&CINEMAS.find(x=>x.nom===h3.textContent);if(!c)return;

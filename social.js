@@ -305,7 +305,7 @@ function myProfileData(){
     badges:BADGES.filter(b=>S.badges&&S.badges[b.id]).sort((a,b)=>b.t-a.t).map(b=>b.id).slice(0,12),nbBadges:Object.keys(S.badges||{}).length,
     coeurs:E.filter(e=>e.like).slice(0,6).map(e=>e.t),
     annee:E.filter(e=>(e.date||"").startsWith(todayStr().slice(0,4))).length,avoir:typeof JOURNAL!=="undefined"?JOURNAL.watch.length:0,h:notesHist(E),
-    bn:(u=>BN_OK(u)?u:"")(bnUrl(S.prefs.banner)),
+    bn:(u=>BG_OK(u)||(typeof BACKEND!=="undefined"&&BACKEND.mode==="firebase"&&BN_PHOTO_OK(u))?u:"")(bnUrl(S.prefs.banner)),bx:bnX(S.prefs.banner),
     lbx:typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"",
     rec:E.slice(0,8).map(e=>[String(e.t||"").slice(0,120),+e.a||0,+e.r||0,e.like?1:0,String(e.date||"").slice(0,10)]),
     av:avPublic(),
@@ -345,23 +345,66 @@ function topReal(){
 function notesHist(E){const h=Array(10).fill(0);E.forEach(e=>{const r=Math.round((+e.r||0)*2);if(r>=1&&r<=10)h[r-1]++;});return h;}
 function recPoster(x){const f=findFilmByTitle(x[0],x[1]);return f?poster(f):jPoster({slug:jslug(x[0],x[1]),t:x[0],a:x[1]});}
 const BN_OK=u=>typeof u==="string"&&/^\/_blob\/[A-Za-z0-9_-]{8,64}$/.test(u);
-function bnUrl(b){if(!b)return null;if(b.k==="f"){const T=TMDB[b.id];return T&&T.b||null;}if(b.k==="j"&&typeof affB==="function")return affB(b.slug);return null;}
+const BN_PHOTO_OK=d=>typeof d==="string"&&d.length<165000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d);
+const BN_X_OK=x=>typeof x==="string"&&/^\d{1,3}% \d{1,3}%$/.test(x);
+/* v108 : galerie prête de bandeaux (cadrage x = background-position de la bande 3:1) */
+const BN_GAL=[
+  {f:"metropolis",x:"50% 12%"},{f:"lumieres-de-la-ville",x:"50% 15%"},{f:"atalante",x:"50% 5%"},{f:"rashomon",x:"50% 20%"},
+  {f:"pather-panchali",x:"50% 22%"},{f:"quatre-cents-coups",x:"50% 10%"},{f:"dolce-vita",x:"50% 40%"},{f:"lawrence",x:"50% 12%"},
+  {f:"septieme-sceau",x:"50% 70%"},{f:"touki-bouki",x:"50% 12%"},{f:"totoro",x:"50% 14%"},{f:"chungking-express",x:"50% 28%"},
+  {f:"gout-cerise",x:"50% 15%"},{f:"in-the-mood",x:"50% 3%"},{f:"parasite",x:"50% 12%"},{f:"interstellar",x:"50% 45%"}
+];
+const bnX=b=>b&&b.k==="f"&&BN_X_OK(b.x)?b.x:"";
+const bnIsOwn=b=>!!b&&(b.k==="asset"&&okId(b.id)||b.k==="photo"&&BN_PHOTO_OK(b.d));
+function bnUrl(b){if(!b)return null;if(b.k==="f"){const T=TMDB[b.id];return T&&T.b||null;}if(b.k==="j"&&typeof affB==="function")return affB(b.slug);if(b.k==="asset"&&okId(b.id))return blobUrl(b.id);if(b.k==="photo"&&BN_PHOTO_OK(b.d))return b.d;return null;}
 function pfBack(p,isMe){
   const tb=f=>f&&TMDB[f.id]&&TMDB[f.id].b?TMDB[f.id].b:null;
-  if(isMe){const u=bnUrl(S.prefs.banner);if(BN_OK(u))return u;}
-  else if(BN_OK(p.bn))return p.bn;
+  if(isMe){const u=bnUrl(S.prefs.banner);if(BG_OK(u)||BN_PHOTO_OK(u))return u;}
+  else if(BG_OK(p.bn)||BN_PHOTO_OK(p.bn))return p.bn;
   if(isMe){const E=jn();for(const e of E.filter(e=>e.like).concat(E.slice(0,30))){const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a);const u=f?tb(f):(typeof affB==="function"?affB(jslug(e.t,e.a)):null);if(u)return u;}return null;}
   for(const t of (p.coeurs||[]).concat((p.rec||[]).map(x=>x[0]))){const u=tb(findFilmByTitle(t));if(u)return u;}
   return null;
 }
+/* v108 : profil sur téléphone (repliables mémorisés, section « Modifier le profil » construite à l'ouverture) */
+const pfPh=()=>matchMedia("(max-width:640px)").matches;
+const PF_OPEN=(()=>{try{return JSON.parse(sessionStorage.getItem("pf-open")||"{}")||{};}catch(e){return {};}})();
+function pfSave(){try{sessionStorage.setItem("pf-open",JSON.stringify(PF_OPEN));}catch(e){}}
+function pfFold(key,title,inner,cls){
+  if(!pfPh())return '<section class="lb-sec'+(cls?" "+cls:"")+'">'+title.h+inner+'</section>';
+  return '<details class="lb-sec pf-fold'+(cls?" "+cls:"")+'" data-pfk="'+key+'"'+(PF_OPEN[key]?" open":"")+'><summary>'+title.t+'</summary>'+inner+'</details>';
+}
+function shareSection(){
+  return '<section class="card"><p class="eyebrow">Partage</p><label class="seen"><input type="checkbox" id="pub"'+(S.prefs.public!==false?" checked":"")+'> Rendre mon profil visible par les personnes qui ont accès au site</label>'+
+    '<p class="note">Visibles : ton avatar, ton grade, tes chiffres, tes coups de cœur et tes 8 derniers films notés (titre, note, date). Tes critiques restent privées.</p><p class="note">Pour inviter des amis : bouton Partager du site, avec le niveau Contributeur pour qu’ils puissent enregistrer leur progression et jouer en duel. Chacun garde sa propre progression.</p>'+
+    '<div class="row"><a class="btn" href="#classement">Voir le classement</a></div></section>';
+}
+function pfEditWire(){
+  const bq=document.getElementById("bn-q");if(bq)bq.addEventListener("input",()=>bnFilter(bq.value));
+  const pub=document.getElementById("pub");
+  if(pub)pub.addEventListener("change",()=>{S.prefs.public=pub.checked;save();toast(pub.checked?"Profil visible":"Profil masqué");});
+}
+function pfEditFill(){
+  const b=document.getElementById("pf-edit-body");
+  if(b&&!b.dataset.ok){b.dataset.ok="1";b.innerHTML=bannerSection()+avatarSection()+shareSection();pfEditWire();}
+}
+document.addEventListener("toggle",e=>{
+  const d=e.target;if(!d||!d.dataset||!d.dataset.pfk)return;
+  PF_OPEN[d.dataset.pfk]=d.open;pfSave();
+  if(d.dataset.pfk==="edit"&&d.open)pfEditFill();
+},true);
 function bannerSection(){
   const cur=S.prefs.banner,seen=new Set(),c=[];
-  const add=(k,v,t,a,u)=>{const key=k+v;if(!BN_OK(u)||seen.has(key))return;seen.add(key);c.push({k,v,t,a,u});};
+  const add=(k,v,t,a,u)=>{const key=k+v;if(!BG_OK(u)||seen.has(key))return;seen.add(key);c.push({k,v,t,a,u});};
   const E=jn();
   E.filter(e=>e.like).concat(E).forEach(e=>{const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a);if(f)add("f",f.id,f.t,f.a,TMDB[f.id]&&TMDB[f.id].b);else if(typeof affB==="function"){const sl=jslug(e.t,e.a);add("j",sl,e.t,e.a,affB(sl));}});
   FILMS.forEach(f=>add("f",f.id,f.t,f.a,TMDB[f.id]&&TMDB[f.id].b));
-  const on=x=>cur&&cur.k===x.k&&(cur.id===x.v||cur.slug===x.v);
+  const on=x=>cur&&!cur.x&&cur.k===x.k&&(cur.id===x.v||cur.slug===x.v);
+  const gal=BN_GAL.filter(g=>TMDB[g.f]&&BG_OK(TMDB[g.f].b)).map(g=>{const f=typeof filmById==="function"?filmById(g.f):null,t=f?f.t:g.f,o=cur&&cur.k==="f"&&cur.id===g.f&&cur.x===g.x;
+    return '<button class="bn-gl'+(o?" on":"")+'" data-act="pf-bn" data-k="f" data-v="'+esc(g.f)+'" data-x="'+esc(g.x)+'" aria-pressed="'+o+'" aria-label="'+esc(t)+'" title="'+esc(t)+'"><img src="'+esc(TMDB[g.f].b)+'" alt="" loading="lazy" style="object-position:'+esc(g.x)+'"></button>';}).join("");
+  const own=bnIsOwn(cur);
   return '<section class="card bncard" id="bn-sec"><div class="row" style="justify-content:space-between"><p class="eyebrow">Bandeau du profil</p><button class="mini'+(cur&&cur.k?"":" on")+'" data-act="pf-bn" data-k="">Automatique</button></div>'+
+    '<div class="bn-tools"><button class="mini" data-act="bn-pick">Mon image</button>'+(own?'<button class="mini" data-act="bn-rm">Retirer</button>':'')+'<input id="bn-file" type="file" accept="image/*" class="sr" tabindex="-1" aria-label="Choisir une image de bandeau"></div><p class="note" id="bn-msg" role="status" aria-live="polite"></p>'+
+    (gal?'<p class="note">Une sélection prête à l’emploi :</p><div class="bn-gal">'+gal+'</div><p class="note">Ou n’importe quel autre film :</p>':'')+
     '<p class="note">Choisis l’image d’un film pour le haut de ton profil : tes coups de cœur et ton journal d’abord, puis les films du site. Tes amis la voient aussi.</p>'+
     '<label class="bn-find"><span class="sr">Chercher un film</span><input id="bn-q" type="search" placeholder="Chercher un film ('+c.length+' images)…" autocomplete="off"></label>'+
     '<div class="bn-grid" id="bn-grid">'+c.map((x,i)=>'<button class="bn-opt'+(on(x)?" on":"")+'" data-act="pf-bn" data-k="'+x.k+'" data-v="'+esc(x.v)+'" data-t="'+esc(norm(x.t))+'"'+(i>=24?' hidden':'')+'><img src="'+x.u+'" alt="" loading="lazy"><span>'+esc(x.t)+(x.a?' <i>'+x.a+'</i>':'')+'</span></button>').join("")+'</div></section>';
@@ -370,8 +413,62 @@ function bnFilter(q){
   q=norm(q||"");let n=0;
   document.querySelectorAll("#bn-grid .bn-opt").forEach(b=>{const ok=q?fuzzy(b.dataset.t,q):n<24;b.hidden=!(ok&&n<60);if(ok)n++;});
 }
-ACTS["pf-bn"]=el=>{const k=el.dataset.k;S.prefs.banner=k==="f"?{k:"f",id:el.dataset.v,t:Date.now()}:k==="j"?{k:"j",slug:el.dataset.v,t:Date.now()}:{t:Date.now()};save();syncProfile();toast(k?"Bandeau changé":"Bandeau automatique");const y=scrollY;route();requestAnimationFrame(()=>scrollTo(0,y));};
-ACTS["pf-bn-go"]=()=>{const e=document.getElementById("bn-sec");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});};
+ACTS["pf-bn"]=el=>{const k=el.dataset.k,old=S.prefs.banner;if(old&&old.k==="asset"&&okId(old.id)&&ASSETS)ASSETS.delete(old.id).catch(()=>{});S.prefs.banner=k==="f"?Object.assign({k:"f",id:el.dataset.v},BN_X_OK(el.dataset.x)?{x:el.dataset.x}:{},{t:Date.now()}):k==="j"?{k:"j",slug:el.dataset.v,t:Date.now()}:{t:Date.now()};save();syncProfile();toast(k?"Bandeau changé":"Bandeau automatique");const y=scrollY;route();requestAnimationFrame(()=>scrollTo(0,y));};
+/* v108 : image perso du bandeau (claude.ai : asset ; ailleurs : data-URL JPEG réduite) */
+const bnSay=t=>{const m=document.getElementById("bn-msg");if(m)m.textContent=t;};
+function bnSet(b,msg){
+  S.prefs.banner=Object.assign(b,{t:Date.now()});save();syncProfile();toast(msg);
+  const y=scrollY;route();requestAnimationFrame(()=>scrollTo(0,y));
+}
+function openBnCropper(file){
+  if(!/^image\//.test(file.type)){bnSay("Choisis un fichier image (JPEG, PNG ou WebP).");return;}
+  cropImage(file,{title:"Recadrer ton bandeau",ratios:[{l:"Bandeau",r:3}],round:false,max:ASSETS?1500:1200})
+    .then(res=>{if(res)(ASSETS?uploadBanner:saveBannerLocal)(res.blob);})
+    .catch(()=>bnSay("Impossible de lire cette image."));
+}
+async function saveBannerLocal(b){
+  bnSay("Enregistrement de l’image…");
+  try{
+    const url=URL.createObjectURL(b);
+    const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("lecture"));i.src=url;}).finally(()=>URL.revokeObjectURL(url));
+    let out=null;
+    for(const W of [1200,960]){
+      const w=Math.min(W,im.naturalWidth||W),h=Math.max(1,Math.round(w/3));
+      const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);
+      for(let q=0.85;q>=0.399;q-=0.05){
+        out=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",q));
+        if(!out)throw new Error("encodage");
+        if(out.size<118000)break;
+      }
+      if(out&&out.size<118000)break;
+    }
+    if(!out||out.size>=118000)throw new Error("trop lourd");
+    const d=typeof BACKEND!=="undefined"&&BACKEND.blobToDataUrl?await BACKEND.blobToDataUrl(out):await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(new Error("lecture"));r.readAsDataURL(out);});
+    if(!BN_PHOTO_OK(d))throw new Error("format");
+    bnSet({k:"photo",d},"Bandeau mis à jour");
+  }catch(e){
+    console.warn(e);
+    bnSay("Impossible de lire ou d’enregistrer cette image. Essaie-en une autre (JPEG, PNG ou WebP).");
+  }
+}
+async function uploadBanner(b){
+  if(!ASSETS){bnSay("L’envoi d’image n’est pas disponible ici.");return;}
+  bnSay("Envoi de l’image…");
+  try{
+    const up=await ASSETS.upload(b,{type:"image/jpeg"});
+    const o=S.prefs.banner,old=o&&o.k==="asset"?o.id:null;
+    bnSet({k:"asset",id:up.id},"Bandeau mis à jour");
+    if(old&&old!==up.id)ASSETS.delete(old).catch(()=>{});
+  }catch(e){
+    console.warn(e);const c=e&&e.code;
+    bnSay(c==="too_large"?"Image trop lourde.":c==="quota_or_state"?"L’espace de stockage du site est plein.":c==="rate_limited"?"Trop d’envois d’un coup : réessaie dans un instant.":c==="not_granted"?"Tu n’as pas le droit d’envoyer des fichiers sur ce site.":"L’envoi n’a pas abouti. Réessaie.");
+  }
+}
+ACTS["bn-pick"]=()=>{const i=document.getElementById("bn-file");if(i){i.value="";i.click();}};
+ACTS["bn-rm"]=()=>{const o=S.prefs.banner;if(o&&o.k==="asset"&&okId(o.id)&&ASSETS)ASSETS.delete(o.id).catch(()=>{});bnSet({},"Image retirée : bandeau automatique");};
+CHANGES.push(e=>{const i=e.target.closest("#bn-file");if(i&&i.files[0])openBnCropper(i.files[0]);});
+ACTS["pf-bn-go"]=()=>{const d=document.querySelector("details.pf-edit");if(d&&!d.open){d.open=true;PF_OPEN.edit=true;pfSave();}pfEditFill();const e=document.getElementById("bn-sec");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});};
 function shortDate(d){const p=String(d).split("-").map(Number);return p.length<3?"":new Date(p[0],p[1]-1,p[2]).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});}
 function pfHist(h){
   const mx=Math.max(1,...h),n=h.reduce((a,b)=>a+b,0);
@@ -379,10 +476,17 @@ function pfHist(h){
     h.map((c,i)=>'<i style="height:'+Math.max(3,Math.round(c/mx*100))+'%" title="'+String((i+1)/2).replace(".",",")+' ★ : '+c+' film'+(c>1?"s":"")+'"></i>').join("")+'</div><span class="ph-s">★★★★★</span></div>';
 }
 function stCell(poster,r,like){return '<div class="lb-cell">'+poster+'<div class="lb-st small">'+(r?stars(r):'')+(like?'<span class="s-heart on">'+IC.heart+'</span>':'')+'</div></div>';}
+function vcMini(keys,isMe){
+  const L=(keys||[]).slice(0,12).map(k=>{const fa=k.startsWith("fa:");return typeof cardById==="function"?cardById(fa?k.slice(3):k):null;}).filter(Boolean);
+  if(!L.length)return vcHTML(keys,isMe);
+  return '<div class="pf-vit">'+L.map(c=>{const f=c.kind==="Film"&&c.f&&c.f.id?c.f:null;
+    return '<a class="pf-vc" href="'+(f?"#film-"+f.id:"#collection")+'">'+(f?poster(f):'<span class="pf-vc-i"'+(c.img?' style="background-image:url('+esc(c.img)+')"':'')+'>'+(c.img?'':esc(String(c.title||"?").charAt(0)))+'</span>')+'<span class="pf-vc-n">'+esc(c.title||(f&&f.t)||"")+'</span></a>';}).join("")+'</div>';
+}
 function profileCard(p,name,isMe,url){
   const E=isMe?jn():[],badges=(p.badges||[]).map(id=>BADGES.find(b=>b.id===id)).filter(Boolean);
   const nYear=isMe?E.filter(e=>(e.date||"").startsWith(todayStr().slice(0,4))).length:(p.annee||0);
   const nW=isMe?JOURNAL.watch.length:(p.avoir||0),bg=pfBack(p,isMe);
+  const bpos=bg?(isMe?(bg===bnUrl(S.prefs.banner)?bnX(S.prefs.banner):""):(BN_X_OK(p.bx)&&bg===p.bn?p.bx:"")):"";
   const num=(n,l,h)=>(h?'<a class="pf-num" '+h+'>':'<div class="pf-num">')+'<b>'+n+'</b><span>'+l+'</span>'+(h?'</a>':'</div>');
   const favs=favPosters(p,isMe).slice(0,4),nLike=isMe?jn().filter(e=>e.like).length:favs.length;
   const rec=isMe?E.slice(0,4).map(e=>stCell(entryPoster(e),e.r,e.like)):(p.rec||[]).slice(0,4).map(x=>stCell(recPoster(x),x[2],x[3]));
@@ -394,22 +498,22 @@ function profileCard(p,name,isMe,url){
     return '<li><button class="linkish" data-act="films-go" data-vu="'+(isMe?"vus":"")+'" data-r="'+esc(r[0])+'">'+esc(r[0])+'</button>'+(r[1]?' <span class="mono muted">'+r[1]+' film'+(r[1]>1?"s":"")+'</span>':'')+(c?' · <a class="mono" href="#cineaste-'+c.id+'">portrait</a>':'')+'</li>';};
   const filmOf=e=>e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a);
   const titleLink=e=>{const f=filmOf(e);return '<a href="'+(f?"#film-"+f.id:"#jfilm-"+jslug(e.t,e.a))+'"><em>'+esc(e.t)+'</em></a>';};
-  return '<header class="pf-top"><div class="pf-banner'+(bg?"":" none")+'" style="'+(bg?"background-image:url("+bg+")":grad("recents"))+'">'+(isMe?'<button class="mini light pf-bn-btn" data-act="pf-bn-go">Changer le bandeau</button>':'')+'</div>'+
+  return '<header class="pf-top"><div class="pf-banner'+(bg?"":" none")+'" style="'+(bg?"background-image:url(\""+bg+"\")"+(bpos?";background-position:"+bpos:""):grad("recents"))+'">'+(isMe?'<button class="mini light pf-bn-btn" data-act="pf-bn-go">Changer le bandeau</button>':'')+'</div>'+
     '<div class="pf-head">'+avHTML(p.av,url,"av-xl",name)+'<div class="pf-id"><h1>'+nameHTML(name,isMe?colsDone():p.col)+'</h1><p class="mono">'+esc(p.niveau||"")+' · '+(p.xp||0)+' XP · série de '+(p.serie||0)+' jour'+((p.serie||0)>1?"s":"")+'</p></div>'+
     '<div class="pf-nums">'+num(p.journal||0,"Films",isMe&&'href="#films" data-act="films-go" data-vu="vus" data-sort="vu"')+num(nYear,"Cette année",isMe&&'href="#journal"')+num(nW,"À voir",isMe&&'href="#journal-avoir"')+num(p.nbBadges||0,"Badges",isMe&&'href="#badges"')+'</div></div></header>'+
     (isMe?'<nav class="filters pf-nav" aria-label="Mes films"><button data-act="films-go" data-vu="vus" data-sort="vu">Vus récemment</button><button data-act="films-go" data-vu="vus" data-sort="note">Mieux notés</button><button data-act="films-go" data-vu="coeurs">Coups de cœur</button><button data-act="films-go" data-vu="avoir">À voir</button><a href="#journal-stats">Stats</a><a href="#collection">Collection</a></nav>':'')+
     '<div class="pf-grid"><div class="pf-main">'+
-      '<section class="lb-sec">'+lbHead("Coups de cœur",isMe&&nLike>4?"#films":"",isMe?"Tous ("+nLike+")":"",' data-act="films-go" data-vu="coeurs"')+
+      '<section class="lb-sec pf-s-fav">'+lbHead("Coups de cœur",isMe&&nLike>4?"#films":"",isMe?"Tous ("+nLike+")":"",' data-act="films-go" data-vu="coeurs"')+
         (favs.length?'<div class="pf-four">'+favs.join("")+'</div>':'<p class="muted">Pas encore de coup de cœur'+(isMe?" : touche le cœur en notant un film.":".")+'</p>')+'</section>'+
-      (rec.length?'<section class="lb-sec">'+lbHead("Activité récente",isMe?"#journal":"",isMe?"Tout le journal":"")+'<div class="pf-four">'+rec.join("")+'</div></section>':'')+
+      (rec.length?pfFold("rec",{h:lbHead("Activité récente",isMe?"#journal":"",isMe?"Tout le journal":""),t:"Activité récente"},'<div class="pf-four">'+rec.join("")+'</div>'):'')+
       (revs.length?'<section class="lb-sec">'+lbHead("Critiques récentes",isMe?"#journal":"",isMe?"Plus":"")+'<ul class="pf-revs">'+revs.map(e=>'<li>'+entryPoster(e)+'<div><h3>'+titleLink(e)+(e.a?' <span class="muted">'+e.a+'</span>':'')+'</h3><p class="mono muted">'+(e.r?stars(e.r)+' · ':'')+(e.date?"vu le "+frDate(e.date):"")+(e.like?' · <span class="heart">♥</span>':'')+'</p><p>'+esc(String(e.c).slice(0,420))+(String(e.c).length>420?"…":"")+'</p></div></li>').join("")+'</ul></section>':'')+
       (typeof rkProfileSec==="function"?rkProfileSec(p,isMe):'')+(typeof lstProfileSec==="function"?lstProfileSec(p,isMe,p.uid):'')+
-      '<section class="lb-sec">'+lbHead("Cinéastes les plus vus","","")+(reals.length?'<ul class="clean">'+reals.map(realLi).join("")+'</ul>':'<p class="muted">Calculé à partir du journal, pour les films présents dans la base du site.</p>')+'</section>'+
-      (typeof vcHTML==="function"&&(isMe||(Array.isArray(p.vc)&&p.vc.length))?'<section class="lb-sec vc-sec">'+lbHead(isMe?"Ma vitrine de cartes":"Sa vitrine de cartes",isMe?"#collection":"",isMe?"Collection":"")+vcHTML(isMe?vcList().filter(vcOwned):p.vc.filter(k=>typeof k==="string"),isMe)+'</section>':'')+
-      (badges.length?'<section class="lb-sec">'+lbHead("Badges",isMe?"#badges":"",isMe?"Tous":"")+'<div class="badges">'+badges.map(b=>badgeHTML(b,true)).join("")+'</div></section>':'')+
+      pfFold("real",{h:lbHead("Cinéastes les plus vus","",""),t:"Cinéastes les plus vus"},(reals.length?'<ul class="clean">'+reals.map(realLi).join("")+'</ul>':'<p class="muted">Calculé à partir du journal, pour les films présents dans la base du site.</p>'))+
+      (typeof vcHTML==="function"&&(isMe||(Array.isArray(p.vc)&&p.vc.length))?'<section class="lb-sec vc-sec">'+lbHead(isMe?"Ma vitrine de cartes":"Sa vitrine de cartes",isMe?"#collection":"",isMe?"Collection":"")+(pfPh()?vcMini:vcHTML)(isMe?vcList().filter(vcOwned):p.vc.filter(k=>typeof k==="string"),isMe)+'</section>':'')+
+      (badges.length?'<section class="lb-sec pf-s-badges">'+lbHead("Badges",isMe?"#badges":"",isMe?"Tous":"")+'<div class="badges">'+badges.map(b=>badgeHTML(b,true)).join("")+'</div></section>':'')+
     '</div><aside class="pf-side">'+
-      (isMe?'<section class="lb-sec">'+lbHead("À voir","#journal-avoir",String(nW))+(nW?'<a class="pf-stack" href="#journal-avoir">'+JOURNAL.watch.slice(0,4).map(w=>watchPoster(w)).join("")+'</a>':'<p class="muted">Liste vide.</p>')+'</section>':'')+
-      (diary.length?'<section class="lb-sec">'+lbHead("Journal",isMe?"#journal":"",isMe?"Tout":"")+'<ul class="pf-diary">'+diary.map(e=>'<li><span class="pd-d">'+shortDate(e.date)+'</span><span class="pd-t">'+(isMe?titleLink(e):'<em>'+esc(e.t)+'</em>')+'</span><span class="pd-r">'+(e.r?stars(e.r):'')+'</span></li>').join("")+'</ul></section>':'')+
+      (isMe?'<section class="lb-sec pf-s-voir">'+lbHead("À voir","#journal-avoir",String(nW))+(nW?'<a class="pf-stack" href="#journal-avoir">'+JOURNAL.watch.slice(0,4).map(w=>watchPoster(w)).join("")+'</a>':'<p class="muted">Liste vide.</p>')+'</section>':'')+
+      (diary.length?'<section class="lb-sec pf-s-diary">'+lbHead("Journal",isMe?"#journal":"",isMe?"Tout":"")+'<ul class="pf-diary">'+diary.map(e=>'<li><span class="pd-d">'+shortDate(e.date)+'</span><span class="pd-t">'+(isMe?titleLink(e):'<em>'+esc(e.t)+'</em>')+'</span><span class="pd-r">'+(e.r?stars(e.r):'')+'</span></li>').join("")+'</ul></section>':'')+
       (nH?'<section class="lb-sec">'+lbHead("Notes",isMe?"#journal-stats":"",isMe?nH+" notes":"")+pfHist(h)+'</section>':'')+
       '<section class="lb-sec">'+lbHead("Ciné-club",isMe?"#parcours":"",isMe?"Parcours":"")+'<ul class="pf-diary pf-club"><li><span class="pd-t">Séances</span><b>'+(p.seances||0)+'/30</b></li><li><span class="pd-t">Pays tamponnés</span><b>'+(p.pays||0)+'/'+PAYS.length+'</b></li><li><span class="pd-t">Cartes</span><b>'+(p.cartes||0)+'</b></li></ul></section>'+
     '</aside></div>';
@@ -423,13 +527,11 @@ async function viewProfil(id){
     if(typeof USER!=="undefined"&&USER){try{const m=await USER.me();name=m.name||"Toi";}catch(e){}}
     {const lp=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";if(lp)name=lp;} /* v107 : pseudo Letterboxd en priorité */
     if(!/^#profil/.test(location.hash))return;
-    app().innerHTML=jTabs("p")+profileCard(myProfileData(),name,true,ME&&ME.avatarUrl)+bannerSection()+avatarSection()+
-      '<section class="card"><p class="eyebrow">Partage</p><label class="seen"><input type="checkbox" id="pub"'+(S.prefs.public!==false?" checked":"")+'> Rendre mon profil visible par les personnes qui ont accès au site</label>'+
-      '<p class="note">Visibles : ton avatar, ton grade, tes chiffres, tes coups de cœur et tes 8 derniers films notés (titre, note, date). Tes critiques restent privées.</p><p class="note">Pour inviter des amis : bouton Partager du site, avec le niveau Contributeur pour qu’ils puissent enregistrer leur progression et jouer en duel. Chacun garde sa propre progression.</p>'+
-      '<div class="row"><a class="btn" href="#classement">Voir le classement</a></div></section>';
-    const bq=document.getElementById("bn-q");if(bq)bq.addEventListener("input",()=>bnFilter(bq.value));
-    const pub=document.getElementById("pub");
-    pub.addEventListener("change",()=>{S.prefs.public=pub.checked;save();toast(pub.checked?"Profil visible":"Profil masqué");});
+    const ph=pfPh();
+    app().innerHTML=jTabs("p")+profileCard(myProfileData(),name,true,ME&&ME.avatarUrl)+(ph?
+      '<details class="card pf-edit" data-pfk="edit"'+(PF_OPEN.edit?" open":"")+'><summary>Modifier le profil</summary><div id="pf-edit-body"></div></details>':
+      bannerSection()+avatarSection()+shareSection());
+    if(ph){if(PF_OPEN.edit)pfEditFill();}else pfEditWire();
     return;
   }
   app().innerHTML=back("#classement","Classement")+'<p class="muted">Chargement du profil…</p>';

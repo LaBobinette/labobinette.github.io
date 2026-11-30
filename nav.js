@@ -54,14 +54,33 @@ ACTS["hs-open"]=()=>{const top=document.querySelector(".top");if(top&&top.classL
 ACTS["hs-close"]=navSearchClose;
 ACTS["hs-all"]=el=>{navSearchClose();mnavClose();HB.q=el.dataset.q||"";HB.open=true;if(location.hash&&location.hash!=="#")location.hash="";else viewHome();};
 
+/* ---------- thème (v108) : Automatique / Clair / Sombre ---------- */
+const THEME_LBL={auto:"Automatique",light:"Clair",dark:"Sombre"};
+function applyTheme(t){
+  const r=document.documentElement;
+  if(t==="light"||t==="dark")r.setAttribute("data-theme",t);else{t="auto";r.removeAttribute("data-theme");}
+  try{if(t==="auto")localStorage.removeItem("bobine-theme");else localStorage.setItem("bobine-theme",t);}catch(e){}
+  try{if(typeof themeMeta==="function")themeMeta();}catch(e){}
+  const b=document.querySelector(".mnav-theme");if(b){b.textContent="Thème : "+THEME_LBL[t];b.dataset.v=t;}
+}
+window.applyTheme=applyTheme;
+ACTS["theme-cycle"]=el=>{
+  const cur=(S.prefs&&S.prefs.ui&&S.prefs.ui.theme)||el.dataset.v||"auto";
+  const nx={auto:"light",light:"dark",dark:"auto"}[cur]||"light";
+  if(typeof uiSet==="function")uiSet("theme",nx);else applyTheme(nx);
+  const b=document.querySelector(".mnav-theme");if(b){b.textContent="Thème : "+THEME_LBL[nx];b.dataset.v=nx;}
+  const rg=document.getElementById("rg-aff");if(rg&&typeof viewReglages==="function"&&(location.hash||"").indexOf("reglages")>0)viewReglages();
+};
+
 /* ---------- menu téléphone (feuille qui monte du bas) ---------- */
 function mnavHTML(){
-  const cur=location.hash||"#";
+  const cur=location.hash||"#",th=(S.prefs&&S.prefs.ui&&S.prefs.ui.theme)||"auto";
   const acc=[["Profil","#profil"],["Mon journal","#journal"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Badges","#badges"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"]];
   return '<div class="mnav-top"><b>Menu</b><button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
     '<nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(m=>'<a href="'+m[1]+'"'+(cur===m[1]||(m[1]!=="#"&&cur.startsWith(m[1]))?' aria-current="page"':'')+'>'+m[0]+'</a>').join("")+'</nav>'+
-    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(a=>'<a href="'+a[1]+'">'+a[0]+'</a>').join("")+'</nav>';
+    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(a=>'<a href="'+a[1]+'">'+a[0]+'</a>').join("")+'</nav>'+
+    '<button type="button" class="mnav-theme" data-act="theme-cycle" data-v="'+th+'" style="display:block;width:100%;min-height:44px;margin-top:8px;text-align:left;padding:10px 14px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer">Thème : '+THEME_LBL[th]+'</button>';
 }
 function mnavOpen(){
   let s=document.getElementById("mnav");

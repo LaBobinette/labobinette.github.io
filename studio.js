@@ -335,6 +335,10 @@ function sdPowTxt(s,slot){
   return "⚡ Toucher : coup de génie";
 }
 function sdUpBtn(v,s){const [t,c,b]=sdUpLbl(s,v);return '<button class="btn primary sd-up" id="sd-up-'+v+'" data-act="sdn-up" data-v="'+v+'" data-cost="'+b.cost+'"><span>'+t+'</span><b>'+c+'</b></button>';}
+/* v108 : état des sections repliées (téléphone), mémorisé pour la session */
+const sdMob=()=>matchMedia("(max-width:640px)").matches;
+const SDO=(()=>{try{return JSON.parse(sessionStorage.getItem("bobine-sdo")||"{}")||{};}catch(e){return {};}})();
+document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.sd-det"))return;SDO[d.dataset.sd]=d.open;try{sessionStorage.setItem("bobine-sdo",JSON.stringify(SDO));}catch(x){}},true);
 function sdDraw(){
   const s=sdSt(),E=SD_ERAS[s.era],site=sdSite(),nx=SD_FL.findIndex((f,i)=>!s.fl[i]);
   const rows=SD_FL.map((F,i)=>{
@@ -355,18 +359,28 @@ function sdDraw(){
   const maxed=sdAllMax(s)?'<section class="card sd-maxed"><p class="eyebrow">Studio au maximum</p><p>Tous tes postes ont atteint le niveau maximum de l’ère « '+esc(E.nom)+' ». '+(sdCanPrestige(s)?'Passe à l’ère suivante pour continuer à grandir.':'Encaisse encore '+sdN(Math.max(0,sdNeed(s)-s.earned))+' billets pour débloquer '+(sdLast(s)?'la rétrospective':'l’ère suivante')+'.')+'</p></section>':'';
   const goal=1?'<div class="sd-goal"><span class="sd-next" style="background-image:url('+sdEraImg(s.era+1,"w")+')" title="Le décor de la prochaine salle"><small>Prochaine salle</small></span><span>Objectif : '+(sdLast(s)?'rétrospective':'ère « '+esc(SD_ERAS[s.era+1].nom)+' »')+'</span><div class="sd-gbar"><i id="sd-goal" style="width:'+Math.min(100,s.earned/sdNeed(s)*100)+'%"></i></div><small id="sd-goal-t">'+sdN(s.earned)+' / '+sdN(sdNeed(s))+' billets gagnés · '+s.fl.filter(x=>x>0).length+' / 5 plateaux</small></div>':'';
   const v=sdValue(s,false);
-  app().innerHTML=back("#jouer","Jouer")+
-    '<div class="sd-head" style="--c1:'+E.c1+';--c2:'+E.c2+';background-image:linear-gradient(90deg,rgba(10,8,6,.82),rgba(10,8,6,.35) 70%,rgba(10,8,6,.1)),url('+sdEraImg(s.era,"h")+')"><p class="eyebrow">Jeu idle · bêta</p><h1>Idle Miner Ciné</h1><p>Tourne, monte, distribue. Engage de grands cinéastes pour automatiser ton studio : ils continuent un peu à travailler quand tu n’es pas là.</p><div class="sd-chips"><span class="sd-era">'+sdFlag(sdArt(s.era).pays,16)+'Ère '+(s.era+1)+' : '+esc(E.nom)+' · 1 bobine = '+(v<100?v.toFixed(2).replace(".",","):sdN(v))+' billet'+(v>=2?"s":"")+'</span><a class="sd-era sd-site" href="#collection" title="+1 % par carte de ta collection, +5 % par grade">★ Bonus du site +'+Math.round((site.m-1)*100)+' % · '+site.cards+' carte'+(site.cards>1?"s":"")+' · grade '+(site.grade+1)+'</a><button class="sd-era sd-snd" data-act="sdn-snd" aria-pressed="'+(!s.mute)+'">'+(s.mute?"Son coupé":"Son activé")+'</button></div></div>'+
-    sdMapBar()+away+
+  /* v108 : sur téléphone (≤ 640 px) l'ordre change (HUD, objectif, quête, MOTEUR !, puis sections repliées) ; le bureau reste identique */
+  const mob=sdMob(),lb=t=>mob?'<span class="sd-lbl">'+t+'</span>':t;
+  let headM="",tail="";
+  if(mob){
+    const cm=sdMapIdx(),M=SD_MAPS[cm];
+    const hs='--c1:'+E.c1+';--c2:'+E.c2+';background-image:linear-gradient(90deg,rgba(10,8,6,.82),rgba(10,8,6,.35) 70%,rgba(10,8,6,.1)),url('+sdEraImg(s.era,"h")+')';
+    headM='<div class="sd-head sd-head-m" style="'+hs+'"><h1>Idle Miner Ciné</h1><span class="sd-room">'+sdFlag(M.pays,16)+esc(M.nom)+' · ère '+(s.era+1)+'</span><button class="sd-era sd-snd" data-act="sdn-snd" aria-pressed="'+(!s.mute)+'" aria-label="'+(s.mute?"Son coupé : toucher pour l’activer":"Son activé : toucher pour le couper")+'">'+(s.mute?"🔇":"🔊")+'</button></div>';
+    const chips='<div class="sd-chips"><span class="sd-era">'+sdFlag(sdArt(s.era).pays,16)+'Ère '+(s.era+1)+' : '+esc(E.nom)+' · 1 bobine = '+(v<100?v.toFixed(2).replace(".",","):sdN(v))+' billet'+(v>=2?"s":"")+'</span><a class="sd-era sd-site" href="#collection" title="+1 % par carte de ta collection, +5 % par grade">★ Bonus du site +'+Math.round((site.m-1)*100)+' % · '+site.cards+' carte'+(site.cards>1?"s":"")+' · grade '+(site.grade+1)+'</a></div>';
+    const det=(id,sum,body)=>'<details class="sd-det" data-sd="'+id+'"'+(SDO[id]?' open':'')+'><summary>'+sum+'</summary><div class="sd-det-b">'+body+'</div></details>';
+    tail=det("stars",SD_STAR+' Étoiles de prestige <b>'+(s.ps||0)+' à dépenser</b>',sdStarsHTML(s))+det("pass","Crédits passifs",chips+sdPassifHTML(s))+det("rooms","Salles <b>"+sdFlag(M.pays,16)+esc(M.nom)+"</b>",sdMapBar());
+  }
+  app().innerHTML=back("#jouer","Jouer")+(mob?headM:'<div class="sd-head" style="--c1:'+E.c1+';--c2:'+E.c2+';background-image:linear-gradient(90deg,rgba(10,8,6,.82),rgba(10,8,6,.35) 70%,rgba(10,8,6,.1)),url('+sdEraImg(s.era,"h")+')"><p class="eyebrow">Jeu idle · bêta</p><h1>Idle Miner Ciné</h1><p>Tourne, monte, distribue. Engage de grands cinéastes pour automatiser ton studio : ils continuent un peu à travailler quand tu n’es pas là.</p><div class="sd-chips"><span class="sd-era">'+sdFlag(sdArt(s.era).pays,16)+'Ère '+(s.era+1)+' : '+esc(E.nom)+' · 1 bobine = '+(v<100?v.toFixed(2).replace(".",","):sdN(v))+' billet'+(v>=2?"s":"")+'</span><a class="sd-era sd-site" href="#collection" title="+1 % par carte de ta collection, +5 % par grade">★ Bonus du site +'+Math.round((site.m-1)*100)+' % · '+site.cards+' carte'+(site.cards>1?"s":"")+' · grade '+(site.grade+1)+'</a><button class="sd-era sd-snd" data-act="sdn-snd" aria-pressed="'+(!s.mute)+'">'+(s.mute?"Son coupé":"Son activé")+'</button></div></div>')+
+    (mob?'':sdMapBar())+away+
     '<div class="sd-frame">'+
     '<div class="sd-hud">'+
-      '<div class="sd-h cash"><span>'+SD_ICO.ticket+'Billets</span><b id="sd-cash">'+sdN(s.cash)+'</b><small id="sd-rate"></small></div>'+
-      '<div class="sd-h stock"><span>'+SD_ICO.reel+'Bobines en stock</span><b id="sd-stock">'+sdN(sdStockTot(s))+'</b><small id="sd-stock-d"></small></div>'+
-      '<button class="sd-h quiz" data-act="sdn-quiz" id="sd-qbtn"><span>'+SD_ICO.book+'Bonus culture</span><b id="sd-qtxt">…</b><small>Bonne réponse : billets ×2 pendant 3 min</small></button>'+
+      '<div class="sd-h cash"><span>'+SD_ICO.ticket+lb("Billets")+'</span><b id="sd-cash">'+sdN(s.cash)+'</b><small id="sd-rate"></small></div>'+
+      '<div class="sd-h stock"><span>'+SD_ICO.reel+lb("Bobines en stock")+'</span><b id="sd-stock">'+sdN(sdStockTot(s))+'</b><small id="sd-stock-d"></small></div>'+
+      '<button class="sd-h quiz" data-act="sdn-quiz" id="sd-qbtn"><span>'+SD_ICO.book+lb("Bonus culture")+'</span><b id="sd-qtxt">…</b><small>Bonne réponse : billets ×2 pendant 3 min</small></button>'+
       
     '</div>'+
     '<p class="sd-neck" id="sd-neck"></p>'+
-    '<div id="sd-modal"></div>'+maxed+pres+goal+sdStarsHTML(s)+sdPassifHTML(s)+'<div id="sd-quest"></div>'+
+    '<div id="sd-modal"></div>'+maxed+pres+goal+(mob?'':sdStarsHTML(s)+sdPassifHTML(s))+'<div id="sd-quest"></div>'+
     '<div class="sd-world" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.05) 180px,rgba(12,10,8,.55) 300px,rgba(12,10,8,.82) 100%),url('+sdEraImg(s.era,"w")+')">'+SD_DEFS+''+
       '<ol class="sd-guide"><li id="sd-g1"><b>1</b>Tourne sur un plateau</li><li id="sd-g2"><b>2</b>Envoie la navette</li><li id="sd-g3"><b>3</b>Livre les cinémas</li><li id="sd-g4"><b>4</b>Engage des cinéastes</li></ol>'+
       '<div class="sd-buy" role="group" aria-label="Quantité de niveaux à acheter"><span>Acheter</span>'+[[1,"×1"],[10,"×10"],["max","Max"]].map(([k,l])=>'<button data-act="sdn-bx" data-v="'+k+'" aria-pressed="'+((s.bx||1)===k)+'">'+l+'</button>').join("")+'<small>★ = l’amélioration la plus rentable</small></div>'+
@@ -374,7 +388,7 @@ function sdDraw(){
       '<div class="sd-panel sd-station"><span class="sd-step">3</span>'+sdTap("sd-tap-dist","sdn-dist",null,sdPush("dist"),"Livrer",!!s.mg.dist)+'<div class="sd-fbody"><div class="sd-ft"><b>Distribution</b><span class="sd-lv">Niv. '+s.dist+'</span></div><small>Livre '+sdN(sdDistCap(s))+' bobines en '+sdDistT(s,false)+' s</small></div><div class="sd-acts">'+sdUpBtn("dist",s)+sdMgrChip(s,"dist")+'</div></div>'+
       '<div class="sd-panel sd-station"><span class="sd-step">2</span>'+sdTap("sd-tap-nav","sdn-nav",null,sdPush("nav"),"Envoyer",!!s.mg.nav)+'<div class="sd-fbody"><div class="sd-ft"><b>Navette du montage</b><span class="sd-lv">Niv. '+s.nav+'</span></div><small>Charge '+sdN(sdNavCap(s))+' bobines · aller-retour '+sdNavT(s,false).toFixed(1).replace(".",",")+' s</small></div><div class="sd-acts">'+sdUpBtn("nav",s)+sdMgrChip(s,"nav")+'</div></div>'+
       '<div class="sd-body"><div class="sd-shaft"><span class="sd-car" id="sd-car">'+sdArt(s.era).car+'</span></div><div class="sd-floors"><p class="sd-zone"><span class="sd-step">1</span>Les plateaux de tournage</p>'+rows+'</div></div>'+
-    '</div></div>'+
+    '</div>'+tail+'</div>'+
     '<p class="muted" style="margin-top:14px">Astuce : chaque carte de ta collection ajoute 1 % aux billets, et un cinéaste dont tu possèdes la carte (★) travaille 50 % plus vite. Tous les 25 niveaux, un plateau reçoit une palme qui double sa production. Les affiches viennent de ta collection (en gris : une carte à gagner). Fond : <em>'+esc(sdArt(s.era).film.t)+'</em> de '+esc(sdArt(s.era).film.r)+' ('+sdArt(s.era).film.a+'), image TMDB.</p>';
   const top=document.querySelector(".top");document.documentElement.style.setProperty("--sdtop",((top?top.offsetHeight:0)+6)+"px");
   sdUpdate();
@@ -396,7 +410,7 @@ function sdUpdate(){
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v;};
   const ring=(id,p)=>{const e=document.getElementById(id);if(e)e.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(3));return e;};
   set("sd-cash",sdN(s.cash));
-  const rr=sdRates(s);set("sd-rate","+"+sdN(rr.r)+" par seconde");
+  const rr=sdRates(s);set("sd-rate","+"+sdN(rr.r)+(sdMob()?" /s":" par seconde"));
   const fst=s.stock.reduce((a,b)=>a+b,0);
   set("sd-stock",sdN(fst+s.mont));set("sd-stock-d",sdN(fst)+" sur les plateaux · "+sdN(s.mont)+" au montage");
   set("sd-neck",rr.r>0?"⚠ Ce qui te ralentit : "+rr.neck+". Améliore-"+(rr.neck==="les plateaux"?"les":"la")+" en priorité.":"");

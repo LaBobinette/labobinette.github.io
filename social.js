@@ -150,7 +150,7 @@ function acctName(){
 function avChip(){
   const nm=acctName(),L=(h,l)=>'<a href="#'+h+'">'+l+'</a>';
   return '<details class="me-menu"><summary class="me-chip" aria-label="Menu du compte : '+esc(nm)+'">'+avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name)+'<span class="me-l">'+(typeof nameHTML==="function"?nameHTML(nm,colsDone()):esc(nm))+'</span><span class="me-car" aria-hidden="true">▾</span></summary>'+
-    '<nav class="me-drop" aria-label="'+esc(nm)+'">'+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
+    '<nav class="me-drop" aria-label="'+esc(nm)+'">'+(typeof pubNoAcc==="function"&&pubNoAcc()?'<p class="note" style="margin:0;padding:8px 12px;max-width:240px;text-transform:none;letter-spacing:0">'+PUB_NOACC+'</p><hr>':"")+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
     '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+'</nav></details>';
 }
 document.addEventListener("click",e=>{document.querySelectorAll("details.me-menu[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".me-drop a"))d.removeAttribute("open");});});
@@ -535,7 +535,7 @@ async function viewProfil(id){
     return;
   }
   app().innerHTML=back("#classement","Classement")+'<p class="muted">Chargement du profil…</p>';
-  if(!DB){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>Les profils ne sont visibles que sur claude.ai.</p></div>';return;}
+  if(!DB){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>'+(pubNoAcc()?"Les profils arriveront avec les comptes, bientôt.":"Les profils ne sont visibles que sur claude.ai.")+'</p></div>';return;}
   try{
     const snap=await DB.doc("profils/"+id).get();
     if(!snap.exists){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>Ce profil est masqué ou n’existe plus.</p></div>';return;}

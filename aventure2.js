@@ -201,7 +201,7 @@ function avRankScore(p){
 }
 async function avRankLoad(){
   const box=document.getElementById("av-rank");if(!box)return;
-  if(!DB||!UID){box.innerHTML='<p class="muted">Le classement apparaît quand tu utilises le site partagé (connecté à claude.ai).</p>';return;}
+  if(!DB||!UID){box.innerHTML='<p class="muted">'+(pubNoAcc()?"Le classement arrivera avec les comptes, bientôt.":"Le classement apparaît quand tu utilises le site partagé (connecté à claude.ai).")+'</p>';return;}
   if(typeof syncProfile==="function")syncProfile();
   const A=typeof amis==="function"?amis():{},fr=Object.keys(A).filter(id=>A[id]&&A[id].st==="ok"&&okId(id));
   let rows=[];

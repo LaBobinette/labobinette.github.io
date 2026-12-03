@@ -37,10 +37,50 @@ function decade(a){return Math.floor(a/10)*10;}
 /* Grande base : les 240 fiches du site + la base du Film du soir (chargée en arrière-plan). 60 % des tirages viennent de la grande base quand elle est prête. */
 function gPool(filter){
   if(typeof loadSoir==="function")loadSoir();
-  const base=FILMS.filter(filter),big=(typeof SOIR!=="undefined"&&SOIR&&SOIR.f?SOIR.f:[]).filter(filter);
+  /* v109 : la grande base ne garde que les films assez connus (au moins 1 000 votes TMDB) et au titre en alphabet latin */
+  const base=FILMS.filter(filter),big=qzBig().filter(filter);
   return big.length&&(!base.length||Math.random()<0.6)?big:base;
 }
-function gShort(t,n){t=String(t||"").replace(/s+/g," ").trim();return t.length>n?t.slice(0,n-1).replace(/s+S*$/,"")+"…":t;}
+/* v109 (quiz) : outils partagés de leurres et d’anti-répétition, préfixe qz */
+function qzLatin(t){return !/[^\p{Script=Latin}\p{N}\p{P}\p{S}\p{Z}]/u.test(String(t||""));}
+/* grande base filtrée (connus, alphabet latin), calculée une fois par chargement de la base */
+function qzBig(){
+  const S0=typeof SOIR!=="undefined"&&SOIR&&SOIR.f?SOIR.f:[];
+  if(!G.qzB||G.qzB.n!==S0.length)G.qzB={n:S0.length,l:S0.filter(f=>f.nv>=1000&&qzLatin(f.t))};
+  return G.qzB.l;
+}
+function qzMot(t){const n=norm(t);return (n.split(" ")[0]||n);}
+function qzGen(g){return String(g||"").toLowerCase().split(/[\s,]+/).filter(w=>w.length>=4);}
+/* n films proches de f (époque ±10 ans, même pays, même genre), tirés au hasard parmi les meilleurs ; jamais le même titre, ni la même série (premier mot du titre), ni un titre qui commence par l’autre */
+function qzProche(f,cands,n,o){
+  o=o||{};const nf=norm(f.t),mf=qzMot(f.t),gf=qzGen(f.g),seen=new Set([nf]),rows=[];
+  for(const c of cands){
+    if(!c||!c.t||c===f)continue;
+    const gap=(c.a&&f.a)?Math.abs(c.a-f.a):0;
+    let s=Math.max(0,gap-10)/10+gap/60;
+    if(f.p&&c.p&&f.p!==c.p)s+=1.2;
+    if(gf.length&&c.g&&!qzGen(c.g).some(x=>gf.includes(x)))s+=0.6;
+    rows.push({c:c,s:s+Math.random()*1.5});
+  }
+  rows.sort((a,b)=>a.s-b.s);
+  const out=[];
+  for(const r of rows){const nc=norm(r.c.t);if(!nc||seen.has(nc)||nc.indexOf(nf)===0||nf.indexOf(nc)===0||qzMot(r.c.t)===mf)continue;seen.add(nc);out.push(r.c);if(out.length>=n)break;}
+  return out;
+}
+/* ensemble des titres connus (fiches + grande base), pour distinguer « un autre film » d’une faute de frappe */
+function qzTitres(){
+  const big=typeof SOIR!=="undefined"&&SOIR&&SOIR.f?SOIR.f:[],k=FILMS.length+"|"+big.length;
+  if(!G.qzT||G.qzT.k!==k){const m=new Set();FILMS.concat(big).forEach(x=>{const n=norm(x.t);if(n)m.add(n);});G.qzT={k:k,m:m};}
+  return G.qzT.m;
+}
+/* mémoire des dernières questions d’un jeu (en mémoire, par session) */
+function qzVu(jeu,cle,max){
+  const m=G.qzRec=G.qzRec||{},l=m[jeu]=m[jeu]||[],vu=l.includes(cle);
+  if(!vu){l.push(cle);while(l.length>(max||30))l.shift();}
+  return vu;
+}
+function qzVuTest(jeu,cle){return ((G.qzRec||{})[jeu]||[]).includes(cle);}
+function gShort(t,n){t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,"")+"…":t;}
 function filmInfo(f){
   const dur=f.d?Math.floor(f.d/60)+" h "+pad(f.d%60):"";
   const sum=f.ov?gShort(f.ov,170):(f.i&&f.i[1]?f.i[1]:"");
@@ -99,7 +139,7 @@ function dvMask(txt,f){
   words.forEach(w=>{s=s.replace(new RegExp("(^|[^\\p{L}])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=[^\\p{L}]|$)","giu"),"$1…");});
   return s;
 }
-function dvBig(f){return f.x&&f.ov&&f.c&&f.c.length>=2&&f.nv>=3000;}
+function dvBig(f){return f.x&&f.ov&&f.c&&f.c.length>=2&&f.nv>=3000&&qzLatin(f.t);}
 /* Aléa à graine (xmur3 + mulberry32) : même graine = mêmes indices. Partie libre : graine aléatoire ; film du jour : date + id du film. */
 function dvRng(seed){
   const s=String(seed);let h=1779033703^s.length;
@@ -153,6 +193,10 @@ function guessOk(f,g){
   /* le titre court (avant « : » ou « - ») suffit : « Le Hobbit » pour « Le Hobbit : un voyage inattendu » */
   const main=t=>{const m=String(t||"").split(/\s*[:：]\s*|\s+[-–—]\s+/)[0];return m&&m.length>=3?norm(m):"";};
   const cands=[norm(f.t),main(f.t)];if(f.vo)cands.push(norm(f.vo),main(f.vo));(f.al||[]).forEach(x=>cands.push(norm(x)));
+  /* v109 : titre complet (ou titre original, ou alias) exact = juste ; si ce qui est tapé est exactement le titre d’un AUTRE film connu, pas de tolérance (suite, remake, « Toy Story » pour « Tokyo Story ») */
+  const full=[norm(f.t)];if(f.vo)full.push(norm(f.vo));(f.al||[]).forEach(x=>full.push(norm(x)));
+  if(full.includes(n))return true;
+  if(qzTitres().has(n))return false;
   return cands.filter(Boolean).some(c=>c===n||(c.length>6&&lev(c,n)<=2)||(c.length>=4&&c.length<=6&&lev(c,n)<=1)||(n.length>=8&&c.startsWith(n)&&n.length>=c.length*0.6));
 }
 function startDevine(mode){
@@ -243,8 +287,13 @@ ROUTES["jeu-devine-jour"]=()=>viewDevine("jour");
 /* ---------- Plus ou moins ---------- */
 function pmOk(f,mode){return f.a&&f.d>0&&f.r&&(mode!=="note"||(f.n>0&&f.nv>=300));}
 function pmPick(mode,a){
-  return pick(gPool(f=>f!==a&&pmOk(f,mode)&&(mode==="annee"?f.a!==a.a:mode==="note"?Math.abs(f.n-a.n)>=0.3:Math.abs(f.d-a.d)>=10)));
+  /* v109 : pas de film vu dans les 20 dernières manches (mémoire de session) */
+  const ok=f=>f!==a&&pmOk(f,mode)&&(mode==="annee"?f.a!==a.a:mode==="note"?Math.abs(f.n-a.n)>=0.3:Math.abs(f.d-a.d)>=10)&&qzPmTitre(f)!==qzPmTitre(a);
+  let b=pick(gPool(f=>ok(f)&&!qzVuTest("pm",f.id)))||pick(gPool(ok));
+  if(b){qzVu("pm",b.id,20);qzVu("pm",a.id,20);}
+  return b;
 }
+function qzPmTitre(f){return norm(f.t);}
 const PM_MODES={annee:"Année de sortie",duree:"Durée",note:"Note du public"};
 function viewPlusMoins(){
   setTab("jouer");pmStop();
@@ -340,7 +389,7 @@ function startFrise(){
   let set=[];
   for(let tries=0;tries<60&&set.length<N;tries++){
     set=[];
-    const pool=shuffle(gPool(f=>f.a&&f.r&&(key!=="d"||f.d>0)).slice());
+    const raw=gPool(f=>f.a&&f.r&&(key!=="d"||f.d>0)).slice(),fresh=raw.filter(f=>!qzVuTest("fr",f.id)),pool=shuffle(fresh.length>=40?fresh:raw);
     if(mode==="facile"){
       const dec=new Set();
       for(const f of pool){if(!dec.has(decade(f.a))){dec.add(decade(f.a));set.push(f);}if(set.length===N)break;}
@@ -354,6 +403,7 @@ function startFrise(){
     }
   }
   if(set.length<N){const yrs=new Set();set=[];for(const f of shuffle(gPool(f=>f.a&&f.r&&f.d>0).slice())){const k=key==="d"?f.d:f.a;if(!yrs.has(k)){yrs.add(k);set.push(f);}if(set.length===N)break;}}
+  set.forEach(f=>qzVu("fr",f.id,30));
   G.fr={items:shuffle(set),done:false,key:key,n:N};
   drawFrise();
 }
@@ -403,19 +453,39 @@ function genQuestion(dom){
   if(pool.films.length)kinds.push("real","annee","pays");
   if(pool.cin.length)kinds.push("filmde");
   const k=pick(kinds.length?kinds:["real"]);
-  if(k==="seance"){const d=pick(PROG),q=pick(d.quiz);return {q:q.q,o:q.o,tag:"Séance "+pad(d.j)};}
+  if(k==="seance"){const d=pick(PROG),q=pick(d.quiz);return {q:q.q,o:q.o,tag:"Séance "+pad(d.j),ex:"Réponse : "+q.o[0]+" (séance "+pad(d.j)+(d.titre?", « "+plain(d.titre)+" »":"")+")."};}
   if(k==="filmde"){
-    const c=pick(pool.cin),good=pick(c.commencer).t;
-    const bad=others(CINEASTES.filter(x=>x!==c).flatMap(x=>x.commencer.map(y=>y.t)),3,good);
-    return {q:"Quel film a été réalisé par "+c.nom+" ?",o:[good].concat(bad),tag:"Cinéastes"};
+    /* v109 : leurres = films d’autres cinéastes, de la même époque (±10 ans) et du même pays quand c’est possible ; jamais un film aussi réalisé par ce cinéaste */
+    const c=pick(pool.cin),gi=pick(c.commencer),good=gi.t,mine=new Set(c.commencer.map(y=>norm(y.t)));
+    if(!G.qzFd||G.qzFd.n!==CINEASTES.length){const l=[];CINEASTES.forEach(x=>x.commencer.forEach(y=>{if(!y.t)return;const fi=findFilmByTitle(y.t,y.a);l.push({t:y.t,a:y.a,p:x.p,c:x,nt:norm(y.t),re:fi&&fi.r?norm(fi.r):""});}));G.qzFd={n:CINEASTES.length,l:l};}
+    const nc=norm(c.nom),cands=G.qzFd.l.filter(y=>y.c!==c&&!mine.has(y.nt)&&!(y.re&&y.re.includes(nc)));
+    let bad=qzProche({t:good,a:gi.a,p:c.p},cands,3).map(x=>x.t);
+    if(bad.length<3)bad=bad.concat(others(cands.map(x=>x.t),3-bad.length,good)).slice(0,3);
+    return {q:"Quel film a été réalisé par "+c.nom+" ?",o:[good].concat(bad),tag:"Cinéastes",ex:"Réponse : "+good+" ("+gi.a+", "+c.nom+")."};
   }
-  const f=pick(pool.films.length?pool.films:FILMS);
-  if(k==="real")return {q:"Qui a réalisé « "+f.t+" » ?",o:[f.r].concat(others(FILMS.map(x=>x.r),3,f.r)),tag:"Films"};
+  const f=pick(pool.films.length?pool.films:FILMS),fiche=" (« "+f.t+" », "+f.a+", "+f.r+")";
+  if(k==="real"){
+    /* v109 : leurres = réalisateurs de films de la même époque et du même pays quand c’est possible ; pas de nom qui recoupe celui de la bonne réponse (co-réalisateurs) */
+    const mots=s=>norm(s).split(" ").filter(w=>w.length>=4),mf=mots(f.r);
+    const cands=FILMS.filter(x=>x.r&&x.r!==f.r&&!mots(x.r).some(w=>mf.includes(w)));
+    let bad=Array.from(new Set(qzProche(f,cands,8).map(x=>x.r))).slice(0,3);
+    if(bad.length<3)bad=bad.concat(others(cands.map(x=>x.r),3-bad.length,f.r)).slice(0,3);
+    return {q:"Qui a réalisé « "+f.t+" » ?",o:[f.r].concat(bad),tag:"Films",ex:"Réponse : "+f.r+" (« "+f.t+" », "+f.a+")."};
+  }
   if(k==="annee"){
-    const yrs=new Set();while(yrs.size<3){const d=(Math.floor(Math.random()*11)+2)*(Math.random()<.5?-1:1);const y=f.a+d;if(y!==f.a&&y<=2026)yrs.add(String(y));}
-    return {q:"En quelle année est sorti « "+f.t+" » ?",o:[String(f.a)].concat(Array.from(yrs)),tag:"Films"};
+    /* v109 : années de ±3 à ±10 ans (jamais à un an près : sortie en festival ou en salle), entre 1895 et 2026, espacées d’au moins 2 ans */
+    const ys=[f.a];
+    for(let t=0;t<80&&ys.length<4;t++){const d=(Math.floor(Math.random()*8)+3)*(Math.random()<.5?-1:1),y=f.a+d;if(y>=1895&&y<=2026&&ys.every(z=>Math.abs(z-y)>=2))ys.push(y);}
+    for(let d=3;ys.length<4;d++){const y=f.a+d;if(y<=2026&&!ys.includes(y))ys.push(y);else if(f.a-d>=1895&&!ys.includes(f.a-d))ys.push(f.a-d);}
+    return {q:"En quelle année est sorti « "+f.t+" » ?",o:ys.map(String),tag:"Films",ex:"Réponse : "+f.a+" (« "+f.t+" », de "+f.r+")."};
   }
-  return {q:"De quel pays vient « "+f.t+" » ?",o:[paysNom(f.p)].concat(others(PAYS.map(paysNom),3,paysNom(f.p))),tag:"Films"};
+  /* pays : leurres parmi les pays qui tournaient à la même époque, hors pays souvent coproducteurs du pays de la bonne réponse */
+  const GR=[["hollywood","britannique","canadien","oceanie"],["francais","belge","canadien"],["espagnol","mexicain","argentin","chilien"]],conf=new Set();
+  GR.forEach(g=>{if(g.includes(f.p))g.forEach(x=>conf.add(x));});conf.add(f.p);
+  let near=Array.from(new Set(FILMS.filter(x=>x.p&&!conf.has(x.p)&&Math.abs(x.a-f.a)<=15).map(x=>x.p)));
+  if(near.length<3)near=near.concat(PAYS.filter(x=>!conf.has(x)&&!near.includes(x)));
+  const bad=others(near.map(paysNom),3,paysNom(f.p));
+  return {q:"De quel pays vient « "+f.t+" » ?",o:[paysNom(f.p)].concat(bad),tag:"Films",ex:"Réponse : "+paysNom(f.p)+fiche+"."};
 }
 function viewMarathon(){
   setTab("jouer");
@@ -442,7 +512,9 @@ function startMarathon(){
 }
 function nextMaQ(){
   const g=G.ma;if(!g||g.over)return;
-  g.q=genQuestion(g.dom);g.opts=shuffle(g.q.o.slice());g.lock=false;
+  /* v109 : pas de question déjà posée parmi les 60 dernières (mémoire de session) */
+  let q=genQuestion(g.dom);for(let t=0;t<12&&qzVuTest("ma",q.q);t++)q=genQuestion(g.dom);qzVu("ma",q.q,60);
+  g.q=q;g.opts=shuffle(g.q.o.slice());g.lock=false;
   drawMa();
 }
 function drawMa(fb){
@@ -455,14 +527,15 @@ function drawMa(fb){
   }
   const status=g.mode==="chrono"?'<span class="mono">Temps : <b id="ma-time">'+Math.max(0,Math.ceil((g.end-Date.now())/1000))+' s</b></span>':'<span class="hearts">'+"♥".repeat(g.lives)+'<span class="lost">'+"♥".repeat(3-g.lives)+'</span></span>';
   box.innerHTML='<div class="qbox"><div class="row" style="justify-content:space-between"><span class="mono">'+g.ok+' bonne'+(g.ok>1?"s":"")+' réponse'+(g.ok>1?"s":"")+' · '+esc(g.q.tag)+'</span>'+status+'</div>'+
-    '<p class="qtext">'+fmt(g.q.q)+'</p><div class="opts">'+g.opts.map((o,k)=>'<button class="opt'+(fb&&o===g.q.o[0]?" right":"")+(fb&&fb.k===k&&!fb.ok?" wrong":"")+'" data-act="ma-ans" data-k="'+k+'"'+(g.lock?" disabled":"")+'><span class="k">'+"ABCD"[k]+'</span><span>'+fmt(o)+'</span></button>').join("")+'</div></div>';
+    '<p class="qtext">'+fmt(g.q.q)+'</p><div class="opts">'+g.opts.map((o,k)=>'<button class="opt'+(fb&&o===g.q.o[0]?" right":"")+(fb&&fb.k===k&&!fb.ok?" wrong":"")+'" data-act="ma-ans" data-k="'+k+'"'+(g.lock?" disabled":"")+'><span class="k">'+"ABCD"[k]+'</span><span>'+fmt(o)+'</span></button>').join("")+'</div>'+(fb&&g.q.ex?'<p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ ":"✗ ")+esc(g.q.ex)+'</p>':'')+'</div>';
 }
 function maAnswer(k){
   const g=G.ma;if(!g||g.lock||g.over)return;
   const ok=g.opts[k]===g.q.o[0];
   g.lock=true;g.n++;if(ok)g.ok++;else if(g.mode==="survie")g.lives--;
   drawMa({k:k,ok:ok});
-  const tid=setTimeout(()=>{if(g.mode==="survie"&&g.lives<=0)endMarathon();else nextMaQ();},ok?450:1100);
+  /* v109 : un peu plus de temps pour lire la ligne « Réponse : … » (2 400 ms si raté en survie, 1 500 en chrono) */
+  const tid=setTimeout(()=>{if(g.mode==="survie"&&g.lives<=0)endMarathon();else nextMaQ();},g.mode==="survie"?(ok?1000:2400):(ok?600:1500));
   STOPPERS.push(()=>clearTimeout(tid));
 }
 function endMarathon(){
@@ -487,7 +560,10 @@ function nextEmoji(){
   const g=G.em,pool=FILMS.filter(f=>f.e&&!g.recent.includes(f.id));
   g.f=pick(pool.length?pool:FILMS.filter(f=>f.e));
   g.recent.push(g.f.id);if(g.recent.length>25)g.recent.shift();
-  g.opts=shuffle([g.f.t].concat(others(FILMS.filter(f=>f!==g.f).map(f=>f.t),3,g.f.t)));g.lock=false;
+  /* v109 : leurres de la même époque (±10 ans), du même pays et du même genre quand c’est possible, jamais de la même série */
+  let bad=qzProche(g.f,FILMS.filter(f=>f!==g.f),3).map(f=>f.t);
+  if(bad.length<3)bad=bad.concat(others(FILMS.filter(f=>f!==g.f).map(f=>f.t),3-bad.length,g.f.t)).slice(0,3);
+  g.opts=shuffle([g.f.t].concat(bad));g.lock=false;
   drawEmoji();
 }
 function drawEmoji(fb){

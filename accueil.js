@@ -63,7 +63,7 @@ function viewHome(){
     lbDrop("Populaires",[goBtn("Vus récemment",'data-vu="vus" data-sort="vu"'),goBtn("Coups de cœur",'data-vu="coeurs"'),goBtn("Plus récents",'data-sort="recent"'),goBtn("Plus anciens",'data-sort="annee"')])+
     lbDrop("Genre",GENRES.map(g=>goBtn(g[1],'data-g="'+g[0]+'"')))+
     lbDrop("Pays",pays.map(k=>goBtn(paysNom(k),'data-p="'+k+'"')))+
-    lbDrop("Autre",[goBtn("Ta liste À voir",'data-vu="avoir"'),goBtn("Pas encore vus",'data-vu="nonvus"'),'<a href="#cineastes">Cinéastes</a>','<a href="#cycles">Cycles</a>','<a href="#sorties">Sorties en salle</a>'])+
+    lbDrop("Autre",[goBtn("Ta liste À voir",'data-vu="avoir"'),goBtn("Pas encore vus",'data-vu="nonvus"'),'<a href="#cineastes">Cinéastes</a>','<a href="#cycles">Cycles</a>','<a href="#documentaires">Documentaires</a>','<a href="#sorties">Sorties en salle</a>'])+
     '</div><label class="lb-find"><span>Trouver un film</span><input id="lb-q" list="films-dl" autocomplete="off" placeholder="Titre, cinéaste…"></label></div>';
   const sel=homeSelection().map(f=>'<div class="lb-cell">'+poster(f)+homeStats(f)+'</div>');
   /* v103 : accueil allégé et hiérarchisé — une seule rangée « À la une », puis une grande carte, des cartes moyennes, des petites */

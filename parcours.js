@@ -46,7 +46,17 @@ const PARCOURS=[
  {k:"court",id:"age-or-mexicain",t:"L’âge d’or du cinéma mexicain",why:"Gabriel Figueroa : ciels immenses et paysages sculptés par la lumière."},
  {k:"court",id:"roma-cuaron",t:"Roma, le réalisateur derrière la caméra",why:"Cuarón signe lui-même l’image, en noir et blanc numérique."},
  {k:"film",id:"roma",t:"Roma",why:"2018 : à voir pour juger son noir et blanc."},
- {k:"jeu",id:"photogramme",t:"Le photogramme",why:"Devine le film depuis une image floue : l’œil avant tout."}]}
+ {k:"jeu",id:"photogramme",t:"Le photogramme",why:"Devine le film depuis une image floue : l’œil avant tout."}]},
+{id:"documentaire",titre:"Le documentaire, l’autre cinéma",accroche:"De Nanouk à Visages Villages : cent ans de films qui filment le réel.",steps:[
+ {k:"film",id:"nanouk-l-esquimau",t:"Nanouk l’Esquimau",why:"1922 : Robert Flaherty filme la vie d’une famille inuit, une des œuvres fondatrices du documentaire."},
+ {k:"film",id:"l-homme-a-la-camera",t:"L’Homme à la caméra",why:"1929 : Dziga Vertov montre la ville et le cinéma en train de se faire."},
+ {k:"technique",id:"cinema-direct",t:"Le cinéma direct",why:"Vers 1960, caméra légère et son synchrone permettent de filmer la vie sur le vif."},
+ {k:"film",id:"chronique-d-un-ete-paris-1960",t:"Chronique d’un été",why:"1961 : Jean Rouch et Edgar Morin interrogent des Parisiens et les font réagir au film."},
+ {k:"film",id:"nuit-et-brouillard",t:"Nuit et Brouillard",why:"1956 : Alain Resnais évoque les camps nazis en mêlant archives et images du présent."},
+ {k:"film",id:"les-glaneurs-et-la-glaneuse",t:"Les Glaneurs et la Glaneuse",why:"2000 : Agnès Varda filme ceux qui récupèrent ce que les autres jettent, et se filme elle-même."},
+ {k:"film",id:"etre-et-avoir",t:"Être et avoir",why:"2002 : Nicolas Philibert passe une année dans une classe unique de village."},
+ {k:"film",id:"grizzly-man",t:"Grizzly Man",why:"2005 : Werner Herzog reconstitue le parcours de Timothy Treadwell à partir de ses propres images."},
+ {k:"film",id:"visages-villages",t:"Visages Villages",why:"2017 : Agnès Varda et le photographe JR parcourent la France et collent des portraits sur les murs."}]}
 ];
 const PARCOURS_JEU={frise:"jeu-frise",devine:"jeu-devine",photogramme:"jeu-photogramme",plusmoins:"jeu-plusmoins",emojis:"jeu-emojis"};
 

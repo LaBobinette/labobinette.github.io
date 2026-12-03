@@ -239,8 +239,9 @@ function afNext(){
   if(!ALL.length)return;
   let pool=ALL.filter(f=>!rec.includes(f.id));if(!pool.length)pool=ALL;
   g.f=pick(pool);rec.push(g.f.id);while(rec.length>Math.min(80,ALL.length-4))rec.shift();
-  const near=ALL.filter(x=>x.id!==g.f.id&&Math.abs(x.a-g.f.a)<=10),far=ALL.filter(x=>x.id!==g.f.id&&Math.abs(x.a-g.f.a)>10);
-  const dec=shuffle(near).slice(0,3);if(dec.length<3)dec.push(...shuffle(far).slice(0,3-dec.length));
+  /* v109 : leurres de la même époque (±10 ans), du même pays et du même genre quand c’est possible, jamais de la même série ni du même titre */
+  const dec=qzProche(g.f,ALL.filter(x=>x.id!==g.f.id),3);
+  if(dec.length<3)dec.push(...shuffle(ALL.filter(x=>x.id!==g.f.id&&!dec.includes(x))).slice(0,3-dec.length));
   g.opts=shuffle([g.f].concat(dec));g.lvl=0;g.over=false;g.won=false;g.pickI=null;g.xp=0;g.pts=0;
   afStop();afDraw();
   if(!g4Reduced())g.tm=setInterval(afTick,AF_MS);
@@ -349,8 +350,10 @@ function qdMake(g){
   const q=freshPick(g,CIT.q,x=>x.c);
   const auth=Array.from(new Set(CIT.q.map(x=>x.n))).filter(n=>n!==q.n);
   const pays=n=>{const x=CIT.q.find(y=>y.n===n);return x?x.p:"";};
-  const same=shuffle(auth.filter(n=>pays(n)===q.p)),other=shuffle(auth.filter(n=>pays(n)!==q.p));
-  let dec=same.slice(0,2).concat(other).slice(0,3);
+  /* v109 : leurres choisis par proximité d’époque (année de naissance, fiche cinéaste) et de pays ; repli sur le pays seul si la fiche manque */
+  const an=n=>{const c=(CINEASTES||[]).find(x=>x.nom===n),m=c&&String(c.vie||"").match(/\d{4}/);return m?+m[0]:null;},y0=an(q.n);
+  const sc=n=>{const y=an(n);return (y0&&y?Math.abs(y-y0)/10:2)+(pays(n)===q.p?0:1.2)+Math.random()*1.5;};
+  let dec=auth.map(n=>({n:n,s:sc(n)})).sort((a,b)=>a.s-b.s).slice(0,3).map(x=>x.n);
   if(dec.length<3)dec=dec.concat(shuffle((CINEASTES||[]).map(c=>c.nom).filter(n=>n!==q.n&&!dec.includes(n))).slice(0,3-dec.length));
   return {q:q,good:q.n,opts:shuffle([q.n].concat(dec))};
 }

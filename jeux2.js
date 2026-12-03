@@ -57,8 +57,22 @@ ROUTES["jeu-vraifaux"]=viewVraiFaux;
 function viewRepliques(){
   setTab("jouer");
   streakGame("repliques","La réplique culte","De quel film vient cette réplique ? Trois vies, une série à faire grimper.",
-    g=>{const r=freshPick(g,J2.repliques,x=>x.r);const others=shuffle(Array.from(new Set(J2.repliques.filter(x=>x.t!==r.t).map(x=>x.t)))).slice(0,3);return {r:r,good:r.t,opts:shuffle([r.t].concat(others))};},
-    (it,fb,lock)=>'<p class="replique">« '+esc(it.r.r)+' »</p>'+optButtons("repliques",it,fb,lock)+(fb?'<p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact":"✗ C’était "+esc(it.good))+' ('+it.r.a+')</p>'+filmMore(it.good,it.r.a):''));
+    g=>{const r=freshPick(g,J2.repliques,x=>x.r);return {r:r,good:r.t,opts:shuffle([r.t].concat(qzRepLeurres(r))),shown:qzRepMasque(r)};},
+    (it,fb,lock)=>'<p class="replique">« '+esc(it.shown)+' »</p>'+optButtons("repliques",it,fb,lock)+(fb?'<p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact":"✗ C’était "+esc(it.good))+' ('+it.r.a+qzRepReal(it.r)+')</p>'+(it.shown!==it.r.r?'<p class="muted">La réplique en entier : « '+esc(it.r.r)+' »</p>':'')+filmMore(it.good,it.r.a):''));
+}
+/* v109 : leurres de la même époque (±10 ans) et du même pays quand c’est possible, jamais le même titre ni la même série ; mots du titre masqués dans la réplique */
+function qzRepFiche(r){const f=findFilmByTitle(r.t,r.a);return {t:r.t,a:r.a,p:f&&f.p,g:f&&f.g,r:f&&f.r};}
+function qzRepLeurres(r){
+  if(!G.qzRepC||G.qzRepC.n!==J2.repliques.length){const seen=new Set();G.qzRepC={n:J2.repliques.length,l:J2.repliques.filter(x=>{const k=norm(x.t)+"|"+x.a;if(seen.has(k))return false;seen.add(k);return true;}).map(qzRepFiche)};}
+  let bad=qzProche(qzRepFiche(r),G.qzRepC.l,3).map(x=>x.t);
+  if(bad.length<3)bad=bad.concat(shuffle(Array.from(new Set(J2.repliques.filter(x=>x.t!==r.t&&!bad.includes(x.t)).map(x=>x.t)))).slice(0,3-bad.length));
+  return bad;
+}
+function qzRepReal(r){const f=findFilmByTitle(r.t,r.a);return f&&f.r?", "+f.r:"";}
+function qzRepMasque(r){
+  let s=String(r.r);const mots=r.t.split(/[\s’'«»"().,:;!?-]+/).filter(w=>w.length>=4);
+  mots.forEach(w=>{s=s.replace(new RegExp("(^|[^\\p{L}])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=[^\\p{L}]|$)","giu"),"$1…");});
+  return s;
 }
 ROUTES["jeu-repliques"]=viewRepliques;
 
@@ -75,19 +89,24 @@ function castPool(){
   CAST_CACHE={key:key,all:all,cur:J2.casting,actorFilms:actorFilms};
   return CAST_CACHE;
 }
-function castingQ(){
+function castingQ(g){
   if(typeof loadSoir==="function")loadSoir();
-  const P=castPool(),actorFilms=P.actorFilms;
+  const P=castPool(),actorFilms=P.actorFilms,rec=g&&g.recent?g.recent:(G.qzCaRec=G.qzCaRec||[]);
   /* moitié des questions sur la liste choisie, moitié sur la grande base ; acteurs connus (au moins 2 films) de préférence */
   const src=Math.random()<0.5||P.all.length===P.cur.length?P.cur:P.all;
   let f=pick(src),good=pick(f.c);
-  for(let k=0;k<12&&(actorFilms[good]||[]).length<2;k++){f=pick(src);good=pick(f.c);}
-  /* distracteurs : acteurs absents de ce film et dont tous les films connus sont éloignés d’au moins 15 ans */
-  const cands=Object.keys(actorFilms).filter(a=>actorFilms[a].length>=2&&!f.c.includes(a)&&actorFilms[a].every(x=>Math.abs(x.a-f.a)>=15));
-  const bad=shuffle(cands).slice(0,3);
+  /* v109 : pas de film posé dans les 25 dernières questions (mémoire de la partie, ou de la session pour le duel) */
+  for(let k=0;k<14&&((actorFilms[good]||[]).length<2||rec.includes(f.t+"|"+f.a));k++){f=pick(src);good=pick(f.c);}
+  rec.push(f.t+"|"+f.a);while(rec.length>25)rec.shift();
+  /* v109 : distracteurs = acteurs absents de ce film, sans film connu à moins de 4 ans de lui, et dont la carrière est la plus proche de son époque (au lieu de 15 ans et plus d’écart) */
+  const med=a=>{const y=actorFilms[a].map(x=>x.a).sort((p,q)=>p-q);return y[Math.floor(y.length/2)];};
+  const cands=Object.keys(actorFilms).filter(a=>actorFilms[a].length>=2&&!f.c.includes(a)&&actorFilms[a].every(x=>Math.abs(x.a-f.a)>=4)).map(a=>({a:a,s:Math.abs(med(a)-f.a)+Math.random()*10}));
+  cands.sort((x,y)=>x.s-y.s);
+  const bad=cands.slice(0,3).map(x=>x.a);
   if(Math.random()<0.5||bad.length<3){
-    const fbad=Array.from(new Set(shuffle((src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)&&Math.abs(x.a-f.a)>=15)).slice(0,6).map(x=>x.t))).slice(0,3);
     const film=actorFilms[good].length>1?pick(actorFilms[good]):f;
+    let fbad=qzProche(film,(src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)),3).map(x=>x.t);
+    if(fbad.length<3)fbad=Array.from(new Set(shuffle((src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)&&Math.abs(x.a-film.a)>=15)).slice(0,6).map(x=>x.t))).slice(0,3);
     return {q:"Dans lequel de ces films joue "+good+" ?",good:film.t,film:film,opts:shuffle([film.t].concat(fbad.filter(t=>t!==film.t))),info:good+" joue dans "+film.t+" ("+film.a+")."};
   }
   return {q:"Qui joue dans « "+f.t+" » ("+f.a+") ?",good:good,film:f,opts:shuffle([good].concat(bad)),info:"Distribution principale : "+f.c.join(", ")+"."};
@@ -95,7 +114,7 @@ function castingQ(){
 function viewCasting(){
   setTab("jouer");
   streakGame("casting","Le casting","Relie les actrices et les acteurs à leurs films, parmi des milliers de distributions. Trois vies.",
-    ()=>castingQ(),
+    g=>castingQ(g),
     (it,fb,lock)=>'<p class="qtext">'+esc(it.q)+'</p>'+optButtons("casting",it,fb,lock)+(fb?'<p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact. ":"✗ Raté. ")+esc(it.info)+'</p>'+(it.film?filmMore(it.film.t,it.film.a):''):''));
 }
 ROUTES["jeu-casting"]=viewCasting;
@@ -114,7 +133,7 @@ function viewAnagramme(){
 }
 function nextAna(){
   const g=G.ana,pool=anaPool().filter(f=>!g.recent.includes(f.id));
-  g.f=pick(pool.length?pool:anaPool());g.recent.push(g.f.id);if(g.recent.length>30)g.recent.shift();
+  g.alt="";g.f=pick(pool.length?pool:anaPool());g.recent.push(g.f.id);if(g.recent.length>30)g.recent.shift();
   g.mix=g.f.t.split(" ").map(w=>scramble(w.toUpperCase())).join("  ");g.hint=0;g.over=false;g.won=false;drawAna();
 }
 function drawAna(){
@@ -125,10 +144,12 @@ function drawAna(){
     (g.hint?'<ul class="clean">'+hints.slice(0,g.hint).map(h=>'<li>'+esc(h)+'</li>').join("")+'</ul>':'')+
     (!g.over?'<form class="guess" id="anaform" autocomplete="off"><label for="anain" class="sr">Ta réponse</label><input id="anain" list="films-dl" placeholder="Le titre du film…"><button class="btn primary" type="submit">Valider</button></form>'+
       '<div class="row"><button class="btn ghost" data-act="ana-hint"'+(g.hint>=3?" disabled":"")+'>Un indice (−1)</button><button class="btn ghost" data-act="ana-give">Je donne ma langue au chat</button></div>'
-    :'<div class="reveal '+(g.won?"ok":"ko")+'"><p class="eyebrow">'+(g.won?"Trouvé ! +"+g.pts+" pts":"C’était…")+'</p><h2>'+esc(g.f.t)+'</h2><p class="mono">'+g.f.a+' · '+esc(g.f.r)+'</p>'+(g.won?'':'<p>'+filmInfo(g.f)+'</p>')+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+'<div class="row"><button class="btn primary" data-act="ana-next">Titre suivant</button>'+watchBtn(g.f.t,g.f.a)+'</div>'+filmMore(g.f.t,g.f.a)+'</div>')+'</section>';
+    :'<div class="reveal '+(g.won?"ok":"ko")+'"><p class="eyebrow">'+(g.won?"Trouvé ! +"+g.pts+" pts":"C’était…")+'</p><h2>'+esc(g.f.t)+'</h2><p class="mono">'+g.f.a+' · '+esc(g.f.r)+'</p>'+(g.won?(g.alt?'<p class="muted">Ta réponse « '+esc(g.alt)+' » utilise exactement les mêmes lettres : elle est acceptée.</p>':''):'<p>'+filmInfo(g.f)+'</p>')+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+'<div class="row"><button class="btn primary" data-act="ana-next">Titre suivant</button>'+watchBtn(g.f.t,g.f.a)+'</div>'+filmMore(g.f.t,g.f.a)+'</div>')+'</section>';
   const f=document.getElementById("anaform");
-  if(f){f.addEventListener("submit",e=>{e.preventDefault();const v=document.getElementById("anain").value.trim();if(!v)return;if(guessOk(g.f,v)){g.won=true;g.pts=Math.max(1,4-g.hint);endAna();}else{toast("Ce n’est pas ça. Réessaie !");}});document.getElementById("anain").focus({preventScroll:true});}
+  if(f){f.addEventListener("submit",e=>{e.preventDefault();const v=document.getElementById("anain").value.trim();if(!v)return;if(guessOk(g.f,v)||qzAnaAutre(g.f,v)){g.won=true;g.alt=guessOk(g.f,v)?"":v;g.pts=Math.max(1,4-g.hint);endAna();}else{toast("Ce n’est pas ça. Réessaie !");}});document.getElementById("anain").focus({preventScroll:true});}
 }
+/* v109 : un autre film connu dont le titre a exactement les mêmes lettres est une réponse juste */
+function qzAnaAutre(f,v){const L=s=>norm(s).replace(/ /g,"").split("").sort().join(""),n=norm(String(v).replace(/\(\d{4}\)\s*$/,""));return !!n&&qzTitres().has(n)&&L(n)===L(f.t);}
 function endAna(){
   const g=G.ana;g.over=true;g.n++;g.score+=g.won?g.pts:0;
   const st=gst("anagramme");st.played=(st.played||0)+1;if(g.won)st.won=(st.won||0)+1;st.best=Math.max(st.best||0,g.score);
@@ -183,7 +204,7 @@ function duelQ(){
   const k=pick(["base","base","casting","casting","replique","vraifaux","avant","note","technique"]);
   try{
     if(k==="casting"){const q=castingQ();return {q:q.q,o:[q.good].concat(q.opts.filter(o=>o!==q.good))};}
-    if(k==="replique"&&J2.repliques.length>4){const r=pick(J2.repliques);return {q:"De quel film vient cette réplique : « "+r.r+" » ?",o:[r.t].concat(shuffle(Array.from(new Set(J2.repliques.filter(x=>x.t!==r.t).map(x=>x.t)))).slice(0,3))};}
+    if(k==="replique"&&J2.repliques.length>4){const r=pick(J2.repliques);return {q:"De quel film vient cette réplique : « "+qzRepMasque(r)+" » ?",o:[r.t].concat(qzRepLeurres(r))};}
     if(k==="vraifaux"&&J2.vraifaux.length){const v=pick(J2.vraifaux);return {q:"Vrai ou faux : "+v.s,o:v.v?["Vrai","Faux"]:["Faux","Vrai"]};}
     if(k==="avant"){const fs=[];for(const f of shuffle(gPool(f=>f.a&&f.r).slice())){if(fs.every(x=>Math.abs(x.a-f.a)>=4))fs.push(f);if(fs.length===4)break;}if(fs.length===4){fs.sort((x,y)=>x.a-y.a);return {q:"Lequel de ces films est sorti en premier ?",o:fs.map(f=>f.t+" ("+f.r+")")};}}
     if(k==="note"){const fs=[];for(const f of shuffle(gPool(f=>f.n>0&&f.nv>=1000).slice())){if(fs.every(x=>Math.abs(x.n-f.n)>=0.4))fs.push(f);if(fs.length===4)break;}if(fs.length===4){fs.sort((x,y)=>y.n-x.n);return {q:"Lequel de ces films est le mieux noté par le public (TMDB) ?",o:fs.map(f=>f.t+" ("+f.a+")")};}}

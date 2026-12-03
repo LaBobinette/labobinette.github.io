@@ -319,8 +319,12 @@ const EMPTY={
   social:["Une salle encore vide.","Les amis, messages et classements fonctionnent quand le site est ouvert depuis claude.ai, connecté à ton compte. Ici, tout le reste marche normalement.",[["Mon classement","#mon-classement"],["Jouer","#jouer"]]],
   sorties:["Le calendrier arrive mercredi.","Les sorties sont relevées chaque mercredi matin. En attendant, les critiques de la semaine sont déjà là.",[["Critique","#critique"],["Bandes-annonces","#bandes-annonces"]]]
 };
+/* v109 : copie publique sans connexion possible (mode local) : message clair au lieu de « claude.ai » */
+function pubNoAcc(){return !!(window.BOBINE_PUBLIC&&!(typeof BACKEND!=="undefined"&&BACKEND&&typeof BACKEND.canSignIn==="function"&&BACKEND.canSignIn()));}
+const PUB_NOACC="Les comptes arrivent bientôt : tes données restent sur cet appareil.";
 function emptyBlock(k,extra){
-  const e=EMPTY[k]||EMPTY.journal;
+  let e=EMPTY[k]||EMPTY.journal;
+  if(k==="social"&&pubNoAcc())e=["Une salle encore vide.","Les amis, messages et classements arriveront avec les comptes, bientôt. Pour l’instant, tes données restent sur cet appareil. Ici, tout le reste marche normalement.",e[2]];
   const sel=typeof homeSelection==="function"?homeSelection().slice(0,6):[];
   return '<div class="empty-b"><svg class="empty-i" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="5" fill="currentColor"/><circle cx="32" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="48" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="48" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'+
     '<p class="empty-t">'+e[0]+'</p><p class="empty-s">'+e[1]+'</p>'+(extra||"")+

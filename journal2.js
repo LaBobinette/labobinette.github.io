@@ -38,13 +38,13 @@ function jRewatches(E){
   const m=new Map();(E||JOURNAL.entries).forEach(e=>{const k=norm(e.t)+"|"+(e.a||"");if(!m.has(k))m.set(k,[]);m.get(k).push(e);});
   return Array.from(m.values()).filter(l=>l.length>1).map(l=>l.sort((x,y)=>(x.date||"").localeCompare(y.date||"")));
 }
-function jRwSection(){
-  const R=jRewatches().sort((a,b)=>(b[b.length-1].date||"").localeCompare(a[a.length-1].date||"")).slice(0,12);
-  if(!R.length)return '<section class="card"><p class="eyebrow">Revisionnages</p><p class="muted">Quand tu notes un film déjà présent dans ton journal, il est marqué « revu » et tu vois comment ton avis a changé.</p></section>';
-  return '<section class="card"><p class="eyebrow">Revisionnages · '+jPlur(jRewatches().length,"film")+' revu'+(jRewatches().length>1?"s":"")+'</p><ul class="rw-list">'+R.map(l=>{
+function jRwSection(bare){
+  const R=jRewatches().sort((a,b)=>(b[b.length-1].date||"").localeCompare(a[a.length-1].date||"")).slice(0,12),O=bare?'':'<section class="card">',C=bare?'':'</section>';
+  if(!R.length)return O+'<p class="eyebrow">Revisionnages</p><p class="muted">Quand tu notes un film déjà présent dans ton journal, il est marqué « revu » et tu vois comment ton avis a changé.</p>'+C;
+  return O+'<p class="eyebrow">Revisionnages · '+jPlur(jRewatches().length,"film")+' revu'+(jRewatches().length>1?"s":"")+'</p><ul class="rw-list">'+R.map(l=>{
     const e=l[l.length-1];
     return '<li><a href="'+jHref(e)+'"><em>'+esc(e.t)+'</em></a>'+(e.a?' <span class="muted">'+e.a+'</span>':'')+'<span class="rw-notes">'+l.map(x=>'<span title="'+(x.date?frDate(x.date):"")+'">'+(x.r?String(x.r).replace(".",",")+" ★":"–")+'</span>').join('<i>→</i>')+'</span></li>';
-  }).join("")+'</ul></section>';
+  }).join("")+'</ul>'+C;
 }
 
 /* ---------- calendrier ---------- */
@@ -207,7 +207,7 @@ function viewListe(id){
 async function viewListeAmi(uid,lid){
   setTab("journal");
   app().innerHTML=jTabs("l")+back("#listes","Listes")+'<p class="muted">Chargement…</p>';
-  if(!DB){app().innerHTML=jTabs("l")+back("#listes","Listes")+'<div class="card"><p>Les listes des amis sont visibles sur claude.ai.</p></div>';return;}
+  if(!DB){app().innerHTML=jTabs("l")+back("#listes","Listes")+'<div class="card"><p>'+(pubNoAcc()?"Les listes des amis arriveront avec les comptes, bientôt.":"Les listes des amis sont visibles sur claude.ai.")+'</p></div>';return;}
   try{
     const snap=await DB.doc("profils/"+uid).get(),p=snap.exists?snap.data():null,l=p&&Array.isArray(p.listes)?p.listes.find(x=>x&&x.id===lid):null;
     if(typeof msgNames==="function")await msgNames([uid]);

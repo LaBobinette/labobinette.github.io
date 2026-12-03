@@ -370,6 +370,7 @@ function viewAccueil(){
     hub("#carte","🌍","Carte du monde","Ton passeport, pays par pays.",stamps+" / "+PAYS.length+" tampons",stamps/Math.max(1,PAYS.length))+
     hub("#revisions","🔁","Révisions","Les questions passées et tes erreurs.",S.wrong.length+" à revoir",S.wrong.length?0.15:1)+
     hub("#carnet","📓","Films du programme","Un film par séance, à cocher.",Object.keys(S.seen).length+" / 30 vus",Object.keys(S.seen).length/30)+
+    (()=>{const nd=FILMS.filter(f=>/documentaire/i.test(f.g||"")),sv=typeof docSeenCount==="function"?docSeenCount():0;return hub("#documentaires","🎥","Documentaires","Auteurs, histoire, nature, musique, enquêtes.",typeof docSeenCount==="function"?sv+" / "+nd.length+" vus":nd.length+" films",nd.length?sv/nd.length:0);})()+
     '</div></section>';
   app().innerHTML='<div class="home">'+hero+day+'</div>'+hubs;
 }

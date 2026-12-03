@@ -7,7 +7,54 @@
    Les documents db cine/critiques-AAAA-MM-JJ ({maj, d, f}) remplacent la semaine d du fichier s’ils sont plus récents (tâche du mercredi) ; on garde les 5 dernières semaines.
    On ne garde jamais le texte des critiques : seulement la note, le nom du critique, le lien et un avis reformulé. */
 const CRIT={d:null,loading:false};
+/* ---------- note des spectateurs AlloCiné (spectateurs.json : outils-spectateurs.js ; nombres seulement, jamais de texte d’avis) ----------
+   f : {idAlloCiné : {n note /5, c nombre de notes, k nombre de critiques, r [5★..0★], u date du relevé}}. Le document db cine/sp (même forme) a priorité sur le fichier. */
+const SPEC={d:null,loading:false,tried:false};
+function spLoad(){
+  try{
+    if(SPEC.d||SPEC.loading||SPEC.tried)return;
+    SPEC.loading=true;
+    fetch("spectateurs.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.f&&typeof j.f==="object"){SPEC.d=j;if(/^#(critique|film-|journal-stats)/.test(location.hash))softRoute();}})
+      .catch(()=>{}).finally(()=>{SPEC.loading=false;SPEC.tried=true;});
+  }catch(e){}
+}
+function spOf(a){
+  try{
+    if(!a)return null;
+    const D=typeof CINE!=="undefined"&&CINE.docs&&CINE.docs.sp,S=D&&D.f?D:SPEC.d;
+    const e=S&&S.f?S.f[String(a)]:null;
+    return e&&typeof e.n==="number"&&e.c>0?e:null;
+  }catch(err){return null;}
+}
+/* alias pour la page Statistiques (moncine.js) : note spectateurs /5 d’une fiche de films.json, ou null */
+function specLoad(){spLoad();}
+function specOf(fiche){
+  try{
+    if(!fiche||!CRIT.d||!CRIT.d.c)return null;
+    const c=CRIT.d.c[fiche.id],e=c?spOf(c.a):null;
+    return e?e.n:null;
+  }catch(err){return null;}
+}
+function spFr(v){return String(v).replace(".",",");}
+function spInt(v){return String(v||0).replace(/\B(?=(\d{3})+(?!\d))/g," ");}
+/* petit indicateur pour les cartes et les bandeaux */
+function spBadge(a){
+  const e=spOf(a);if(!e)return "";
+  return '<span class="sp-mini" title="Note des spectateurs AlloCiné ('+spInt(e.c)+' notes)"><span class="sp-lab">Spectateurs</span> <b>'+spFr(e.n)+'</b></span>';
+}
+/* bloc complet de la fiche critique */
+function spBlock(a){
+  const e=spOf(a);if(!e)return "";
+  const r=Array.isArray(e.r)&&e.r.length===6?e.r:null,mx=r?Math.max.apply(null,r.concat([1])):1;
+  const lab=["5 étoiles","4 étoiles","3 étoiles","2 étoiles","1 étoile","0 étoile"];
+  const sum="Répartition des critiques spectateurs : "+(r?r.map((v,i)=>lab[i]+" "+v).join(", "):"indisponible");
+  return '<aside class="sp-box" aria-label="Spectateurs AlloCiné"><div class="sp-head"><p class="sp-ttl">Spectateurs AlloCiné</p>'+
+    '<p class="sp-note"><b>'+spFr(e.n)+'</b><span> / 5</span></p><p class="sp-cnt">'+spInt(e.c)+' note'+(e.c>1?'s':'')+(e.k?' · '+spInt(e.k)+' critique'+(e.k>1?'s':''):'')+'</p></div>'+
+    (r&&r.some(v=>v>0)?'<div class="sp-dist" role="img" aria-label="'+esc(sum)+'">'+r.map((v,i)=>'<div class="sp-row" aria-hidden="true"><span class="sp-st">'+(5-i)+' ★</span><span class="sp-bar"><i style="width:'+Math.round(v/mx*100)+'%"></i></span><span class="sp-nb">'+v+'</span></div>').join("")+'</div>':'')+
+    '<a class="sp-lien" href="https://www.allocine.fr/film/fichefilm-'+(+a)+'/critiques/spectateurs/" target="_blank" rel="noopener">Lire les avis sur AlloCiné ↗</a></aside>';
+}
 function critLoad(){
+  spLoad();
   vidsLoad();
   if(CRIT.d||CRIT.loading)return;CRIT.loading=true;
   fetch("critiques.json").then(r=>r.ok?r.json():null).then(j=>{if(j){CRIT.d=j;critIndex();}if(/^#(critique|bandes-annonces)/.test(location.hash))softRoute();})
@@ -198,7 +245,7 @@ function cCard(F,opt){
   opt=opt||{};const x=F.x||{},o=(x.o||[]).slice().sort((a,b)=>(b[1]==null?-1:b[1])-(a[1]==null?-1:a[1]));
   const top=JRN_TOP.map(k=>o.find(r=>cslug(r[0])===k)).filter(Boolean).slice(0,4);
   const meta=[cYear(F),cDir(F),F.f?F.f.g:(x.g||"").split(",")[0],x.d?Math.floor(x.d/60)+" h "+pad(x.d%60):(F.f?Math.floor(F.f.d/60)+" h "+pad(F.f.d%60):"")].filter(Boolean).map(esc).join(" · ");
-  return '<article class="ccard">'+cPoster(F)+'<div class="cc-tx"><div class="cc-h"><h3><a href="'+cHref(F.key)+'">'+esc(cTitle(F))+'</a>'+(x.rep?' <span class="tag">reprise</span>':'')+'</h3>'+cNote(x.m,x.n)+'</div>'+
+  return '<article class="ccard">'+cPoster(F)+'<div class="cc-tx"><div class="cc-h"><h3><a href="'+cHref(F.key)+'">'+esc(cTitle(F))+'</a>'+(x.rep?' <span class="tag">reprise</span>':'')+'</h3>'+cNote(x.m,x.n)+spBadge(x.a)+'</div>'+
     '<p class="mono muted cc-meta">'+meta+'</p>'+(opt.why?'<p class="rc-why">'+opt.why+'</p>':'')+
     (top.length?'<ul class="cc-top">'+top.map(r=>'<li><span>'+esc(jrnInfo(r[0]).n)+'</span>'+cStars(r[1])+'</li>').join("")+'</ul>':(x.n?'':'<p class="muted cc-wait">Les critiques arrivent le jour de la sortie.</p>'))+
     (opt.bob&&CRIT.d.b[F.key]?'<p class="cc-bob">'+esc(CRIT.d.b[F.key])+'</p>':'')+cVidLine(F)+
@@ -262,7 +309,7 @@ function viewCritFilm(m){
   const t=cTitle(F),y=cYear(F);
   let h='<section class="chero"'+(bg?' style="--cbg:url(\''+esc(bg)+'\')"':'')+'><div class="chero-in">'+cPoster(F)+'<div class="chero-tx"><p class="eyebrow">'+(F.sortie?(x.rep?"Reprise · ":"")+"Sortie du "+frDate(F.w):"Film culte")+'</p><h1>'+esc(t)+'</h1>'+(x.vo||f&&f.vo&&f.vo!==f.t?'<p class="fh-vo">'+esc(x.vo||f.vo)+'</p>':'')+
     '<p class="mono">'+[y,cDir(F),f?f.g:x.g,x.d?Math.floor(x.d/60)+" h "+pad(x.d%60):(f?Math.floor(f.d/60)+" h "+pad(f.d%60):"")].filter(Boolean).map(esc).join(" · ")+'</p>'+
-    '<div class="chero-n">'+cNote(x.m,x.n,1)+(x.n?'<div class="chero-d">'+cDist(o)+'</div>':'')+'</div>'+
+    '<div class="chero-n">'+cNote(x.m,x.n,1)+(x.n?'<div class="chero-d">'+cDist(o)+'</div>':'')+spBlock(x.a)+'</div>'+
     '<div class="row">'+(f?'<a class="btn" href="#film-'+f.id+'">La fiche du film</a>':'')+watchBtn(t,y)+(F.sortie&&!x.rep&&typeof baLink==="function"?baLink({t:t}):'')+(F.sortie?'<a class="mini light" href="#cinemas">Séances</a>':'')+(x.a&&x.n?'<a class="mini light" href="https://www.allocine.fr/film/fichefilm-'+(+x.a)+'/critiques/presse/" target="_blank" rel="noopener">AlloCiné ↗</a>':'')+'</div></div></div></section>';
   if(me)h+='<section class="card cme"><p class="eyebrow">Toi et la presse</p><p>Tu lui as mis '+(me.r?stars(me.r):"un cœur sans note")+(me.like?' <span class="heart">♥</span>':'')+(me.r&&x.m!=null?' : '+cVerdict(me.r,x.m):'')+'</p></section>';
   if(bob)h+='<section class="card ticket"><p class="eyebrow">L’avis de la Bobine</p><p>'+esc(bob)+'</p></section>';
@@ -457,12 +504,13 @@ function viewCritVideos(){
 
 /* ---------- carte sur la fiche film ---------- */
 function critCard(f){
+  spLoad();
   if(!CRIT.d){critLoad();return "";}
   vidsLoad();const nv=cVids({f:f}).length;
   const c=critOf(f),bob=CRIT.d.b[f.id];if(!c&&!bob)return "";
   const o=c?c.o.slice().sort((a,b)=>(b[1]==null?-1:b[1])-(a[1]==null?-1:a[1])):[];
   const top=JRN_TOP.map(k=>o.find(r=>cslug(r[0])===k)).filter(Boolean).slice(0,5);
-  return '<section class="card ccrit"><div class="ch-h"><p class="eyebrow">La critique</p>'+(c?cNote(c.m,c.n):'')+'</div>'+(bob?'<p>'+esc(bob)+'</p>':'')+
+  return '<section class="card ccrit"><div class="ch-h"><p class="eyebrow">La critique</p>'+(c?cNote(c.m,c.n):'')+(c?spBadge(c.a):'')+'</div>'+(bob?'<p>'+esc(bob)+'</p>':'')+
     (top.length?'<ul class="cc-top">'+top.map(r=>'<li><span>'+esc(jrnInfo(r[0]).n)+'</span>'+cStars(r[1])+'</li>').join("")+'</ul>':'')+
     '<div class="row"><a class="btn" href="#critique-f-'+f.id+'">'+(c?"Toutes les critiques et les vidéos":"Vidéos et analyses")+(nv?" ("+nv+" vidéo"+(nv>1?"s":"")+")":"")+'</a></div></section>';
 }

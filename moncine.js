@@ -254,24 +254,203 @@ function bars(pairs,max){
   max=max||Math.max(1,...pairs.map(p=>p[1]));
   return '<ul class="bars">'+pairs.map(p=>'<li><span class="bl">'+esc(p[0])+'</span><span class="bt"><i style="width:'+Math.round(p[1]/max*100)+'%"></i></span><span class="bn mono">'+p[1]+'</span></li>').join("")+'</ul>';
 }
+/* ---------- v109 : statistiques enrichies (ST-BEGIN) ----------
+   Durées de secours (films-plus-details.json, films-soir.json) et acteurs (casting.json) : chargés une seule fois, seulement ici, puis redessin par softRoute(). */
+const ST={started:false,pend:0,plus:null,soir:null,cast:null,ix:null,ixSrc:null};
+const ST_MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const ST_JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+function stN(n,d){n=+n;if(!isFinite(n))return "–";d=d||0;try{return n.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});}catch(_){return n.toFixed(d).replace(".",",");}}
+function stPct(a,b){return b>0?Math.round(a/b*100):0;}
+function stDay(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return null;const t=Date.UTC(+m[1],+m[2]-1,+m[3]);return isFinite(t)?Math.round(t/864e5):null;}
+function stDayStr(n){return new Date(n*864e5).toISOString().slice(0,10);}
+function stFilm(e){try{return (e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a))||null;}catch(_){return null;}}
+function stSoirIx(){
+  const S=ST.soir||(typeof SOIR!=="undefined"?SOIR:null);
+  if(!S||!Array.isArray(S.f))return null;
+  if(ST.ix&&ST.ixSrc===S)return ST.ix;
+  const ix={};S.f.forEach(f=>{if(f&&f.t){const k=norm(f.t)+"|"+(f.a||"");if(!ix[k])ix[k]=f;}});
+  ST.ix=ix;ST.ixSrc=S;return ix;
+}
+function stDur(e,f){
+  if(f&&+f.d>0)return +f.d;
+  const P=ST.plus||(typeof PLUSD!=="undefined"?PLUSD:null),pd=(P&&P.d)||{};
+  const dd=tm=>{const v=tm!=null&&pd[tm];return v&&+v[0]>0?+v[0]:0;};
+  const tm=f&&typeof TMDB!=="undefined"&&TMDB[f.id]?TMDB[f.id].id:null,d1=dd(tm);if(d1)return d1;
+  const ix=stSoirIx(),s=ix&&e.t&&ix[norm(e.t)+"|"+(e.a||"")];
+  if(s){if(+s.d>0)return +s.d;const d2=dd(s.tm);if(d2)return d2;}
+  return 0;
+}
+function stAgg(E){
+  const A={n:0,min:0,known:0,salle:0,rated:0,sum:0,like:0,pays:{},real:{},genre:{},dec:{},cast:{},dow:[0,0,0,0,0,0,0],notes:{},days:[]};
+  E.forEach(e=>{
+    if(!e||typeof e!=="object")return;
+    A.n++;const f=stFilm(e),d=stDur(e,f);
+    if(d>0){A.known++;A.min+=d;}
+    if(e.salle)A.salle++;
+    if(e.like)A.like++;
+    if(+e.r>0){A.rated++;A.sum+=+e.r;A.notes[+e.r]=(A.notes[+e.r]||0)+1;}
+    if(+e.a>0){const k=Math.floor(e.a/10)*10;A.dec[k]=(A.dec[k]||0)+1;}
+    if(f){
+      if(f.p)A.pays[f.p]=(A.pays[f.p]||0)+1;
+      if(f.r)A.real[f.r]=(A.real[f.r]||0)+1;
+      if(f.g)A.genre[f.g]=(A.genre[f.g]||0)+1;
+      const C=ST.cast&&ST.cast.f&&ST.cast.f[f.id];
+      if(Array.isArray(C))C.slice(0,8).forEach(x=>{if(x&&x[1])A.cast[x[1]]=(A.cast[x[1]]||0)+1;});
+    }
+    const t=stDay(e.date);
+    if(t!=null){A.days.push(t);A.dow[(new Date(t*864e5).getUTCDay()+6)%7]++;}
+  });
+  A.avg=A.rated?A.sum/A.rated:null;
+  return A;
+}
+function stTop(o,n,lab){return Object.keys(o).sort((a,b)=>o[b]-o[a]||(a<b?-1:1)).slice(0,n).map(k=>[lab?lab(k):k,o[k]]);}
+function stYears(E){const s={};E.forEach(e=>{if(e&&stDay(e.date)!=null)s[e.date.slice(0,4)]=1;});return Object.keys(s).sort().reverse();}
+function stYear(E,y){
+  const R={y:y,n:0,months:new Array(12).fill(0),best:-1,star:null,first:0,rw:0};
+  E.forEach(e=>{
+    if(!e||stDay(e.date)==null||e.date.slice(0,4)!==y)return;
+    R.n++;R.months[+e.date.slice(5,7)-1]++;
+    if(e.rw)R.rw++;else R.first++;
+    if(+e.r>0&&(!R.star||+e.r>+R.star.r||(+e.r===+R.star.r&&((e.like&&!R.star.like)||(!!e.like===!!R.star.like&&e.date>R.star.date)))))R.star=e;
+  });
+  let mx=0;R.months.forEach((v,i)=>{if(v>mx){mx=v;R.best=i;}});
+  return R;
+}
+function stStreak(E,today){
+  const u=Array.from(new Set(E.filter(e=>e).map(e=>stDay(e.date)).filter(t=>t!=null))).sort((a,b)=>a-b);
+  const R={best:0,bs:null,be:null,cur:0,last:u.length?u[u.length-1]:null};
+  let s=0;
+  for(let i=0;i<u.length;i++){
+    if(i&&u[i]===u[i-1]+1){}else s=i;
+    const len=i-s+1;if(len>R.best){R.best=len;R.bs=u[s];R.be=u[i];}
+  }
+  if(u.length&&today!=null&&(R.last===today||R.last===today-1)){let c=1;for(let i=u.length-1;i>0&&u[i-1]===u[i]-1;i--)c++;R.cur=c;}
+  return R;
+}
+function stCmp(E,ref){
+  const by={};
+  E.slice().sort((a,b)=>String(a&&a.date||"").localeCompare(String(b&&b.date||""))).forEach(e=>{
+    if(!e||!(+e.r>0))return;const f=stFilm(e);if(!f)return;
+    let v=null;try{v=ref(f);}catch(_){}
+    if(typeof v==="number"&&isFinite(v)&&v>0)by[f.id]={e:e,f:f,ref:v,diff:+e.r-v};
+  });
+  const L=Object.keys(by).map(k=>by[k]),R={n:L.length,mean:0,abs:0,gen:[],sev:[]};
+  if(!L.length)return R;
+  R.mean=L.reduce((s,x)=>s+x.diff,0)/L.length;R.abs=L.reduce((s,x)=>s+Math.abs(x.diff),0)/L.length;
+  R.gen=L.filter(x=>x.diff>0.05).sort((a,b)=>b.diff-a.diff).slice(0,3);
+  R.sev=L.filter(x=>x.diff<-0.05).sort((a,b)=>a.diff-b.diff).slice(0,3);
+  return R;
+}
+function stPressRef(f){const c=typeof critOf==="function"&&typeof CRIT!=="undefined"&&CRIT.d?critOf(f):null;return c&&typeof c.m==="number"?c.m:null;}
+/* spectateurs : branché seulement si le chargeur existe (specOf(fiche) -> note /5 ou {r}) ; sinon la carte n’en parle pas */
+function stSpecRef(f){if(typeof specOf!=="function")return null;const v=specOf(f);return typeof v==="number"?v:(v&&typeof v.r==="number"?v.r:null);}
+function stLoad(){
+  if(ST.started)return;ST.started=true;
+  const redraw=()=>{ST.pend--;if(location.hash==="#journal-stats")softRoute();};
+  const get=(u,fn)=>{ST.pend++;fetch(u).then(r=>r.ok?r.json():null).then(j=>{if(j)fn(j);}).catch(()=>{}).then(redraw);};
+  const E=JOURNAL.entries||[];
+  const miss=E.some(e=>e&&!(()=>{const f=stFilm(e);return f&&+f.d>0;})());
+  if(miss){
+    if(typeof PLUSD!=="undefined"&&PLUSD)ST.plus=PLUSD;else get("films-plus-details.json",j=>{if(j.d)ST.plus=j;});
+    if(!(typeof SOIR!=="undefined"&&SOIR))get("films-soir.json",j=>{if(Array.isArray(j.f))ST.soir={f:j.f.map(x=>x&&{t:x.t,a:x.a,d:x.d,tm:x.tm})};});
+  }
+  if(E.some(e=>e&&stFilm(e)))get("casting.json",j=>{if(j.f)ST.cast={f:j.f};});
+  if(typeof critLoad==="function"&&typeof CRIT!=="undefined"&&!CRIT.d){
+    critLoad();let n=0;const iv=setInterval(()=>{n++;if(CRIT.d||n>20){clearInterval(iv);if(CRIT.d&&location.hash==="#journal-stats")softRoute();}},700);
+  }
+  if(typeof specLoad==="function"){try{specLoad();}catch(_){}}
+}
+function stBars(pairs){
+  const mx=Math.max(1,...pairs.map(p=>p[1]));
+  return '<ul class="bars st-bars">'+pairs.map(p=>'<li><span class="bl" title="'+esc(p[0])+'">'+esc(p[0])+'</span><span class="bt"><i style="width:'+(p[1]>0?Math.max(2,Math.round(p[1]/mx*100)):0)+'%"></i></span><span class="bn mono">'+stN(p[1])+'</span></li>').join("")+'</ul>';
+}
+function stSum(pairs){return pairs.filter(p=>p[1]>0).map(p=>p[0]+" : "+p[1]).join(", ")||"aucune donnée";}
+function stCard(k,title,body,label,ph,wide){
+  const inner=label==null?body:'<div class="st-chart" role="img" aria-label="'+esc(title+". "+label)+'">'+body+'</div>';
+  if(ph)return '<details class="card st-det" data-jk="st-'+k+'"'+(typeof jkAttr==="function"?jkAttr("st-"+k,false):"")+'><summary>'+esc(title)+'</summary>'+inner+'</details>';
+  return '<section class="card st-card'+(wide?" st-wide":"")+'"><h3 class="eyebrow st-h">'+esc(title)+'</h3>'+inner+'</section>';
+}
+function stRank(k,title,pairs,empty,ph){
+  const P=pairs.filter(p=>p[1]>0);
+  return P.length?stCard(k,title,stBars(P),stSum(P),ph):stCard(k,title,'<p class="muted">'+empty+'</p>',null,ph);
+}
+function stMonthsSvg(c){
+  const W=240,base=92,ph=74,bw=14,L=["J","F","M","A","M","J","J","A","S","O","N","D"],mx=Math.max(1,...c);
+  let s='<svg class="st-svg" viewBox="0 0 '+W+' 118" aria-hidden="true" focusable="false"><line class="st-ax" x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'"/>';
+  c.forEach((v,i)=>{
+    const x=i*20+3;
+    if(v>0){const h=Math.max(4,Math.round(v/mx*ph));s+='<path class="st-b" d="M'+x+' '+base+'v-'+(h-3)+'q0 -3 3 -3h8q3 0 3 3v'+(h-3)+'z"/><text class="st-v" x="'+(x+7)+'" y="'+(base-h-4)+'" text-anchor="middle">'+v+'</text>';}
+    s+='<text class="st-m" x="'+(x+7)+'" y="108" text-anchor="middle">'+L[i]+'</text>';
+  });
+  return s+'</svg>';
+}
+function stYearCard(E,Y){
+  const ys=stYears(E);if(!ys.length)return "";
+  const cur=todayStr().slice(0,4);
+  let y=G.stYear&&ys.indexOf(G.stYear)>=0?G.stYear:(ys.indexOf(cur)>=0?cur:ys[0]);
+  const R=stYear(E,y),pills=ys.length>1?'<div class="st-years" role="group" aria-label="Choisir l’année">'+ys.map(v=>'<button class="mini st-y" data-act="st-y" data-y="'+v+'" aria-pressed="'+(v===y)+'">'+v+'</button>').join("")+'</div>':"";
+  const facts=[];
+  if(R.best>=0)facts.push('<li><span>Meilleur mois</span><b>'+ST_MOIS[R.best]+'</b> <span class="muted">· '+R.months[R.best]+' film'+(R.months[R.best]>1?"s":"")+'</span></li>');
+  facts.push(R.star?'<li><span>Film le mieux noté</span><b><em>'+esc(R.star.t)+'</em></b> <span class="muted">· '+stN(R.star.r,1)+' ★</span></li>':'<li><span>Film le mieux noté</span><span class="muted">aucun film noté cette année</span></li>');
+  facts.push('<li><span>Premières fois</span><b>'+R.first+'</b> <span class="muted">· revisionnages : '+R.rw+'</span></li>');
+  const label=R.n+" film"+(R.n>1?"s":"")+" en "+y+". "+R.months.map((v,i)=>ST_MOIS[i]+" "+v).join(", ")+". "+(R.best>=0?"Meilleur mois : "+ST_MOIS[R.best]+".":"");
+  return '<section class="card st-card st-year"><div class="st-yh"><h3 class="eyebrow st-h">Ton année en un coup d’œil · '+y+'</h3>'+pills+'</div>'+
+    '<div class="st-yb"><div class="st-chart" role="img" aria-label="'+esc("Films par mois. "+label)+'">'+stMonthsSvg(R.months)+'</div><ul class="st-facts"><li><span>Films vus</span><b>'+R.n+'</b></li>'+facts.join("")+'</ul></div></section>';
+}
+function stStreakCard(E,ph){
+  const S=stStreak(E,stDay(todayStr()));
+  if(!S.best)return stCard("serie","Séries",'<p class="muted">Ajoute la date de tes films pour voir tes séries.</p>',null,ph);
+  const d=n=>frDate(stDayStr(n)),range=S.bs===S.be?"le "+d(S.bs):"du "+d(S.bs)+" au "+d(S.be);
+  const cur=S.cur?S.cur+" jour"+(S.cur>1?"s":"")+" d’affilée":"aucune pour le moment";
+  const body='<div class="st-pair"><p><b>'+S.best+'</b> jour'+(S.best>1?"s":"")+' d’affilée<span class="muted">Plus longue série · '+range+'</span></p><p><b>'+S.cur+'</b> jour'+(S.cur>1?"s":"")+'<span class="muted">Série en cours'+(S.cur?'':' · dernier film le '+d(S.last))+'</span></p></div>';
+  return stCard("serie","Séries",body,"Plus longue série : "+S.best+" jour"+(S.best>1?"s consécutifs":" consécutif")+", "+range+". Série en cours : "+cur+".",ph);
+}
+function stPressCard(E,ph){
+  const title="Ta note vs la presse";
+  if(typeof CRIT==="undefined"||!CRIT.d)return stCard("presse",title,'<p class="muted">Chargement des notes de la presse…</p>',null,ph,1);
+  const P=stCmp(E,stPressRef),Sp=typeof specOf==="function"?stCmp(E,stSpecRef):{n:0};
+  if(P.n<3)return stCard("presse",title,'<p class="muted">Il faut au moins 3 films notés et présents dans les critiques pour comparer (pour l’instant : '+P.n+').</p>',null,ph,1);
+  const sg=v=>(v>0?"+":v<0?"−":"")+stN(Math.abs(v),1);
+  const lead=Math.abs(P.mean)<0.05?"En moyenne, tu notes comme la presse":"En moyenne, tu notes <b>"+stN(Math.abs(P.mean),1)+" point"+(Math.abs(P.mean)>=2?"s":"")+" de "+(P.mean>0?"plus":"moins")+"</b> que la presse";
+  const li=x=>'<li><em>'+esc(x.e.t)+'</em><span class="muted">toi '+stN(x.e.r,1)+' ★ · presse '+stN(x.ref,1)+'</span></li>';
+  const col=(h,L)=>'<div><h4 class="st-h2">'+h+'</h4>'+(L.length?'<ul class="st-cmp">'+L.map(li).join("")+'</ul>':'<p class="muted">Aucun film.</p>')+'</div>';
+  const spec=Sp.n>=3?'<p class="st-note">Spectateurs : écart moyen '+sg(Sp.mean)+' (écart absolu '+stN(Sp.abs,1)+'), sur '+Sp.n+' films.</p>':"";
+  const body='<p class="st-lead">'+lead+'.</p><p class="st-note">Écart absolu moyen '+stN(P.abs,1)+' point, sur '+P.n+' films. Ta note moins la moyenne de la presse, sur 5.</p>'+spec+'<div class="st-two">'+col("Plus généreux que la presse",P.gen)+col("Plus sévère que la presse",P.sev)+'</div>';
+  const lab=s=>s.map(x=>x.e.t+" toi "+stN(x.e.r,1)+" presse "+stN(x.ref,1)).join("; ")||"aucun";
+  return stCard("presse",title+(Sp.n>=3?" et les spectateurs":""),body,"Écart moyen avec la presse : "+sg(P.mean)+" sur "+P.n+" films. Plus généreux : "+lab(P.gen)+". Plus sévère : "+lab(P.sev)+".",ph,1);
+}
 function viewStats(){
   setTab("journal");
-  const E=JOURNAL.entries,y=todayStr().slice(0,4);
-  const rated=E.filter(e=>e.r),avg=rated.length?(rated.reduce((s,e)=>s+e.r,0)/rated.length).toFixed(1).replace(".",","):"–";
-  const notes=[];for(let n=0.5;n<=5;n+=0.5)notes.push([String(n).replace(".",","),E.filter(e=>e.r===n).length]);
-  const dec={};E.forEach(e=>{if(e.a){const d=Math.floor(e.a/10)*10;dec[d]=(dec[d]||0)+1;}});
-  const pays={},real={};
-  E.forEach(e=>{const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a);if(f){pays[f.p]=(pays[f.p]||0)+1;real[f.r]=(real[f.r]||0)+1;}});
-  const top=(o,lab)=>Object.keys(o).sort((a,b)=>o[b]-o[a]).slice(0,6).map(k=>[lab?lab(k):k,o[k]]);
-  const kpi=(n,l)=>'<div class="kpi"><b>'+n+'</b><span>'+l+'</span></div>';
-  app().innerHTML=jTabs("s")+pageHead("Journal","Tes statistiques","Ton profil de spectateur, à partir de ton journal.")+
-    (E.length?'<div class="kpis">'+kpi(E.length,"films notés")+kpi(E.filter(e=>(e.date||"").startsWith(y)).length,"en "+y)+kpi(avg,"note moyenne")+kpi(E.filter(e=>e.like).length,"coups de cœur")+'</div>'+
-    '<div class="grid2"><section class="card"><p class="eyebrow">Répartition des notes</p>'+bars(notes)+'</section>'+
-    '<section class="card"><p class="eyebrow">Par décennie de sortie</p>'+(Object.keys(dec).length?bars(Object.keys(dec).sort().map(k=>["Années "+k,dec[k]])):'<p class="muted">Ajoute l’année des films pour voir cette répartition.</p>')+'</section>'+
-    '<section class="card"><p class="eyebrow">Pays les plus vus</p>'+(Object.keys(pays).length?bars(top(pays,paysNom)):'<p class="muted">Calculé pour les films présents dans la base du site.</p>')+'</section>'+
-    '<section class="card"><p class="eyebrow">Cinéastes les plus vus</p>'+(Object.keys(real).length?bars(top(real)):'<p class="muted">Calculé pour les films présents dans la base du site.</p>')+'</section></div>'+(typeof jRwSection==="function"?jRwSection():'')+'<div class="row" style="margin-top:14px"><a class="btn" href="#journal-annee">Voir mon année</a><a class="btn ghost" href="#journal-defis">Mes défis</a></div>'
-    :emptyBlock("stats"));
+  const E=(JOURNAL.entries||[]).filter(e=>e&&typeof e==="object"),ph=typeof jkPh==="function"&&jkPh();
+  const head=jTabs("s")+pageHead("Journal","Tes statistiques","Ton profil de spectateur, à partir de ton journal.");
+  if(!E.length){app().innerHTML=head+emptyBlock("stats");return;}
+  if(E.length<3){app().innerHTML=head+'<section class="card st-invite"><p class="eyebrow">Tes statistiques arrivent</p><p>Tu as noté '+E.length+' film'+(E.length>1?"s":"")+'. Encore '+(3-E.length)+' et ton profil s’affichera : heures de cinéma, mois les plus actifs, genres, pays, cinéastes.</p><div class="row"><a class="btn" href="#journal">Noter un film</a></div></section>';return;}
+  stLoad();
+  const A=stAgg(E),hours=A.known?Math.round(A.min/60):null;
+  const kpi=(n,l,sub)=>'<div class="kpi"><b>'+n+'</b><span>'+l+'</span>'+(sub?'<small class="st-sub">'+sub+'</small>':'')+'</div>';
+  const hsub=!A.known?(ST.pend>0?"durées en cours de chargement":"durées inconnues"):(A.known<A.n?"sur "+A.known+" film"+(A.known>1?"s":"")+" dont la durée est connue":"");
+  const kp='<div class="kpis st-kpis">'+kpi(stN(A.n),"films vus")+kpi(hours==null?"–":(hours===0?"&lt;1":stN(hours))+" h","heures de cinéma",hsub)+kpi(stN(A.salle),"vus en salle ("+stPct(A.salle,A.n)+" %)")+kpi(A.avg==null?"–":stN(A.avg,1),"note moyenne")+kpi(stN(A.like),"coups de cœur")+'</div>';
+  const notes=[];for(let n=0.5;n<=5;n+=0.5)notes.push([String(n).replace(".",",")+" ★",A.notes[n]||0]);
+  const unr=A.n-A.rated,nb=A.rated?stCard("notes","Répartition des notes",stBars(notes)+(unr?'<p class="st-note">'+unr+' film'+(unr>1?"s":"")+' sans note.</p>':""),stSum(notes),ph):stCard("notes","Répartition des notes",'<p class="muted">Aucun film noté pour l’instant.</p>',null,ph);
+  const dec=Object.keys(A.dec).sort().map(k=>["Années "+k,A.dec[k]]);
+  const noC=ST.cast?"Pas de distribution connue pour les films de ton journal.":"Chargement de la distribution…";
+  const cells=[
+    nb,
+    stPressCard(E,ph),
+    stRank("dec","Par décennie de sortie",dec,"Ajoute l’année des films pour voir cette répartition.",ph),
+    stRank("pays","Pays les plus vus",stTop(A.pays,8,paysNom),"Calculé pour les films présents dans la base du site.",ph),
+    stRank("genre","Genres les plus vus",stTop(A.genre,8),"Calculé pour les films présents dans la base du site.",ph),
+    stRank("real","Cinéastes les plus vus",stTop(A.real,8),"Calculé pour les films présents dans la base du site.",ph),
+    stRank("cast","Acteurs les plus vus",stTop(A.cast,8),noC,ph),
+    stRank("dow","Jour de la semaine",ST_JOURS.map((j,i)=>[j,A.dow[i]]),"Ajoute la date de tes films pour voir cette répartition.",ph)
+  ];
+  let rw="";
+  if(typeof jRwSection==="function")rw=ph?'<details class="card st-det" data-jk="st-rw"'+(typeof jkAttr==="function"?jkAttr("st-rw",false):"")+'><summary>Revisionnages</summary>'+jRwSection(true)+'</details>':jRwSection();
+  app().innerHTML=head+kp+stYearCard(E)+stStreakCard(E,ph)+'<div class="st-grid">'+cells.join("")+rw+'</div>'+
+    '<div class="row" style="margin-top:14px"><a class="btn" href="#journal-annee">Voir mon année</a><a class="btn ghost" href="#journal-defis">Mes défis</a></div>';
 }
+ACTS["st-y"]=el=>{G.stYear=el.dataset.y;viewStats();};
+/* ST-END */
 
 /* ---------- Letterboxd ---------- */
 function parseCSV(text){
@@ -828,7 +1007,7 @@ async function trFriends(){
   }catch(e){console.warn("Échanges",e);return [];}
 }
 function trOpen(){
-  if(!DB||!UID){toast("Les échanges fonctionnent sur claude.ai, connecté à ton compte.");return;}
+  if(!DB||!UID){toast(pubNoAcc()?"Les échanges arriveront avec les comptes, bientôt.":"Les échanges fonctionnent sur claude.ai, connecté à ton compte.");return;}
   if(!myDoubles().length){toast("Il te faut au moins un doublon à proposer.");return;}
   Object.assign(TR,{friends:null,step:1,to:null,w:null,g:null});
   trClose();
@@ -922,7 +1101,7 @@ function trMsgHTML(m){
   return '<div class="tr-msg"><b>'+(rec?"Proposition d’échange":"Ta proposition d’échange")+'</b><div class="tr-pair"><div><small>'+(rec?"Tu reçois":"Tu donnes")+'</small>'+trMini(g,rec&&!S.cards[g.id]?"Nouvelle":"")+'</div><span class="tr-x" aria-hidden="true">⇄</span><div><small>'+(rec?"Tu donnes":"Tu reçois")+'</small>'+trMini(w,!rec&&!S.cards[w.id]?"Nouvelle":"")+'</div></div>'+st+'</div>';
 }
 function trSection(){
-  if(!DB||!UID)return '<section class="card tr-sec"><p class="eyebrow">Échanges entre amis</p><p class="muted">Les échanges de cartes fonctionnent sur claude.ai, connecté à ton compte.</p></section>';
+  if(!DB||!UID)return '<section class="card tr-sec"><p class="eyebrow">Échanges entre amis</p><p class="muted">'+(pubNoAcc()?"Les échanges de cartes arriveront avec les comptes, bientôt. Pour l’instant, tes données restent sur cet appareil.":"Les échanges de cartes fonctionnent sur claude.ai, connecté à ton compte.")+'</p></section>';
   const pend=Object.keys(S.trades||{}).map(k=>S.trades[k]).filter(t=>t.o&&t.st==="wait");
   const inc=(MSG.inbox||[]).filter(m=>m.k==="echange"&&m.st==="prop"&&!m.rep&&!(S.trades&&S.trades[m.id]));
   const nd=myDoubles().length;

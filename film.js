@@ -393,8 +393,13 @@ function nextPhoto(){
   let pool=ALL.filter(p=>!seen.includes(p.id)&&!recF.includes(keyF(p)));
   if(!pool.length)pool=ALL.filter(p=>!seen.slice(-Math.floor(ALL.length/2)).includes(p.id));
   g.p=pick(pool.length?pool:ALL);seen.push(g.p.id);while(seen.length>Math.min(120,Math.max(1,ALL.length-5)))seen.shift();g.recent=seen;
+  /* v109 : leurres de la même époque (±10 ans), du même pays et du même genre quand c’est possible (au lieu de titres tirés dans toutes les époques) ; jamais le même titre ni la même série */
   const sameEra=FILMS.filter(x=>x.t!==g.p.t&&Math.abs(x.a-g.p.a)<=25).map(x=>x.t);
-  const decoys=shuffle(Array.from(new Set(ALL.filter(x=>x!==g.p).map(x=>x.t).concat(g.p.a<1935?SILENT_DECOYS:[],sameEra))).filter(t=>t!==g.p.t)).slice(0,PH_OPTS-1);
+  const fp=(g.p.fid&&filmById(g.p.fid))||{},me={t:g.p.t,a:g.p.a,p:fp.p,g:fp.g};
+  const cd=ALL.filter(x=>x.t!==g.p.t).map(x=>{const ff=x.fid&&filmById(x.fid);return {t:x.t,a:x.a,p:ff&&ff.p,g:ff&&ff.g};});
+  if(g.p.a<1935)SILENT_DECOYS.forEach(t=>cd.push({t:t,a:1925}));
+  let decoys=typeof qzProche==="function"?qzProche(me,cd,PH_OPTS-1).map(x=>x.t):[];
+  if(decoys.length<PH_OPTS-1)decoys=decoys.concat(shuffle(Array.from(new Set(ALL.filter(x=>x!==g.p).map(x=>x.t).concat(g.p.a<1935?SILENT_DECOYS:[],sameEra))).filter(t=>t!==g.p.t&&!decoys.includes(t))).slice(0,PH_OPTS-1-decoys.length));
   g.opts=shuffle([g.p.t].concat(decoys));g.lvl=0;g.pickI=null;g.over=false;g.ox=rnd(25,75);g.oy=rnd(25,75);
   drawPhoto();
 }

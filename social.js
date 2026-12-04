@@ -93,46 +93,49 @@ function viewBadges(){
 
 /* ---------- photo de profil ---------- */
 let ME=null,CANEDIT=false;
-/* v107 : avatars « personnages de film » — visage cadré dans l’affiche TMDB (z = zoom, x/y = background-position en %) */
+/* v108 : avatars = personnages de films d’animation, classés par famille de couleur (h) pour former un dégradé ; filtre par famille AV_FIL */
 const AV_PERSOS=[
-{k:"chihiro",n:"Chihiro",f:"chihiro",src:"p",z:2,x:54,y:45},
-{k:"travis",n:"Travis Bickle",f:"taxi-driver",src:"p",z:5,x:50,y:13},
-{k:"amelie",n:"Amélie Poulain",f:"amelie",src:"p",z:1.4,x:39,y:18},
-{k:"leon",n:"Léon",f:"leon",src:"p",z:1.5,x:100,y:22},
-{k:"mia",n:"Mia Wallace",f:"pulp-fiction",src:"p",z:1.8,x:43,y:42},
-{k:"totoro",n:"Totoro",f:"totoro",src:"p",z:1.7,x:99,y:49},
-{k:"samourai",n:"Un des Sept Samouraïs",f:"sept-samourais",src:"p",z:4.5,x:45,y:53},
-{k:"marion",n:"Marion Crane",f:"psychose",src:"p",z:1.25,x:100,y:26},
-{k:"jack",n:"Jack Torrance",f:"shining",src:"p",z:1.3,x:49,y:51},
-{k:"neo",n:"Neo",f:"matrix",src:"p",z:5,x:57,y:10},
-{k:"leia",n:"Princesse Leia",f:"star-wars",src:"p",z:3,x:34,y:15},
-{k:"han",n:"Han Solo",f:"star-wars",src:"p",z:3,x:71,y:2},
-{k:"luke",n:"Luke Skywalker",f:"star-wars",src:"p",z:3,x:0,y:36},
-{k:"deckard",n:"Rick Deckard",f:"blade-runner",src:"p",z:3,x:30,y:0},
-{k:"alex",n:"Alex DeLarge",f:"orange-mecanique",src:"p",z:2.3,x:47,y:28},
-{k:"ilsa",n:"Ilsa Lund",f:"casablanca",src:"p",z:2.2,x:100,y:39},
-{k:"karaba",n:"Karaba la sorcière",f:"kirikou-et-la-sorciere",src:"p",z:2,x:67,y:25},
-{k:"san",n:"San",f:"mononoke",src:"p",z:3.55,x:25,y:38},
-{k:"marjane",n:"Marjane",f:"persepolis",src:"p",z:4.5,x:56,y:24},
-{k:"mima",n:"Mima",f:"perfect-blue",src:"p",z:1.8,x:73,y:4},
-{k:"woody",n:"Woody",f:"toy-story",src:"b",z:7.8,x:75,y:24},
-{k:"miles",n:"Miles Morales",f:"spider-verse",src:"p",z:2.05,x:50,y:32},
-{k:"cleo",n:"Cléo",f:"cleo",src:"p",z:1.2,x:50,y:0},
-{k:"doinel",n:"Antoine Doinel",f:"quatre-cents-coups",src:"b",z:5.55,x:49,y:16},
-{k:"ripley",n:"Ellen Ripley",f:"alien",src:"b",z:4.6,x:51,y:37},
-{k:"furiosa",n:"Furiosa",f:"fury-road",src:"b",z:10.4,x:45,y:36},
-{k:"dorothy",n:"Dorothy",f:"magicien-oz",src:"b",z:9.75,x:49,y:32},
-{k:"vito",n:"Vito Corleone",f:"parrain",src:"p",z:2.4,x:70,y:26},
-{k:"suli",n:"Su Li-zhen",f:"in-the-mood",src:"p",z:3.9,x:43,y:19},
-{k:"diouana",n:"Diouana",f:"noire-de",src:"p",z:1.95,x:100,y:38},
-{k:"jeanne",n:"Jeanne d’Arc",f:"la-passion-de-jeanne-d-arc",src:"b",z:3.1,x:32,y:31},
-{k:"indy",n:"Indiana Jones",f:"arche-perdue",src:"p",z:3.1,x:51,y:44}
+{k:"draag",n:"Le Draag",f:"la-planete-sauvage",src:"p",h:"bleu",z:1.9,x:46,y:53},
+{k:"mima",n:"Mima",f:"perfect-blue",src:"p",h:"bleu",z:2.63,x:65,y:9},
+{k:"saoirse",n:"Saoirse",f:"le-chant-de-la-mer",src:"p",h:"bleu",z:3.11,x:50,y:11},
+{k:"fukamachi",n:"Fukamachi",f:"le-sommet-des-dieux",src:"p",h:"bleu",z:3.11,x:63,y:58},
+{k:"taki",n:"Taki",f:"your-name",src:"b",h:"bleu",z:7.09,x:23,y:8},
+{k:"mitsuha",n:"Mitsuha",f:"your-name",src:"b",h:"bleu",z:7.09,x:78,y:14},
+{k:"suzu",n:"Suzu",f:"dans-un-recoin-de-ce-monde",src:"p",h:"bleu",z:1.8,x:36,y:65},
+{k:"woody",n:"Woody",f:"toy-story",src:"p",h:"bleu",z:2.85,x:1,y:48},
+{k:"courgette",n:"Courgette",f:"ma-vie-de-courgette",src:"p",h:"bleu",z:2.28,x:52,y:98},
+{k:"roz",n:"Roz",f:"robot-sauvage",src:"p",h:"vert",z:1.27,x:42,y:31},
+{k:"totoro",n:"Totoro",f:"totoro",src:"p",h:"vert",z:2.63,x:82,y:51},
+{k:"san",n:"San",f:"mononoke",src:"p",h:"vert",z:3.11,x:23,y:37},
+{k:"garcon",n:"Le petit garçon",f:"le-garcon-et-le-monde",src:"p",h:"vert",z:2.63,x:53,y:70},
+{k:"ame",n:"Ame",f:"les-enfants-loups-ame-yuki",src:"p",h:"vert",z:4.02,x:59,y:47},
+{k:"yuki",n:"Yuki",f:"les-enfants-loups-ame-yuki",src:"p",h:"vert",z:3.8,x:37,y:43},
+{k:"seita",n:"Seita",f:"tombeau-lucioles",src:"b",h:"ocre",z:7.8,x:57,y:26},
+{k:"setsuko",n:"Setsuko",f:"tombeau-lucioles",src:"b",h:"ocre",z:8.67,x:66,y:19},
+{k:"simba",n:"Simba",f:"roi-lion",src:"p",h:"ocre",z:2.01,x:12,y:16},
+{k:"ernest",n:"Ernest",f:"ernest-et-celestine",src:"p",h:"ocre",z:2.44,x:57,y:21},
+{k:"triplette",n:"Une Triplette",f:"les-triplettes-de-belleville",src:"p",h:"ocre",z:2.63,x:99,y:20},
+{k:"marjane",n:"Marjane",f:"persepolis",src:"p",h:"ocre",z:3.8,x:56,y:23,fx:"saturate(1.1) sepia(.6) contrast(1.05)"},
+{k:"paprika",n:"Paprika",f:"paprika",src:"p",h:"rouge",z:1.32,x:49,y:34},
+{k:"naoufel",n:"Naoufel",f:"j-ai-perdu-mon-corps",src:"p",h:"rouge",z:3.11,x:73,y:61},
+{k:"kaneda",n:"Kaneda",f:"akira",src:"b",h:"rouge",z:5.2,x:49,y:7},
+{k:"karaba",n:"Karaba la sorcière",f:"kirikou-et-la-sorciere",src:"p",h:"rouge",z:1.8,x:79,y:11},
+{k:"kirikou",n:"Kirikou",f:"kirikou-et-la-sorciere",src:"p",h:"rouge",z:3.11,x:11,y:46},
+{k:"celestine",n:"Célestine",f:"ernest-et-celestine",src:"p",h:"rouge",z:3.42,x:14,y:12},
+{k:"chihiro",n:"Chihiro",f:"chihiro",src:"p",h:"rouge",z:2.01,x:49,y:45},
+{k:"kaguya",n:"Kaguya",f:"le-conte-de-la-princesse-kaguya",src:"p",h:"rose",z:2.28,x:34,y:80},
+{k:"miles",n:"Miles Morales",f:"spider-verse",src:"p",h:"rose",z:2.05,x:49,y:32},
+{k:"gwen",n:"Gwen Stacy",f:"spider-verse",src:"p",h:"rose",z:3.11,x:86,y:58},
+{k:"dog",n:"Dog",f:"mon-ami-robot",src:"p",h:"rose",z:2.85,x:38,y:60}
 ];
-const persoOf=k=>AV_PERSOS.find(p=>p.k===k);
+const AV_FIL={bleu:"saturate(.8) contrast(1.05)",vert:"saturate(.8) sepia(.15) contrast(1.05)",ocre:"saturate(.9) sepia(.3) contrast(1.05)",rouge:"saturate(.8) sepia(.12) hue-rotate(-6deg) contrast(1.05)",rose:"saturate(.85) sepia(.1) hue-rotate(-8deg) contrast(1.05)"};
+/* anciens avatars en prise de vue réelle retirés -> remplaçant d’animation proche (couleur ou esprit) */
+const AV_REMAP={travis:"kaneda",amelie:"celestine",leon:"ame",mia:"mima",samourai:"seita",marion:"paprika",jack:"karaba",neo:"roz",leia:"kaguya",han:"woody",luke:"taki",deckard:"draag",alex:"kaneda",ilsa:"gwen",cleo:"marjane",doinel:"garcon",ripley:"suzu",furiosa:"kirikou",dorothy:"chihiro",vito:"simba",suli:"kaguya",diouana:"karaba",jeanne:"yuki",indy:"woody"};
+const persoOf=k=>AV_PERSOS.find(p=>p.k===k)||(typeof k==="string"&&Object.prototype.hasOwnProperty.call(AV_REMAP,k)?AV_PERSOS.find(p=>p.k===AV_REMAP[k]):undefined);
 function persoStyle(p){
   const u=p&&typeof TMDB!=="undefined"&&TMDB[p.f]&&TMDB[p.f][p.src];
   if(!u||/['")\s]/.test(u))return "";
-  return "background:#1B1E27 url('"+u+"') no-repeat;background-size:"+Math.round(p.z*100)+"%;background-position:"+p.x+"% "+p.y+"%";
+  return "background:#1B1E27 url('"+u+"') no-repeat;background-size:"+Math.round(p.z*100)+"%;background-position:"+p.x+"% "+p.y+"%;filter:"+(p.fx||AV_FIL[p.h]||"none");
 }
 DBREADY.push(()=>loadMe());
 async function loadMe(){
@@ -157,7 +160,7 @@ const AV_SIL='<svg viewBox="0 0 40 40" width="100%" height="100%" focusable="fal
 const AV_PHOTO_OK=d=>typeof d==="string"&&d.length<120000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(d);
 document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.dataset&&t.dataset.fb){const f=t.dataset.fb;t.removeAttribute("data-fb");t.src=f;}},true);
 function myAv(){return S.prefs.avatar||{k:"claude"};}
-function avPublic(){const a=myAv();return a.k==="asset"&&okId(a.id)?{k:"asset",id:a.id}:a.k==="perso"&&persoOf(a.p)?{k:"perso",p:a.p}:a.k==="photo"&&typeof BACKEND!=="undefined"&&BACKEND.mode==="firebase"&&AV_PHOTO_OK(a.d)?{k:"photo",d:a.d}:{k:"claude"};}
+function avPublic(){const a=myAv();return a.k==="asset"&&okId(a.id)?{k:"asset",id:a.id}:a.k==="perso"&&persoOf(a.p)?{k:"perso",p:persoOf(a.p).k}:a.k==="photo"&&typeof BACKEND!=="undefined"&&BACKEND.mode==="firebase"&&AV_PHOTO_OK(a.d)?{k:"photo",d:a.d}:{k:"claude"};}
 /* v107 : libellé du compte = pseudo Letterboxd, sinon prénom claude.ai, sinon « Mon compte » */
 function acctName(){
   const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";
@@ -167,7 +170,7 @@ function avChip(){
   const nm=acctName(),L=(h,l)=>'<a href="#'+h+'">'+l+'</a>';
   return '<details class="me-menu"><summary class="me-chip" aria-label="Menu du compte : '+esc(nm)+'">'+avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name)+'<span class="me-l">'+(typeof nameHTML==="function"?nameHTML(nm,colsDone()):esc(nm))+'</span><span class="me-car" aria-hidden="true">▾</span></summary>'+
     '<nav class="me-drop" aria-label="'+esc(nm)+'">'+(typeof pubNoAcc==="function"&&pubNoAcc()?'<p class="note" style="margin:0;padding:8px 12px;max-width:240px;text-transform:none;letter-spacing:0">'+PUB_NOACC+'</p><hr>':"")+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
-    '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+'</nav></details>';
+    '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("bibliotheque","Ma bibliothèque")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+'</nav></details>';
 }
 document.addEventListener("click",e=>{document.querySelectorAll("details.me-menu[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".me-drop a"))d.removeAttribute("open");});});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.me-menu[open]").forEach(d=>{d.removeAttribute("open");const su=d.querySelector("summary");if(su)su.focus();});});
@@ -178,14 +181,14 @@ function setAvatar(patch){
   if(location.hash==="#profil")route();
 }
 function avatarSection(){
-  const av=myAv(),can=!!ASSETS;
+  const av=myAv(),can=!!ASSETS,pc=av.k==="perso"?persoOf(av.p):null;
   return '<section class="card avcard"><p class="eyebrow">Photo de profil</p><div class="avpick">'+
     '<button class="avopt'+(av.k==="claude"?" on":"")+'" data-act="av-claude">'+avHTML(null,ME&&ME.avatarUrl,"av-m",ME&&ME.name)+'<span>Photo du compte</span></button>'+
     (!can&&av.k==="photo"&&AV_PHOTO_OK(av.d)?'<button class="avopt on" data-act="av-photo">'+avHTML(av,null,"av-m")+'<span>Ma photo</span></button><button class="avopt" data-act="av-rm"><span>Retirer la photo</span></button>':'')+
     (!can?'<button class="avopt" data-act="av-pick"><span class="av av-m av-ic av-add" aria-hidden="true">+</span><span>'+(av.k==="photo"?"Changer de photo":"Choisir une photo")+'</span></button>':'')+
     (can?(okId(av.id)?'<button class="avopt'+(av.k==="asset"?" on":"")+'" data-act="av-asset">'+avHTML({k:"asset",id:av.id},null,"av-m")+'<span>Ma photo</span></button>':'')+
       '<button class="avopt" data-act="av-pick"><span class="av av-m av-ic av-add" aria-hidden="true">+</span><span>'+(okId(av.id)?"Changer de photo":"Envoyer une photo")+'</span></button>':'')+
-    '</div><p class="note">Ou un personnage de film :</p><div class="avglyphs">'+AV_PERSOS.filter(p=>persoStyle(p)).map(p=>{const fm=(typeof FILMS!=="undefined"&&FILMS.find(f=>f.id===p.f))||null,lb=p.n+(fm?" (« "+fm.t+" »)":"");return '<button class="avg avp'+(av.k==="perso"&&av.p===p.k?" on":"")+'" data-act="av-perso" data-p="'+p.k+'" style="'+esc(persoStyle(p))+'" aria-pressed="'+(av.k==="perso"&&av.p===p.k)+'" aria-label="'+esc(lb)+'" title="'+esc(lb)+'"></button>';}).join("")+'</div><p class="note">Images : TMDB</p>'+
+    '</div><p class="note">Ou un personnage de film :</p><div class="avglyphs">'+AV_PERSOS.filter(p=>persoStyle(p)).map(p=>{const fm=(typeof FILMS!=="undefined"&&FILMS.find(f=>f.id===p.f))||null,lb=p.n+(fm?" (« "+fm.t+" »)":"");return '<button class="avg avp'+(pc&&pc.k===p.k?" on":"")+'" data-act="av-perso" data-p="'+p.k+'" style="'+esc(persoStyle(p))+'" aria-pressed="'+!!(pc&&pc.k===p.k)+'" aria-label="'+esc(lb)+'" title="'+esc(lb)+'"></button>';}).join("")+'</div><p class="note">Images : TMDB</p>'+
     ('<input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" class="sr" tabindex="-1">')+
     '<p class="note" id="av-msg">'+(can?'Pour reprendre ta photo Letterboxd : ouvre ton profil Letterboxd, enregistre ta photo sur ton appareil (appui long sur mobile), puis envoie-la ici. Tu pourras la recadrer avant l’envoi.':'Ta photo reste sur cet appareil (réduite à 256 px). Tes amis verront ton icône ou la silhouette tant que le partage en ligne n’est pas activé.')+'</p></section>';
 }
@@ -514,10 +517,10 @@ function profileCard(p,name,isMe,url){
     return '<li><button class="linkish" data-act="films-go" data-vu="'+(isMe?"vus":"")+'" data-r="'+esc(r[0])+'">'+esc(r[0])+'</button>'+(r[1]?' <span class="mono muted">'+r[1]+' film'+(r[1]>1?"s":"")+'</span>':'')+(c?' · <a class="mono" href="#cineaste-'+c.id+'">portrait</a>':'')+'</li>';};
   const filmOf=e=>e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a);
   const titleLink=e=>{const f=filmOf(e);return '<a href="'+(f?"#film-"+f.id:"#jfilm-"+jslug(e.t,e.a))+'"><em>'+esc(e.t)+'</em></a>';};
-  return '<header class="pf-top"><div class="pf-banner'+(bg?"":" none")+'" style="'+(bg?"background-image:url(\""+bg+"\")"+(bpos?";background-position:"+bpos:""):grad("recents"))+'">'+(isMe?'<button class="mini light pf-bn-btn" data-act="pf-bn-go">Changer le bandeau</button>':'')+'</div>'+
+  return '<header class="pf-top"><div class="pf-banner'+(bg?"":" none")+'" style="'+(bg?"background-image:url('"+String(bg).replace(/['"\\()\s]/g,encodeURIComponent)+"')"+(bpos?";background-position:"+bpos:""):grad("recents"))+'">'+(isMe?'<button class="mini light pf-bn-btn" data-act="pf-bn-go">Changer le bandeau</button>':'')+'</div>'+
     '<div class="pf-head">'+avHTML(p.av,url,"av-xl",name)+'<div class="pf-id"><h1>'+nameHTML(name,isMe?colsDone():p.col)+'</h1><p class="mono">'+esc(p.niveau||"")+' · '+(p.xp||0)+' XP · série de '+(p.serie||0)+' jour'+((p.serie||0)>1?"s":"")+'</p></div>'+
     '<div class="pf-nums">'+num(p.journal||0,"Films",isMe&&'href="#films" data-act="films-go" data-vu="vus" data-sort="vu"')+num(nYear,"Cette année",isMe&&'href="#journal"')+num(nW,"À voir",isMe&&'href="#journal-avoir"')+num(p.nbBadges||0,"Badges",isMe&&'href="#badges"')+'</div></div></header>'+
-    (isMe?'<nav class="filters pf-nav" aria-label="Mes films"><button data-act="films-go" data-vu="vus" data-sort="vu">Vus récemment</button><button data-act="films-go" data-vu="vus" data-sort="note">Mieux notés</button><button data-act="films-go" data-vu="coeurs">Coups de cœur</button><button data-act="films-go" data-vu="avoir">À voir</button><a href="#journal-stats">Stats</a><a href="#collection">Collection</a></nav>':'')+
+    (isMe?'<nav class="filters pf-nav" aria-label="Mes films"><button data-act="films-go" data-vu="vus" data-sort="vu">Vus récemment</button><button data-act="films-go" data-vu="vus" data-sort="note">Mieux notés</button><button data-act="films-go" data-vu="coeurs">Coups de cœur</button><button data-act="films-go" data-vu="avoir">À voir</button><a href="#journal-stats">Stats</a><a href="#collection">Collection</a><a href="#bibliotheque">Ma bibliothèque · '+(typeof bibCount==="function"?bibCount():0)+' disque'+((typeof bibCount==="function"?bibCount():0)>1?"s":"")+'</a></nav>':'')+
     '<div class="pf-grid"><div class="pf-main">'+
       '<section class="lb-sec pf-s-fav">'+lbHead("Coups de cœur",isMe&&nLike>4?"#films":"",isMe?"Tous ("+nLike+")":"",' data-act="films-go" data-vu="coeurs"')+
         (favs.length?'<div class="pf-four">'+favs.join("")+'</div>':'<p class="muted">Pas encore de coup de cœur'+(isMe?" : touche le cœur en notant un film.":".")+'</p>')+'</section>'+
@@ -551,7 +554,7 @@ async function viewProfil(id){
     return;
   }
   app().innerHTML=back("#classement","Classement")+'<p class="muted">Chargement du profil…</p>';
-  if(!DB){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>'+(pubNoAcc()?"Les profils arriveront avec les comptes, bientôt.":"Les profils ne sont visibles que sur claude.ai.")+'</p></div>';return;}
+  if(!DB){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>'+(noAccMsg("Les profils arriveront avec les comptes, bientôt.","Les profils ne sont visibles que sur claude.ai."))+'</p></div>';return;}
   try{
     const snap=await DB.doc("profils/"+id).get();
     if(!snap.exists){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>Ce profil est masqué ou n’existe plus.</p></div>';return;}

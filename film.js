@@ -313,7 +313,7 @@ function filmItems(){
   const wset=new Set(J.watch.map(w=>norm(w.t))),byF={},byT={};
   J.entries.forEach(e=>{if(e.fid)(byF[e.fid]=byF[e.fid]||[]).push(e);else{const k=norm(e.t);(byT[k]=byT[k]||[]).push(e);}});
   const info=es=>{const r=es.filter(e=>e.r);return {n:es.length,like:es.some(e=>e.like),r:r.length?r.reduce((x,e)=>x+e.r,0)/r.length:0,last:es.reduce((m,e)=>(e.date||"")>m?e.date:m,"")};};
-  const items=FILMS.map(f=>Object.assign({t:f.t,vo:f.vo||"",al:(f.al||[]).join(" "),a:f.a,real:f.r||"",p:f.p,g:f.g||"",html:poster(f),w:wset.has(norm(f.t))},
+  const items=FILMS.map(f=>Object.assign({fid:f.id,t:f.t,vo:f.vo||"",al:(f.al||[]).join(" "),a:f.a,real:f.r||"",p:f.p,g:f.g||"",html:poster(f),w:wset.has(norm(f.t))},
     info((byF[f.id]||[]).concat((byT[norm(f.t)]||[]).filter(e=>!e.a||e.a===f.a)))));
   const tset=new Set(items.map(i=>norm(i.t)));
   jFilmsHorsBase().forEach(x=>{if(findFilmByTitle(x.t,x.a))return;tset.add(norm(x.t));
@@ -352,8 +352,9 @@ function viewFilms(){
     '<div class="formrow"><label for="fp">Pays</label><select id="fp">'+opt("","Tous",filmsPays)+pays.map(k=>opt(k,paysNom(k),filmsPays)).join("")+'</select></div>'+
     '<div class="formrow"><label for="fn">Ma note</label><select id="fn">'+opt(0,"Toutes",filmsNote)+opt(5,"★★★★★",filmsNote)+opt(4,"4 ★ et plus",filmsNote)+opt(3,"3 ★ et plus",filmsNote)+opt(2,"2 ★ et plus",filmsNote)+'</select></div>'+
     '<div class="formrow"><label for="fs">Trier</label><select id="fs">'+opt("titre","Titre",filmsSort)+opt("annee","Plus anciens",filmsSort)+opt("recent","Plus récents",filmsSort)+opt("note","Ma note",filmsSort)+opt("vu","Vus récemment",filmsSort)+'</select></div></div>'+
+    (filmsVu==="coeurs"&&typeof bibCoeursToggle==="function"?bibCoeursToggle():'')+
     '<div class="row fl-res"><span class="mono muted">'+list.length+' film'+(list.length>1?"s":"")+'</span>'+(active?'<button class="mini" data-act="films-reset">Effacer les filtres</button>':'')+'</div>'+
-    (list.length?'<div class="posters">'+list.map(filmCell).join("")+'</div>':'<div class="card"><p>Aucun film ne correspond à ces filtres.</p></div>');
+    (list.length&&filmsVu==="coeurs"&&typeof bibCoeursHTML==="function"&&bibCoeursView()==="etagere"?bibCoeursHTML(list):list.length?'<div class="posters">'+list.map(filmCell).join("")+'</div>':'<div class="card"><p>Aucun film ne correspond à ces filtres.</p></div>');
   const fq=document.getElementById("fq");
   fq.addEventListener("input",()=>{filmsQ=fq.value;clearTimeout(G.fqT);G.fqT=setTimeout(()=>{const pos=fq.selectionStart;viewFilms();const n=document.getElementById("fq");n.focus();n.setSelectionRange(pos,pos);},300);});
   const on=(id,fn)=>document.getElementById(id).addEventListener("change",e=>{fn(e.target.value);viewFilms();});

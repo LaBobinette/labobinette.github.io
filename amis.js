@@ -36,7 +36,7 @@ function amiSet(uid,st,mid){const a=amis();a[uid]=Object.assign({},a[uid]||{},{s
     if(ch)save();
   };
 })();
-function amiNeedDb(){toast(pubNoAcc()?"Les amis arriveront avec les comptes, bientôt. Pour l’instant, tes données restent sur cet appareil.":"Les amis fonctionnent sur la version claude.ai du site, partagée avec ton ami.");}
+function amiNeedDb(){toast(noAccMsg("Les amis arriveront avec les comptes, bientôt. Pour l’instant, tes données restent sur cet appareil.","Les amis fonctionnent sur la version claude.ai du site, partagée avec ton ami."));}
 ACTS["ami-add"]=async el=>{
   const u=el.dataset.u;if(!okId(u)||u===UID)return;
   if(!DB||!UID){amiNeedDb();return;}

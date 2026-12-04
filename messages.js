@@ -129,7 +129,7 @@ async function msgContacts(){
   return MSG.contacts;
 }
 function shareOpen(item){
-  if(!DB||!UID){toast(pubNoAcc()?"Les messages arriveront avec les comptes, bientôt.":"Les messages fonctionnent sur claude.ai, connecté à ton compte.");return;}
+  if(!DB||!UID){toast(noAccMsg("Les messages arriveront avec les comptes, bientôt.","Les messages fonctionnent sur claude.ai, connecté à ton compte."));return;}
   MSG.share={item:item,to:item.to||null,q:"",hits:null};
   const w=document.createElement("div");w.className="crop-wrap share-wrap";w.id="share";
   document.body.appendChild(w);shareDraw();

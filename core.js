@@ -96,7 +96,7 @@ function findFilmByTitle(t,a){const n=norm(t);return FILMS.find(f=>(norm(f.t)===
 
 /* ---------- état ---------- */
 function defaultState(){return {v:2,done:{},lastNewDate:null,lastNewDay:null,active:[],xp:0,wrong:[],seen:{},courts:{},reviewDate:null,started:todayStr(),
-  games:{},gx:{date:null,xp:0},jx:{date:null,xp:0},read:{},quizOk:{},cycles:{},cyclesDone:{},stamps:{},cards:{},badges:{},packsOpened:0,bonusPacks:0,prefs:{services:[],public:true},dayBonus:null};}
+  games:{},gx:{date:null,xp:0},jx:{date:null,xp:0},read:{},quizOk:{},cycles:{},cyclesDone:{},stamps:{},cards:{},badges:{},packsOpened:0,bonusPacks:0,prefs:{services:[],public:true},dayBonus:null,biblio:{v:1,d:{}}};}
 const OBJ_KEYS=["done","seen","courts","games","read","quizOk","cycles","cyclesDone","stamps","cards","badges","prefs"];
 function normalize(s){
   const d=defaultState();
@@ -107,6 +107,7 @@ function normalize(s){
   out.active=Array.isArray(s.active)?s.active.slice(-500):[];
   out.wrong=Array.isArray(s.wrong)?s.wrong.slice(0,300):[];
   if(!Array.isArray(out.prefs.services))out.prefs.services=[];
+  if(!out.biblio||typeof out.biblio!=="object"||!out.biblio.d||typeof out.biblio.d!=="object"||Array.isArray(out.biblio.d))out.biblio={v:1,d:{}};
   out.xp=+out.xp||0;out.packsOpened=+out.packsOpened||0;out.bonusPacks=+out.bonusPacks||0;
   return out;
 }
@@ -131,6 +132,7 @@ function merge(a,b){
   if(b.xp>=a.xp)m.wrong=b.wrong.slice();
   if((b.started||"9")<(m.started||"9"))m.started=b.started;
   if(b.amis&&typeof b.amis==="object"){m.amis=Object.assign({},m.amis||{});Object.keys(b.amis).forEach(u=>{const x=m.amis[u],y=b.amis[u];if(y&&(!x||(+y.at||0)>(+x.at||0)))m.amis[u]=y;});}
+  {const d={},x=(m.biblio&&m.biblio.d)||{},y=(b.biblio&&b.biblio.d)||{};Object.keys(x).forEach(k=>{d[k]=x[k];});Object.keys(y).forEach(k=>{const p=d[k],q=y[k];if(q&&typeof q==="object"&&(!p||(+q.u||0)>(+p.u||0)))d[k]=q;});m.biblio={v:1,d:d};}
   if(b.trades&&typeof b.trades==="object"){m.trades=Object.assign({},m.trades||{});Object.keys(b.trades).forEach(k=>{const x=m.trades[k],y=b.trades[k];if(y&&(!x||(x.st==="wait"&&y.st!=="wait")))m.trades[k]=y;});}
   return m;
 }

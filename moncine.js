@@ -760,7 +760,7 @@ ACTS["tc-zoom"]=el=>{
   let z=document.getElementById("tc-zoom");if(z)z.remove();
   z=document.createElement("div");z.id="tc-zoom";z.className="tc-zoom";z.setAttribute("role","dialog");z.setAttribute("aria-label",c.title);
   const vk=vcKey(c.id,isFa),inV=vcList().includes(vk),own=isFa?((S.fa||{})[c.id]||0)>0:!!S.cards[c.id];
-  z.innerHTML='<div class="tc-zw">'+cardHTML(c,true,nz,1)+'</div><div class="row tc-zb"><a class="btn primary" href="'+c.href+'">'+(c.kind==="Film"?"La fiche du film":"La fiche du cinéaste")+'</a>'+(own?'<button class="btn" data-act="vc-tog" data-k="'+esc(vk)+'">'+(inV?"Retirer de ma vitrine":"Mettre dans ma vitrine")+'</button>':'')+'<button class="btn ghost" data-act="tc-close">Fermer</button></div>';
+  z.innerHTML='<div class="tc-zw">'+cardHTML(c,true,nz,1)+'</div><p class="note tc-rar">Rareté : '+RAR[c.rar]+(faEligible(c0)?' · Version full art : 1 des '+cardPool().filter(faEligible).length+' ('+(((S.fa||{})[c0.id]||0)>0?'obtenue':'pas encore')+')':'')+'</p><div class="row tc-zb"><a class="btn primary" href="'+c.href+'">'+(c.kind==="Film"?"La fiche du film":"La fiche du cinéaste")+'</a>'+(own?'<button class="btn" data-act="vc-tog" data-k="'+esc(vk)+'">'+(inV?"Retirer de ma vitrine":"Mettre dans ma vitrine")+'</button>':'')+'<button class="btn ghost" data-act="tc-close">Fermer</button></div>';
   document.body.appendChild(z);
   const card=z.querySelector(".bcard");
   const mv=e=>{const r=card.getBoundingClientRect(),p=e.touches?e.touches[0]:e,x=(p.clientX-r.left)/r.width,y=(p.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;card.style.setProperty("--mx",(x*100).toFixed(1)+"%");card.style.setProperty("--my",(y*100).toFixed(1)+"%");card.style.setProperty("--rx",((.5-y)*14).toFixed(1)+"deg");card.style.setProperty("--ry",((x-.5)*18).toFixed(1)+"deg");};
@@ -832,11 +832,11 @@ ACTS["pack-open"]=()=>{
   let faSlot=-1;if(hasFa){do{faSlot=Math.floor(Math.random()*PACK_N);}while(faSlot===legSlot);}
   for(let i=0;i<PACK_N;i++){
     const r=Math.random(),rar=i===legSlot?4:r<0.125?3:r<0.427?2:1;
-    const cand=pool.filter(c=>c.rar===rar),ids=drawn.map(d=>d.id);
-    const unowned=cand.filter(c=>!S.cards[c.id]&&!ids.includes(c.id)),owned=cand.filter(c=>S.cards[c.id]);
+    const fa=i===faSlot;S.fa=S.fa||{};
+    const cand=fa?pool.filter(faEligible):pool.filter(c=>c.rar===rar),ids=drawn.map(d=>d.id),has=fa?S.fa:S.cards;
+    const unowned=cand.filter(c=>!has[c.id]&&!ids.includes(c.id)),owned=cand.filter(c=>has[c.id]);
     const wantNew=Math.random()<0.5;
     const c=pick(wantNew&&unowned.length?unowned:owned.length?owned:unowned.length?unowned:cand);
-    const fa=i===faSlot;S.fa=S.fa||{};
     drawn.push(Object.assign({},c,{isNew:fa?!S.fa[c.id]:!S.cards[c.id],fa}));
     if(fa)S.fa[c.id]=(S.fa[c.id]||0)+1;else S.cards[c.id]=(S.cards[c.id]||0)+1;
   }
@@ -845,8 +845,11 @@ ACTS["pack-open"]=()=>{
   if(colsDone().length>before){toast("Collection complète ! Ton pseudo devient argenté.");if(typeof syncProfile==="function")syncProfile();}
 };
 /* ---------- v107 : full art à part, taux des boosters, échanges de doublons ---------- */
-const PK_RATES={both:0.005,leg:0.17,fa:0.17}; // par booster : légendaire + full art 0,5 % ; légendaire seule 17 % ; full art seule 17 %
-const PK_RATE_TXT="Par booster : au plus 1 légendaire et au plus 1 full art (chacune dans environ 17 % des boosters) ; les deux dans le même booster : 0,5 %.";
+/* v111 : catalogue full art = les légendaires + 16 grands classiques (note presse 5/5) = 47 cartes ; les full art déjà obtenues hors catalogue restent dans S.fa */
+const FA_EXTRA=["mecano-general","raging-bull","m-le-maudit","vie-est-belle","contes-lune","persona","nid-coucou","empire-contre-attaque","affranchis","enfants-du-paradis","grande-illusion","guepard","parapluies-cherbourg","regle-du-jeu","a-bout-de-souffle","titanic"];
+function faEligible(c){return !!c&&(c.rar===4||FA_EXTRA.some(x=>c.id==="f-"+x));}
+const PK_RATES={both:0.005,leg:0.12,fa:0.195}; // par booster : légendaire + full art 0,5 % ; légendaire seule 12 % ; full art seule 19,5 % (soit 12,5 % et 20 % au total)
+const PK_RATE_TXT="Par booster : environ 12 % de chances d’avoir une légendaire et 20 % d’avoir une full art (au plus une de chaque) ; les deux dans le même booster : 0,5 %. Seules 47 cartes existent en full art : les légendaires et quelques grands classiques.";
 const TRADE_LEG=3,TRADE_FA=1;
 /* migration unique : avant v107, une full art comptait aussi comme exemplaire classique (S.cards). On retire ces exemplaires,
    en gardant au moins 1 classique à qui en avait un. */
@@ -1008,7 +1011,7 @@ async function trFriends(){
   }catch(e){console.warn("Échanges",e);return [];}
 }
 function trOpen(){
-  if(!DB||!UID){toast(pubNoAcc()?"Les échanges arriveront avec les comptes, bientôt.":"Les échanges fonctionnent sur claude.ai, connecté à ton compte.");return;}
+  if(!DB||!UID){toast(noAccMsg("Les échanges arriveront avec les comptes, bientôt.","Les échanges fonctionnent sur claude.ai, connecté à ton compte."));return;}
   if(!myDoubles().length){toast("Il te faut au moins un doublon à proposer.");return;}
   Object.assign(TR,{friends:null,step:1,to:null,w:null,g:null});
   trClose();
@@ -1102,7 +1105,7 @@ function trMsgHTML(m){
   return '<div class="tr-msg"><b>'+(rec?"Proposition d’échange":"Ta proposition d’échange")+'</b><div class="tr-pair"><div><small>'+(rec?"Tu reçois":"Tu donnes")+'</small>'+trMini(g,rec&&!S.cards[g.id]?"Nouvelle":"")+'</div><span class="tr-x" aria-hidden="true">⇄</span><div><small>'+(rec?"Tu donnes":"Tu reçois")+'</small>'+trMini(w,!rec&&!S.cards[w.id]?"Nouvelle":"")+'</div></div>'+st+'</div>';
 }
 function trSection(){
-  if(!DB||!UID)return '<section class="card tr-sec"><p class="eyebrow">Échanges entre amis</p><p class="muted">'+(pubNoAcc()?"Les échanges de cartes arriveront avec les comptes, bientôt. Pour l’instant, tes données restent sur cet appareil.":"Les échanges de cartes fonctionnent sur claude.ai, connecté à ton compte.")+'</p></section>';
+  if(!DB||!UID)return '<section class="card tr-sec"><p class="eyebrow">Échanges entre amis</p><p class="muted">'+(noAccMsg("Les échanges de cartes arriveront avec les comptes, bientôt. Pour l’instant, tes données restent sur cet appareil.","Les échanges de cartes fonctionnent sur claude.ai, connecté à ton compte."))+'</p></section>';
   const pend=Object.keys(S.trades||{}).map(k=>S.trades[k]).filter(t=>t.o&&t.st==="wait");
   const inc=(MSG.inbox||[]).filter(m=>m.k==="echange"&&m.st==="prop"&&!m.rep&&!(S.trades&&S.trades[m.id]));
   const nd=myDoubles().length;
@@ -1203,7 +1206,7 @@ function lbxSync(){
 function lbxCard(){
   const p=lbxNorm(S.prefs.lbx),d=lbxDoc(),L=p&&d?d.u[p.toLowerCase()]:null;
   const st=!p?"Pas encore relié.":!d?"En attente du premier passage (chaque matin vers 7 h 30).":Array.isArray(L)?"Relié à "+esc(p)+" · flux lu le "+frDate(d.maj)+" ("+L.length+" entrées récentes).":"Relié à "+esc(p)+" : le flux sera lu au prochain passage du matin.";
-  const pubTx=typeof PUBLIC_COPY!=="undefined"&&PUBLIC_COPY?'<p class="note">Sur ce site public : la lecture se fait une fois par jour (vers 6 h 45), pas en temps réel, et seulement pour les pseudos inscrits dans la liste du relais (pour l’instant, demande l’inscription à labobinettedujour@gmail.com). Le pseudo et les dernières entrées du flux public (titre, année, date, note, cœur) sont alors visibles dans un fichier public.</p>':'';
+  const pubTx=typeof PUBLIC_COPY!=="undefined"&&PUBLIC_COPY?'<p class="note">Sur ce site public : la lecture se fait une fois par jour (vers 6 h 45), pas en temps réel, et seulement pour les pseudos inscrits au relais ('+(typeof RELAIS_PRET!=="undefined"&&RELAIS_PRET?"bouton ci-dessous":"pour l’instant, demande l’inscription à labobinettedujour@gmail.com")+'). Le pseudo et les dernières entrées du flux public (titre, année, date, note, cœur) sont alors visibles dans un fichier public.</p>'+(typeof lbxRelaisHTML==="function"?lbxRelaisHTML():""):'';
   return '<section class="card" style="margin-top:16px"><p class="eyebrow">Synchronisation automatique</p>'+pubTx+
     '<p>Chaque matin, le site lit ton flux public Letterboxd (tes ~50 dernières entrées de journal) et ajoute à ton journal les films qui n’y sont pas encore, avec la date, la note, le revisionnage et le cœur. Aucun mot de passe : seulement ton pseudo. Ton journal Letterboxd doit être public, et ton profil visible des amis sur ce site pour que la tâche trouve ton pseudo.</p>'+
     '<div class="row"><label class="sr" for="lbx-in">Pseudo Letterboxd</label><input id="lbx-in" type="text" value="'+esc(p)+'" placeholder="Pseudo Letterboxd (ex. dans letterboxd.com/pseudo/)" autocomplete="off" style="flex:1;min-width:200px"><button class="btn" data-act="lbx-save">Enregistrer</button></div>'+

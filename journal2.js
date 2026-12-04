@@ -207,7 +207,7 @@ function viewListe(id){
 async function viewListeAmi(uid,lid){
   setTab("journal");
   app().innerHTML=jTabs("l")+back("#listes","Listes")+'<p class="muted">Chargement…</p>';
-  if(!DB){app().innerHTML=jTabs("l")+back("#listes","Listes")+'<div class="card"><p>'+(pubNoAcc()?"Les listes des amis arriveront avec les comptes, bientôt.":"Les listes des amis sont visibles sur claude.ai.")+'</p></div>';return;}
+  if(!DB){app().innerHTML=jTabs("l")+back("#listes","Listes")+'<div class="card"><p>'+(noAccMsg("Les listes des amis arriveront avec les comptes, bientôt.","Les listes des amis sont visibles sur claude.ai."))+'</p></div>';return;}
   try{
     const snap=await DB.doc("profils/"+uid).get(),p=snap.exists?snap.data():null,l=p&&Array.isArray(p.listes)?p.listes.find(x=>x&&x.id===lid):null;
     if(typeof msgNames==="function")await msgNames([uid]);

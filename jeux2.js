@@ -208,7 +208,7 @@ function viewDuel(){
   app().innerHTML=gameHead("Duel","Affronte un ami en direct, mêmes questions. Il doit avoir accès au site (Partager, Contributeur).")+
     (ROOM?'<div class="grid2"><section class="card"><p class="eyebrow">Créer un duel</p><p>Tu reçois un code à quatre lettres à transmettre à ton adversaire.</p><button class="btn primary" data-act="duel-create">Créer un duel</button></section>'+
       '<section class="card"><p class="eyebrow">Rejoindre un duel</p><form class="guess" id="duelform" autocomplete="off"><label for="duelcode" class="sr">Code du duel</label><input id="duelcode" maxlength="4" placeholder="Code, ex. KMRT" style="text-transform:uppercase"><button class="btn primary" type="submit">Rejoindre</button></form></section></div>'
-    :'<div class="card"><p>Le duel en direct n’est pas disponible ici. Il fonctionne quand le site est ouvert depuis claude.ai, par deux personnes qui y ont accès.</p></div>');
+    :'<div class="card"><p>'+(window.BOBINE_PUBLIC?"Le duel en direct arrivera avec les comptes, bientôt. En attendant, joue au défi du jour et compare ton score avec tes amis par le bouton Partager.":"Le duel en direct n’est pas disponible ici. Il fonctionne quand le site est ouvert depuis claude.ai, par deux personnes qui y ont accès.")+'</p></div>');
   const f=document.getElementById("duelform");
   if(f)f.addEventListener("submit",e=>{e.preventDefault();const c=document.getElementById("duelcode").value.trim().toUpperCase().replace(/[^A-Z]/g,"");if(c.length===4)joinDuel(c,false);else toast("Le code fait quatre lettres.");});
 }

@@ -320,6 +320,8 @@ const EMPTY={
   sorties:["Le calendrier arrive mercredi.","Les sorties sont relevées chaque mercredi matin. En attendant, les critiques de la semaine sont déjà là.",[["Critique","#critique"],["Bandes-annonces","#bandes-annonces"]]]
 };
 /* v109 : copie publique sans connexion possible (mode local) : message clair au lieu de « claude.ai » */
+/* v111 (D) : public sans compte → « bientôt » ; public avec Firebase mais non connecté → inviter à se connecter ; claude.ai → texte d'origine */
+function noAccMsg(soon,claude){if(pubNoAcc())return soon;if(window.BOBINE_PUBLIC)return "Connecte-toi avec ton compte Google (menu du compte, en haut à droite) pour utiliser cette fonction.";return claude;}
 function pubNoAcc(){return !!(window.BOBINE_PUBLIC&&!(typeof BACKEND!=="undefined"&&BACKEND&&typeof BACKEND.canSignIn==="function"&&BACKEND.canSignIn()));}
 const PUB_NOACC="Les comptes arrivent bientôt : tes données restent sur cet appareil.";
 function emptyBlock(k,extra){

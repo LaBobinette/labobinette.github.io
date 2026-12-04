@@ -29,6 +29,9 @@ const XP_RULES=[
 
 const CATS={
   asiese:{l:"Asie du Sud-Est",c1:"#0B3A33",c2:"#2E8B72"},
+  esteurope:{l:"Europe de l’Est",c1:"#241C46",c2:"#5B5FA8"},
+  moyenorient:{l:"Moyen-Orient",c1:"#3B2312",c2:"#A9793A"},
+  amlatine:{l:"Amérique latine (autres)",c1:"#3A1530",c2:"#C0642A"},
   auteur:{l:"Cinéma d’auteur",c1:"#2E2350",c2:"#7A3E7C"},
   coreen:{l:"Coréen",c1:"#0F2F4A",c2:"#2F6E8E"},
   japonais:{l:"Japonais",c1:"#4A1016",c2:"#A8342C"},
@@ -57,8 +60,8 @@ const CATS={
   belge:{l:"Belge",c1:"#2A2410",c2:"#8E7A1E"}
 };
 const THEMES=["recents","realisateurs","auteur","coulisses","animation"];
-const PAYS=["francais","belge","hollywood","canadien","mexicain","argentin","bresilien","chilien","britannique","espagnol","italien","allemand","scandinave","russe","iranien","indien","chinois","japonais","coreen","asiese","africain","oceanie"];
-const PAYS_NOM={francais:"France",belge:"Belgique",hollywood:"États-Unis",canadien:"Canada",mexicain:"Mexique",argentin:"Argentine",bresilien:"Brésil",chilien:"Chili",britannique:"Royaume-Uni",espagnol:"Espagne",italien:"Italie",allemand:"Allemagne",scandinave:"Scandinavie",russe:"Russie et URSS",iranien:"Iran",indien:"Inde",chinois:"Chine, Hong Kong, Taïwan",japonais:"Japon",asiese:"Asie du Sud-Est",coreen:"Corée du Sud",africain:"Afrique",oceanie:"Australie et Nouvelle-Zélande"};
+const PAYS=["francais","belge","hollywood","canadien","mexicain","argentin","bresilien","chilien","amlatine","britannique","espagnol","italien","allemand","scandinave","russe","esteurope","iranien","moyenorient","indien","chinois","japonais","coreen","asiese","africain","oceanie"];
+const PAYS_NOM={francais:"France",belge:"Belgique",hollywood:"États-Unis",canadien:"Canada",mexicain:"Mexique",argentin:"Argentine",bresilien:"Brésil",chilien:"Chili",britannique:"Royaume-Uni",espagnol:"Espagne",italien:"Italie",allemand:"Allemagne",scandinave:"Scandinavie",russe:"Russie et URSS",iranien:"Iran",indien:"Inde",chinois:"Chine, Hong Kong, Taïwan",japonais:"Japon",asiese:"Asie du Sud-Est",esteurope:"Europe de l’Est",moyenorient:"Moyen-Orient",amlatine:"Amérique latine (autres)",coreen:"Corée du Sud",africain:"Afrique",oceanie:"Australie et Nouvelle-Zélande"};
 
 let PROG=[],COURTS=[],FILMS=[],CINEASTES=[],TECHS=[],CYCLES=[];
 let S=defaultState();

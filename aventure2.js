@@ -5,11 +5,11 @@
    l'affiche finale à télécharger et le classement des étoiles entre amis.
    Données : S.games.aventure.lv["pays-<k>"], .pseed (graine par pays), .or (étoiles d'or : date ou true), .veil (bonus déjà gagnés). */
 const AVP_MIN=5;
-const AVP_IC={francais:"🗼",belge:"🍟",hollywood:"🗽",canadien:"🍁",mexicain:"🌵",argentin:"🧉",bresilien:"🦜",chilien:"🏔️",britannique:"☂️",espagnol:"💃",italien:"🛵",allemand:"🏰",scandinave:"❄️",russe:"🪆",iranien:"🕌",indien:"🪷",chinois:"🐉",japonais:"⛩️",coreen:"🏙️",asiese:"🌏",africain:"🌍",oceanie:"🦘"};
+const AVP_IC={francais:"🗼",belge:"🍟",hollywood:"🗽",canadien:"🍁",mexicain:"🌵",argentin:"🧉",bresilien:"🦜",chilien:"🏔️",britannique:"☂️",espagnol:"💃",italien:"🛵",allemand:"🏰",scandinave:"❄️",russe:"🪆",iranien:"🕌",indien:"🪷",chinois:"🐉",japonais:"⛩️",coreen:"🏙️",asiese:"🌏",africain:"🌍",oceanie:"🦘",esteurope:"🌲",moyenorient:"🏺",amlatine:"🌴"};
 const AV_ROMAN=["I","II","III","IV","V","VI","VII"];
 function avpFilms(k){return FILMS.filter(f=>f.p===k);}
 function avpPlayable(k){return avpFilms(k).length>=AVP_MIN;}
-function avpShort(k){return paysNom(k).split(",")[0].replace(" et soviétique","").replace("Australie et Nouvelle-Zélande","Océanie").replace("Russie et URSS","Russie").replace("Asie du Sud-Est","Asie du S.-E.");}
+function avpShort(k){return paysNom(k).split(",")[0].replace(" et soviétique","").replace("Australie et Nouvelle-Zélande","Océanie").replace("Russie et URSS","Russie").replace("Asie du Sud-Est","Asie du S.-E.").replace("Amérique latine (autres)","Amérique latine");}
 function avpHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function avpRng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
 function avpClean(s){return String(s||"").replace(/\*/g,"");}

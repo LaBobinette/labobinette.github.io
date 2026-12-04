@@ -22,9 +22,12 @@ const PAYS_INFO={
   coreen:"Une renaissance spectaculaire, jusqu’à la Palme d’or et l’Oscar de Parasite.",
   africain:"De Sembène au FESPACO, jusqu’à la vague Nollywood.",
   asiese:"Thaïlande, Vietnam, Philippines, Indonésie : une nouvelle vague qui gagne les festivals, d’Apichatpong à Lav Diaz.",
-  oceanie:"Des paysages immenses, de Mad Max au Seigneur des anneaux et à Jane Campion."
+  oceanie:"Des paysages immenses, de Mad Max au Seigneur des anneaux et à Jane Campion.",
+  esteurope:"Pologne, Tchéquie, Hongrie, Roumanie, Balkans, pays baltes, Ukraine : de Wajda et Kieślowski à la Nouvelle Vague tchèque, de Béla Tarr au cinéma roumain primé à Cannes. L’URSS et la Russie ont leur propre page.",
+  moyenorient:"Liban, Israël, Palestine, Turquie, Syrie, Irak, pays du Golfe : un cinéma souvent tourné au cœur des conflits et de l’exil, de Nuri Bilge Ceylan à Nadine Labaki et Elia Suleiman. L’Iran a sa propre page.",
+  amlatine:"Cuba, Colombie, Pérou, Uruguay, Bolivie, Venezuela : des cinémas portés par les luttes sociales et les coproductions, de Tomás Gutiérrez Alea à Ciro Guerra. Le Mexique, l’Argentine, le Brésil et le Chili ont leur page."
 };
-const MAP_POS={canadien:[2,1],hollywood:[2,2],mexicain:[2,3],bresilien:[4,4],chilien:[3,5],argentin:[4,5],britannique:[6,1],scandinave:[7,1],russe:[9,1],belge:[7,2],allemand:[8,2],espagnol:[6,3],francais:[7,3],italien:[8,3],africain:[7,5],iranien:[10,3],indien:[11,4],chinois:[12,3],coreen:[13,2],japonais:[14,2],asiese:[13,4],oceanie:[14,6]};
+const MAP_POS={canadien:[2,1],hollywood:[2,2],mexicain:[2,3],bresilien:[4,4],chilien:[3,5],argentin:[4,5],britannique:[6,1],scandinave:[7,1],russe:[9,1],belge:[7,2],allemand:[8,2],espagnol:[6,3],francais:[7,3],italien:[8,3],africain:[7,5],iranien:[10,3],indien:[11,4],chinois:[12,3],coreen:[13,2],japonais:[14,2],asiese:[13,4],oceanie:[14,6],esteurope:[9,2],moyenorient:[9,4],amlatine:[3,4]};
 
 /* ---------- hub ---------- */
 function viewApprendre(){
@@ -162,13 +165,13 @@ function paysLoadBase(redraw){
 function viewCarte(){
   setTab("apprendre");
   if(checkStamps())save();
-  const act=countryActivity();
-  const tiles=PAYS.map(k=>{const p=MAP_POS[k]||[1,1],st=S.stamps[k];
-    return '<a class="mtile'+(st?" st":"")+'" href="#pays-'+k+'" style="grid-column:'+p[0]+';grid-row:'+p[1]+';'+grad(k)+'" title="'+esc(paysNom(k))+'"><span class="mt-n">'+esc(paysNom(k).split(",")[0].replace(" et soviétique","").replace("Australie et Nouvelle-Zélande","Océanie").replace("Russie et URSS","Russie").replace("Asie du Sud-Est","Asie du S.-E."))+'</span><span class="mt-c">'+paysCount(k)+' films</span>'+(st?'<span class="mt-s">✓</span>':'')+'</a>';}).join("");
+  const act=countryActivity(),PV=PAYS.filter(k=>paysCount(k)>0); /* v110 : pays sans film masqués */
+  const tiles=PV.map(k=>{const p=MAP_POS[k]||[1,1],st=S.stamps[k];
+    return '<a class="mtile'+(st?" st":"")+'" href="#pays-'+k+'" style="grid-column:'+p[0]+';grid-row:'+p[1]+';'+grad(k)+'" title="'+esc(paysNom(k))+'"><span class="mt-n">'+esc(paysNom(k).split(",")[0].replace(" et soviétique","").replace("Australie et Nouvelle-Zélande","Océanie").replace("Russie et URSS","Russie").replace("Asie du Sud-Est","Asie du S.-E.").replace("Amérique latine (autres)","Amérique latine"))+'</span><span class="mt-c">'+paysCount(k)+' films</span>'+(st?'<span class="mt-s">✓</span>':'')+'</a>';}).join("");
   const n=Object.keys(S.stamps).length;
   app().innerHTML=back("#cineclub","Ciné-club")+pageHead("Carte du monde","Ton passeport de cinéphile","Un tampon par pays quand tu vois une histoire, lis un cinéaste ou notes un film. +5 XP par tampon.")+
-    '<p class="mono">'+n+' / '+PAYS.length+' pays tamponnés</p><div class="mapwrap"><div class="map" role="list">'+tiles+'</div></div>'+
-    '<div class="plist">'+PAYS.map(k=>'<a href="#pays-'+k+'" class="'+(S.stamps[k]?"st":"")+'"><span>'+esc(paysNom(k))+'<br><span class="mono muted">'+paysCount(k)+' films</span></span><span class="mono muted">'+(S.stamps[k]?"tamponné":(act[k]?"en cours":"à découvrir"))+'</span></a>').join("")+'</div>';
+    '<p class="mono">'+n+' / '+PV.length+' pays tamponnés</p><div class="mapwrap"><div class="map" role="list">'+tiles+'</div></div>'+
+    '<div class="plist">'+PV.map(k=>'<a href="#pays-'+k+'" class="'+(S.stamps[k]?"st":"")+'"><span>'+esc(paysNom(k))+'<br><span class="mono muted">'+paysCount(k)+' films</span></span><span class="mono muted">'+(S.stamps[k]?"tamponné":(act[k]?"en cours":"à découvrir"))+'</span></a>').join("")+'</div>';
   if(location.hash==="#carte")paysLoadBase(()=>{if(location.hash==="#carte")viewCarte();});
 }
 function viewPays(k){

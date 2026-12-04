@@ -28,7 +28,7 @@ let SOIR=null,soirLoading=false;
 function loadSoir(){
   if(SOIR||soirLoading)return;soirLoading=true;
   fetch("films-soir.json").then(r=>r.ok?r.json():null).then(j=>{
-    if(j&&Array.isArray(j.f)){const known=new Set(FILMS.map(f=>norm(f.t)+"|"+f.a));j.f=j.f.filter(f=>f&&f.t&&!known.has(norm(f.t)+"|"+f.a)).map(f=>Object.assign(f,{x:1,m:f.m||[]}));if(j.nb)FILMS.forEach(f=>{const v=j.nb[f.id];if(v){f.n=v[0];f.nv=v[1];if(v[2]&&v[2].length>=2)f.c=v[2];}});SOIR=j;}
+    if(j&&Array.isArray(j.f)){const known=new Set(FILMS.map(f=>norm(f.t)+"|"+f.a)),knownTm=new Set();FILMS.forEach(f=>{const t=TMDB&&TMDB[f.id];if(t&&+t.id>0)knownTm.add(+t.id);});j.f=j.f.filter(f=>{if(!f||!f.t||known.has(norm(f.t)+"|"+f.a))return false;const tm=+(f.tm||f.tmdb)||0;if(tm){if(knownTm.has(tm))return false;knownTm.add(tm);}return true;}).map(f=>Object.assign(f,{x:1,m:f.m||[]}));if(j.nb)FILMS.forEach(f=>{const v=j.nb[f.id];if(v){f.n=v[0];f.nv=v[1];if(v[2]&&v[2].length>=2)f.c=v[2];}});SOIR=j;}
     if(location.hash==="#filmdusoir")viewFilmDuSoir();
     else if(location.hash==="#collection"&&!document.getElementById("tc-zoom"))viewCollection();
   }).catch(e=>console.warn("Base du soir",e)).finally(()=>{soirLoading=false;});
@@ -48,7 +48,7 @@ function dispoCard(o,t){
     '<p class="note">Disponibilités en France '+dispoMaj()+' (données JustWatch via TMDB). <a href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(t)+'" target="_blank" rel="noopener">Vérifier sur JustWatch ↗</a></p></section>';
 }
 const REGIONS=[["francais","France"],["europe","Europe"],["asie","Asie"],["ameriques","Amériques"],["monde","Afrique, Océanie"]];
-function regionOf(p){return p==="francais"?"francais":["italien","scandinave","allemand","britannique","russe","espagnol","belge"].includes(p)?"europe":["japonais","chinois","coreen","indien","iranien","asiese"].includes(p)?"asie":["hollywood","bresilien","chilien","mexicain","argentin","canadien"].includes(p)?"ameriques":"monde";}
+function regionOf(p){return p==="francais"?"francais":["italien","scandinave","allemand","britannique","russe","espagnol","belge","esteurope"].includes(p)?"europe":["japonais","chinois","coreen","indien","iranien","asiese","moyenorient"].includes(p)?"asie":["hollywood","bresilien","chilien","mexicain","argentin","canadien","amlatine"].includes(p)?"ameriques":"monde";}
 const GENRES=[["drame","Drame",g=>/drame|mélodrame|épopée/i.test(g)&&!/romantique/i.test(g)],["comedie","Comédie",g=>/comédie|satire/i.test(g)],["romance","Romance",g=>/romantique|romance/i.test(g)],
   ["suspense","Thriller, policier",g=>/thriller|policier|criminel|judiciaire|mystère/i.test(g)],["sf","SF, fantastique",g=>/science-fiction|fantastique|fantasy|monstres/i.test(g)],
   ["action","Action, aventure, western",g=>/action|aventure|arts martiaux|guerre|western/i.test(g)],["animation","Animation",g=>/animation/i.test(g)],["horreur","Horreur",g=>/horreur/i.test(g)],["doc","Documentaire",g=>/documentaire/i.test(g)]];
@@ -446,7 +446,7 @@ function viewStats(){
   ];
   let rw="";
   if(typeof jRwSection==="function")rw=ph?'<details class="card st-det" data-jk="st-rw"'+(typeof jkAttr==="function"?jkAttr("st-rw",false):"")+'><summary>Revisionnages</summary>'+jRwSection(true)+'</details>':jRwSection();
-  app().innerHTML=head+kp+stYearCard(E)+stStreakCard(E,ph)+'<div class="st-grid">'+cells.join("")+rw+'</div>'+
+  app().innerHTML=head+kp+stYearCard(E)+stStreakCard(E,ph)+(typeof ptRecoRow==="function"?ptRecoRow():"")+(typeof ptYearCard==="function"?ptYearCard(E):"")+'<div class="st-grid">'+cells.join("")+rw+'</div>'+
     '<div class="row" style="margin-top:14px"><a class="btn" href="#journal-annee">Voir mon année</a><a class="btn ghost" href="#journal-defis">Mes défis</a></div>';
 }
 ACTS["st-y"]=el=>{G.stYear=el.dataset.y;viewStats();};
@@ -602,8 +602,9 @@ let FDSPLUS=null;
 function fdsPlus(){
   if(typeof PLUS==="undefined"||!PLUS||!Array.isArray(PLUS.f))return [];
   if(FDSPLUS&&FDSPLUS.src===PLUS&&FDSPLUS.ds===PLUSD)return FDSPLUS.l;
-  const seen=new Set(FILMS.map(f=>norm(f.t)+"|"+f.a).concat(SOIR?SOIR.f.map(f=>norm(f.t)+"|"+f.a):[]));
-  const l=PLUS.f.filter(x=>x&&x[0]&&x[1]&&x[4]&&!seen.has(norm(x[1])+"|"+x[4])).map(x=>({id:"p"+x[0],tm:x[0],t:x[1],vo:x[2]||"",en:x[3]||"",a:+x[4],r:x[5]||"",p:x[6]||"",g:x[7]||"",nv:x[8]||0,m:FDS_GM[x[7]]?[FDS_GM[x[7]]]:[],x:1,pl:1}));
+  const seen=new Set(FILMS.map(f=>norm(f.t)+"|"+f.a).concat(SOIR?SOIR.f.map(f=>norm(f.t)+"|"+f.a):[])),seenTm=new Set();
+  FILMS.forEach(f=>{const t=TMDB&&TMDB[f.id];if(t&&+t.id>0)seenTm.add(+t.id);});if(SOIR)SOIR.f.forEach(f=>{const tm=+(f.tm||f.tmdb)||0;if(tm)seenTm.add(tm);});
+  const l=PLUS.f.filter(x=>x&&x[0]&&x[1]&&x[4]&&!seen.has(norm(x[1])+"|"+x[4])&&!seenTm.has(+x[0])&&(seenTm.add(+x[0]),true)).map(x=>({id:"p"+x[0],tm:x[0],t:x[1],vo:x[2]||"",en:x[3]||"",a:+x[4],r:x[5]||"",p:x[6]||"",g:x[7]||"",nv:x[8]||0,m:FDS_GM[x[7]]?[FDS_GM[x[7]]]:[],x:1,pl:1}));
   if(PLUSD)l.forEach(f=>{const D=PLUSD.d[f.tm];if(!D)return;f.ck=1;f.d=D[0]||0;f.s=D[1]||"";f.ov=D[2]||"";});
   if(SOIR)FDSPLUS={src:PLUS,ds:PLUSD,l:l};
   return l;
@@ -666,7 +667,7 @@ function fdsResHTML(list){
 function viewFilmDuSoir(){
   setTab("moncine");loadSoir();if(typeof rkLoadPlus==="function")rkLoadPlus();fdsLoadD();
   const list=fdsList();
-  app().innerHTML=jTabs("fds")+pageHead("Film du soir","Que regarder ce soir ?","Affine selon ton envie : parmi "+(SOIR?fdsTotal().toLocaleString("fr-FR"):FILMS.length)+" films, la sélection se met à jour à chaque choix.")+
+  app().innerHTML=jTabs("fds")+pageHead("Film du soir","Que regarder ce soir ?","Affine selon ton envie : parmi "+(SOIR?fdsTotal().toLocaleString("fr-FR"):FILMS.length)+" films, la sélection se met à jour à chaque choix.")+(typeof ptRecoRow==="function"?ptRecoRow():"")+
     '<section class="card fds" id="fds-box">'+fdsBoxHTML(list)+'</section><div id="fds-res">'+fdsResHTML(list)+'</div>';
 }
 /* mise à jour sur place : filtres et résultats redessinés sans reconstruire la page (la position de lecture reste la même) */
@@ -1202,7 +1203,8 @@ function lbxSync(){
 function lbxCard(){
   const p=lbxNorm(S.prefs.lbx),d=lbxDoc(),L=p&&d?d.u[p.toLowerCase()]:null;
   const st=!p?"Pas encore relié.":!d?"En attente du premier passage (chaque matin vers 7 h 30).":Array.isArray(L)?"Relié à "+esc(p)+" · flux lu le "+frDate(d.maj)+" ("+L.length+" entrées récentes).":"Relié à "+esc(p)+" : le flux sera lu au prochain passage du matin.";
-  return '<section class="card" style="margin-top:16px"><p class="eyebrow">Synchronisation automatique</p>'+
+  const pubTx=typeof PUBLIC_COPY!=="undefined"&&PUBLIC_COPY?'<p class="note">Sur ce site public : la lecture se fait une fois par jour (vers 6 h 45), pas en temps réel, et seulement pour les pseudos inscrits dans la liste du relais (pour l’instant, demande l’inscription à labobinettedujour@gmail.com). Le pseudo et les dernières entrées du flux public (titre, année, date, note, cœur) sont alors visibles dans un fichier public.</p>':'';
+  return '<section class="card" style="margin-top:16px"><p class="eyebrow">Synchronisation automatique</p>'+pubTx+
     '<p>Chaque matin, le site lit ton flux public Letterboxd (tes ~50 dernières entrées de journal) et ajoute à ton journal les films qui n’y sont pas encore, avec la date, la note, le revisionnage et le cœur. Aucun mot de passe : seulement ton pseudo. Ton journal Letterboxd doit être public, et ton profil visible des amis sur ce site pour que la tâche trouve ton pseudo.</p>'+
     '<div class="row"><label class="sr" for="lbx-in">Pseudo Letterboxd</label><input id="lbx-in" type="text" value="'+esc(p)+'" placeholder="Pseudo Letterboxd (ex. dans letterboxd.com/pseudo/)" autocomplete="off" style="flex:1;min-width:200px"><button class="btn" data-act="lbx-save">Enregistrer</button></div>'+
     '<p class="note">'+st+' Pour l’historique complet, garde l’import par fichier ci-dessus.</p></section>';

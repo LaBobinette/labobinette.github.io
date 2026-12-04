@@ -132,7 +132,20 @@ function viewJouer(){
 }
 
 /* ---------- Devine le film ---------- */
-function dailyFilm(){return FILMS.length?FILMS[(dayNum()*37+11)%FILMS.length]:null;}
+/* v110 : film du jour indépendant de l’ordre et de la taille de films.json : candidats = fictions triées par id, choix par FNV-1a de la date ; mémorisé dans gst("devine").dh {date:id}, borné à 60 jours */
+function dvFnv(s){let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function dailyFilm(){
+  if(!FILMS.length)return null;
+  const t=todayStr(),dv=gst("devine");
+  if(dv.dh&&dv.dh[t]){const m=filmById(dv.dh[t]);if(m)return m;}
+  let c=FILMS.filter(x=>!x.df);if(!c.length)c=FILMS;
+  c=c.slice().sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
+  const f=c[dvFnv("bobine-devine|"+t)%c.length];
+  dv.dh=dv.dh&&typeof dv.dh==="object"?dv.dh:{};dv.dh[t]=f.id;
+  const ks=Object.keys(dv.dh).sort();while(ks.length>60)delete dv.dh[ks.shift()];
+  try{save();}catch(e){}
+  return f;
+}
 function dvMask(txt,f){
   let s=String(txt||"");
   const words=(f.t+" "+(f.vo||"")).split(/[\s,:;!?’'«»"().-]+/).filter(w=>w.length>=4);
@@ -480,7 +493,7 @@ function genQuestion(dom){
     return {q:"En quelle année est sorti « "+f.t+" » ?",o:ys.map(String),tag:"Films",ex:"Réponse : "+f.a+" (« "+f.t+" », de "+f.r+")."};
   }
   /* pays : leurres parmi les pays qui tournaient à la même époque, hors pays souvent coproducteurs du pays de la bonne réponse */
-  const GR=[["hollywood","britannique","canadien","oceanie"],["francais","belge","canadien"],["espagnol","mexicain","argentin","chilien"]],conf=new Set();
+  const GR=[["hollywood","britannique","canadien","oceanie"],["francais","belge","canadien"],["espagnol","mexicain","argentin","chilien","amlatine"],["allemand","russe","esteurope"],["iranien","moyenorient"]],conf=new Set();
   GR.forEach(g=>{if(g.includes(f.p))g.forEach(x=>conf.add(x));});conf.add(f.p);
   let near=Array.from(new Set(FILMS.filter(x=>x.p&&!conf.has(x.p)&&Math.abs(x.a-f.a)<=15).map(x=>x.p)));
   if(near.length<3)near=near.concat(PAYS.filter(x=>!conf.has(x)&&!near.includes(x)));

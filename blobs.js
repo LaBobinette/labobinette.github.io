@@ -3,4 +3,4 @@ const BLOBS={"bcb626a2feafd7a8ac51f9375ee4fb9f":"tmdb/120-battements-p.jpg","452
 function blobUrl(id){return BLOBS[id]||"/_blob/"+id;}
 /* copie publique : textes adaptés dans legal.js */
 const PUBLIC_COPY=true;
-const LEGAL_OVR={"editeur":"un particulier (identité communiquée à l’hébergeur, art. 6-III-2 de la loi pour la confiance dans l’économie numérique)","contact":"labobinettedujour@gmail.com","directeur":"","majLe":"3 décembre 2026","heberg":{"nom":"GitHub, Inc. (GitHub Pages)","adresse":"88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis","site":"https://pages.github.com"}};
+const LEGAL_OVR={"editeur":"un particulier (identité communiquée à l’hébergeur, art. 6-III-2 de la loi pour la confiance dans l’économie numérique)","contact":"labobinettedujour@gmail.com","directeur":"","majLe":"4 décembre 2026","heberg":{"nom":"GitHub, Inc. (GitHub Pages)","adresse":"88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis","site":"https://pages.github.com"}};

@@ -43,12 +43,23 @@ function optButtons(key,it,fb,lock){
 }
 
 /* ---------- Vrai ou faux ---------- */
+/* v110 : tirage équilibré : on choisit d’abord vrai ou faux, avec une correction selon les 6 dernières réponses attendues (plus on a eu de vrais, plus faux est probable), puis freshPick dans le sous-ensemble */
+function vfPick(g){
+  const h=g.vfH=g.vfH||[],nV=h.filter(x=>x).length,nF=h.length-nV;
+  const pV=Math.min(0.8,Math.max(0.2,0.5+(nF-nV)*0.08));
+  let want=Math.random()<pV;
+  let sub=J2.vraifaux.filter(x=>!!x.v===want);
+  if(!sub.length){want=!want;sub=J2.vraifaux.filter(x=>!!x.v===want);}
+  const it=freshPick(g,sub.length?sub:J2.vraifaux,x=>x.s);
+  h.push(!!it.v);while(h.length>6)h.shift();
+  return it;
+}
 function viewVraiFaux(){
   setTab("jouer");
   streakGame("vraifaux","Vrai ou faux","Anecdote réelle ou fausse piste ? Trois vies, et une explication à chaque réponse.",
-    g=>freshPick(g,J2.vraifaux,x=>x.s),
+    g=>vfPick(g),
     (it,fb,lock)=>'<p class="qtext">'+esc(it.s)+'</p><div class="row" style="justify-content:center"><button class="btn primary vf" data-act="sg-ans" data-k="vraifaux" data-v="1"'+(lock?" disabled":"")+'>Vrai</button><button class="btn primary vf" data-act="vf-faux"'+(lock?" disabled":"")+'>Faux</button></div>'+
-      (fb?'<div class="reveal '+(fb.ok?"ok":"ko")+'"><p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Bien vu":"✗ Raté")+' : c’est '+(it.v?"vrai":"faux")+'.</p><p>'+esc(it.e)+'</p></div>':''));
+      (fb?'<div class="reveal '+(fb.ok?"ok":"ko")+'"><p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Bien vu":"✗ Raté")+' : c’est '+(it.v?"vrai":"faux")+'.</p><p>'+esc(it.e)+'</p>'+(it.src?'<p class="muted"><small>Source : '+esc(it.src)+'</small></p>':'')+'</div>':''));
 }
 ACTS["vf-faux"]=()=>{const g=G.vraifaux;if(g&&g.item)g.answer(g.item.v===false);};
 ROUTES["jeu-vraifaux"]=viewVraiFaux;
@@ -78,12 +89,36 @@ ROUTES["jeu-repliques"]=viewRepliques;
 
 /* ---------- Casting ---------- */
 let CAST_CACHE=null;
+/* v110 : distributions complètes (casting.json : 8 premiers rôles TMDB, films du site et hors site) pour valider les leurres */
+let CASTFULL=null,CASTFULL_P=null;
+function castFullLoad(){
+  if(CASTFULL)return Promise.resolve(CASTFULL);
+  if(CASTFULL_P)return CASTFULL_P;
+  CASTFULL_P=fetch("casting.json").then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+    const id={},tt={},X=(j&&j.x)||{},F=(j&&j.f)||{};
+    Object.keys(F).forEach(k=>{
+      const set=new Set(F[k].map(p=>norm(p[1]))),f=filmById(k),x=X[k];
+      id[k]=set;
+      const t=f?f.t:x&&x[0],a=f?f.a:x&&x[1];
+      if(t&&a){tt[norm(t)+"|"+a]=set;if(f&&f.vo)tt[norm(f.vo)+"|"+a]=set;}
+    });
+    CASTFULL={id:id,tt:tt};return CASTFULL;
+  });
+  return CASTFULL_P;
+}
+/* distribution complète connue d’un film {id?,t,a}, ou null */
+function castFullOf(f){
+  if(!CASTFULL||!f)return null;
+  if(f.id&&CASTFULL.id[f.id])return CASTFULL.id[f.id];
+  return CASTFULL.tt[norm(f.t)+"|"+f.a]||null;
+}
+function castHas(f,a){const s=castFullOf(f);return !!(s&&s.has(norm(a)));}
 function castPool(){
   const big=(typeof SOIR!=="undefined"&&SOIR&&SOIR.f?SOIR.f:[]).filter(f=>f.c&&f.c.length>=2&&f.nv>=2500).concat(FILMS.filter(f=>f.c&&f.nv>=1500));
   const key=J2.casting.length+"|"+big.length;
   if(CAST_CACHE&&CAST_CACHE.key===key)return CAST_CACHE;
   const seen=new Set(),all=[];
-  J2.casting.concat(big.map(f=>({t:f.t,a:f.a,c:f.c.slice(0,3)}))).forEach(f=>{const k=norm(f.t)+"|"+f.a;if(!seen.has(k)){seen.add(k);all.push(f);}});
+  J2.casting.concat(big.map(f=>({id:f.id,t:f.t,a:f.a,c:f.c.slice(0,3)}))).forEach(f=>{const k=norm(f.t)+"|"+f.a;if(!seen.has(k)){seen.add(k);all.push(f);}});
   const actorFilms={};
   all.forEach(f=>f.c.forEach(a=>{(actorFilms[a]=actorFilms[a]||[]).push(f);}));
   CAST_CACHE={key:key,all:all,cur:J2.casting,actorFilms:actorFilms};
@@ -91,6 +126,7 @@ function castPool(){
 }
 function castingQ(g){
   if(typeof loadSoir==="function")loadSoir();
+  if(!CASTFULL)castFullLoad();
   const P=castPool(),actorFilms=P.actorFilms,rec=g&&g.recent?g.recent:(G.qzCaRec=G.qzCaRec||[]);
   /* moitié des questions sur la liste choisie, moitié sur la grande base ; acteurs connus (au moins 2 films) de préférence */
   const src=Math.random()<0.5||P.all.length===P.cur.length?P.cur:P.all;
@@ -100,19 +136,20 @@ function castingQ(g){
   rec.push(f.t+"|"+f.a);while(rec.length>25)rec.shift();
   /* v109 : distracteurs = acteurs absents de ce film, sans film connu à moins de 4 ans de lui, et dont la carrière est la plus proche de son époque (au lieu de 15 ans et plus d’écart) */
   const med=a=>{const y=actorFilms[a].map(x=>x.a).sort((p,q)=>p-q);return y[Math.floor(y.length/2)];};
-  const cands=Object.keys(actorFilms).filter(a=>actorFilms[a].length>=2&&!f.c.includes(a)&&actorFilms[a].every(x=>Math.abs(x.a-f.a)>=4)).map(a=>({a:a,s:Math.abs(med(a)-f.a)+Math.random()*10}));
+  const cands=Object.keys(actorFilms).filter(a=>actorFilms[a].length>=2&&!f.c.includes(a)&&!castHas(f,a)&&actorFilms[a].every(x=>Math.abs(x.a-f.a)>=4)).map(a=>({a:a,s:Math.abs(med(a)-f.a)+Math.random()*10}));
   cands.sort((x,y)=>x.s-y.s);
   const bad=cands.slice(0,3).map(x=>x.a);
   if(Math.random()<0.5||bad.length<3){
     const film=actorFilms[good].length>1?pick(actorFilms[good]):f;
-    let fbad=qzProche(film,(src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)),3).map(x=>x.t);
-    if(fbad.length<3)fbad=Array.from(new Set(shuffle((src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)&&Math.abs(x.a-film.a)>=15)).slice(0,6).map(x=>x.t))).slice(0,3);
+    let fbad=qzProche(film,(src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)&&!castHas(x,good)),3).map(x=>x.t);
+    if(fbad.length<3)fbad=Array.from(new Set(shuffle((src===P.cur?P.cur:P.all).filter(x=>!x.c.includes(good)&&!castHas(x,good)&&Math.abs(x.a-film.a)>=15)).slice(0,6).map(x=>x.t))).slice(0,3);
     return {q:"Dans lequel de ces films joue "+good+" ?",good:film.t,film:film,opts:shuffle([film.t].concat(fbad.filter(t=>t!==film.t))),info:good+" joue dans "+film.t+" ("+film.a+")."};
   }
   return {q:"Qui joue dans « "+f.t+" » ("+f.a+") ?",good:good,film:f,opts:shuffle([good].concat(bad)),info:"Distribution principale : "+f.c.join(", ")+"."};
 }
 function viewCasting(){
   setTab("jouer");
+  if(!CASTFULL&&!G.castWait){G.castWait=1;castFullLoad().then(()=>{G.castWait=0;if(location.hash==="#jeu-casting")viewCasting();});return;}
   streakGame("casting","Le casting","Relie les actrices et les acteurs à leurs films, parmi des milliers de distributions. Trois vies.",
     g=>castingQ(g),
     (it,fb,lock)=>'<p class="qtext">'+esc(it.q)+'</p>'+optButtons("casting",it,fb,lock)+(fb?'<p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact. ":"✗ Raté. ")+esc(it.info)+'</p>'+(it.film?filmMore(it.film.t,it.film.a):''):''));

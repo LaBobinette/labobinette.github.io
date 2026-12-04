@@ -98,7 +98,7 @@ const AV_PERSOS=[
 {k:"chihiro",n:"Chihiro",f:"chihiro",src:"p",z:2,x:54,y:45},
 {k:"travis",n:"Travis Bickle",f:"taxi-driver",src:"p",z:5,x:50,y:13},
 {k:"amelie",n:"Amélie Poulain",f:"amelie",src:"p",z:1.4,x:39,y:18},
-{k:"leon",n:"Léon",f:"leon",src:"p",z:1.25,x:100,y:39},
+{k:"leon",n:"Léon",f:"leon",src:"p",z:1.5,x:100,y:22},
 {k:"mia",n:"Mia Wallace",f:"pulp-fiction",src:"p",z:1.8,x:43,y:42},
 {k:"totoro",n:"Totoro",f:"totoro",src:"p",z:1.7,x:99,y:49},
 {k:"samourai",n:"Un des Sept Samouraïs",f:"sept-samourais",src:"p",z:4.5,x:45,y:53},
@@ -110,7 +110,23 @@ const AV_PERSOS=[
 {k:"luke",n:"Luke Skywalker",f:"star-wars",src:"p",z:3,x:0,y:36},
 {k:"deckard",n:"Rick Deckard",f:"blade-runner",src:"p",z:3,x:30,y:0},
 {k:"alex",n:"Alex DeLarge",f:"orange-mecanique",src:"p",z:2.3,x:47,y:28},
-{k:"ilsa",n:"Ilsa Lund",f:"casablanca",src:"p",z:2.4,x:100,y:56}
+{k:"ilsa",n:"Ilsa Lund",f:"casablanca",src:"p",z:2.2,x:100,y:39},
+{k:"karaba",n:"Karaba la sorcière",f:"kirikou-et-la-sorciere",src:"p",z:2,x:67,y:25},
+{k:"san",n:"San",f:"mononoke",src:"p",z:3.55,x:25,y:38},
+{k:"marjane",n:"Marjane",f:"persepolis",src:"p",z:4.5,x:56,y:24},
+{k:"mima",n:"Mima",f:"perfect-blue",src:"p",z:1.8,x:73,y:4},
+{k:"woody",n:"Woody",f:"toy-story",src:"b",z:7.8,x:75,y:24},
+{k:"miles",n:"Miles Morales",f:"spider-verse",src:"p",z:2.05,x:50,y:32},
+{k:"cleo",n:"Cléo",f:"cleo",src:"p",z:1.2,x:50,y:0},
+{k:"doinel",n:"Antoine Doinel",f:"quatre-cents-coups",src:"b",z:5.55,x:49,y:16},
+{k:"ripley",n:"Ellen Ripley",f:"alien",src:"b",z:4.6,x:51,y:37},
+{k:"furiosa",n:"Furiosa",f:"fury-road",src:"b",z:10.4,x:45,y:36},
+{k:"dorothy",n:"Dorothy",f:"magicien-oz",src:"b",z:9.75,x:49,y:32},
+{k:"vito",n:"Vito Corleone",f:"parrain",src:"p",z:2.4,x:70,y:26},
+{k:"suli",n:"Su Li-zhen",f:"in-the-mood",src:"p",z:3.9,x:43,y:19},
+{k:"diouana",n:"Diouana",f:"noire-de",src:"p",z:1.95,x:100,y:38},
+{k:"jeanne",n:"Jeanne d’Arc",f:"la-passion-de-jeanne-d-arc",src:"b",z:3.1,x:32,y:31},
+{k:"indy",n:"Indiana Jones",f:"arche-perdue",src:"p",z:3.1,x:51,y:44}
 ];
 const persoOf=k=>AV_PERSOS.find(p=>p.k===k);
 function persoStyle(p){

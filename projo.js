@@ -48,6 +48,18 @@ function pjLocal(q){
   else t="Je n’ai rien trouvé là-dessus dans les fiches du site. Essaie avec un titre de film, un cinéaste ou une technique (plan-séquence, montage, travelling…).";
   return t+"\n\nPour vérifier : les fiches du site, Wikipédia";
 }
+/* v110 (S8) : la fiche du film qu'on regardait est jointe à la question (venue d'une page #film-… ou #critique-f-…). */
+let PJ_FILM=null;
+window.addEventListener("hashchange",e=>{
+  if(location.hash!=="#projectionniste")return;
+  const m=String(e.oldURL||"").match(/#(?:film|critique-f)-([a-z0-9-]+)$/);
+  if(m&&filmById(m[1])&&PJ_FILM!==m[1]){PJ_FILM=m[1];if(!chatBusy)viewProj();}
+});
+function pjFilmCtx(){
+  const f=PJ_FILM&&filmById(PJ_FILM);if(!f)return "";
+  return "Titre : "+f.t+(f.vo&&f.vo!==f.t?" (titre original : "+f.vo+")":"")+"\nAnnée : "+f.a+"\nRéalisation : "+f.r+"\nPays : "+paysNom(f.p)+(f.d?"\nDurée : "+f.d+" min":"")+(f.g?"\nGenre : "+f.g:"")+(f.df?"\nDocumentaire":"")+(Array.isArray(f.i)&&f.i.length?"\nNotes de la fiche : "+f.i.join(" "):"");
+}
+ACTS["proj-film-off"]=()=>{PJ_FILM=null;viewProj();};
 viewProj=function(){
   setTab("journal");
   const reel=typeof SAMPLE!=="undefined"&&SAMPLE;
@@ -55,7 +67,8 @@ viewProj=function(){
   const turns=chatTurns.map((m,i)=>m.role==="user"?'<div class="pj-q"><span class="pj-av me" aria-hidden="true">'+(typeof avHTML==="function"?avHTML(typeof myAv==="function"?myAv():null,ME&&ME.avatarUrl,"",ME&&ME.name):"")+'</span><p>'+esc(m.content)+'</p></div>'
     :'<article class="pj-a"><header><span class="pj-av" aria-hidden="true">'+NAVI.proj+'</span><b>Le Projectionniste</b>'+(m.local?'<span class="pj-mode">fiches du site</span>':'')+'</header><div class="pj-body">'+(m.content?pjAnswer(m.content,!(chatBusy&&i===chatTurns.length-1)):'<p class="pj-wait"><i></i><i></i><i></i> Il fouille dans ses bobines…</p>')+'</div></article>').join("");
   app().innerHTML='<section class="pj-hero"'+(bg?' style="--pjbg:url('+esc(bg.u)+')"':'')+'><div class="pj-hero-in"><span class="pj-badge" aria-hidden="true">'+NAVI.proj+'</span><p class="eyebrow">Cabine de projection</p><h1>Le Projectionniste</h1><p class="lede">Anecdotes, conseils, explications.</p></div>'+(bg?'<p class="pj-bgcr">Image : <em>'+esc(bg.f.t)+'</em> ('+bg.f.a+'), TMDB</p>':'')+'</section>'+
-    '<div class="pj-wrap"><div class="pj-chat" id="chat" aria-live="polite">'+(turns||'<div class="pj-sugg">'+PJ_SUGG.map(g=>'<div><p class="pj-sg">'+g[0]+'</p>'+g[1].map(s=>'<button class="pj-chip" data-act="proj-sugg">'+esc(s)+'</button>').join("")+'</div>').join("")+'</div>')+'</div>'+
+    '<div class="pj-wrap"><div class="pj-chat" id="chat" aria-live="polite">'+(turns||'<div class="pj-sugg">'+(PJ_FILM&&filmById(PJ_FILM)?[["Sur ce film",["Pourquoi ce film compte-t-il ?","Une scène à regarder de près ?","Que voir ensuite dans la même veine ?"]]]:[]).concat(PJ_SUGG).map(g=>'<div><p class="pj-sg">'+g[0]+'</p>'+g[1].map(s=>'<button class="pj-chip" data-act="proj-sugg">'+esc(s)+'</button>').join("")+'</div>').join("")+'</div>')+'</div>'+
+    (PJ_FILM&&filmById(PJ_FILM)?(()=>{const f=filmById(PJ_FILM);return '<p class="pj-ctx">À propos de <a href="#film-'+esc(f.id)+'"><em>'+esc(f.t)+'</em></a> ('+f.a+') <button class="mini" type="button" data-act="proj-film-off">Retirer</button></p>';})():'')+
     '<form class="pj-form" id="pform" autocomplete="off"><label for="pin" class="sr">Ta question</label><input id="pin" maxlength="500" placeholder="Pose ta question sur le cinéma…"'+(chatBusy?" disabled":"")+'><button class="pj-send" type="submit"'+(chatBusy?" disabled":"")+' aria-label="Envoyer">↑</button>'+(chatBusy?'<button class="btn ghost" type="button" data-act="proj-stop">Arrêter</button>':'')+'</form>'+
     '<div class="row pj-tools">'+(chatTurns.length?'<button class="mini" data-act="proj-clear">Nouvelle conversation</button>':'')+'<details class="pj-how"><summary>Comment ça marche ?</summary><p>Ta question est d’abord cherchée dans les fiches relues du site (films, cinéastes, histoires, leçons), puis '+(reel?'Claude, avec ton compte, complète avec ses connaissances générales. Chaque passage est marqué <span class="pj-tag ok">site</span> ou <span class="pj-tag">à vérifier</span>, et la réponse finit par des sources à consulter. Claude peut se tromper sur les détails : vérifie avant de répéter une anecdote.':'la réponse est composée à partir de ces fiches. Quand le site est ouvert depuis claude.ai, Claude répond en plus avec ses connaissances générales.')+'</p></details></div></div>';
   const f=document.getElementById("pform");
@@ -68,7 +81,8 @@ askProj=function(q){
   chatBusy=true;
   chatTurns.push({role:"user",content:q});
   const extraits=siteSearch(q);
-  const last="Extraits du site :\n"+(extraits.length?extraits.map((x,i)=>"("+(i+1)+") "+x).join("\n"):"(aucun extrait pertinent)")+"\n\nQuestion : "+q;
+  const ctx=pjFilmCtx();
+  const last=(ctx?"Fiche du film que je regardais sur le site (relue, [Site]) :\n"+ctx+"\n\n":"")+"Extraits du site :\n"+(extraits.length?extraits.map((x,i)=>"("+(i+1)+") "+x).join("\n"):"(aucun extrait pertinent)")+"\n\nQuestion : "+q;
   const hist=chatTurns.slice(-9,-1).filter(m=>m.content&&m.content.trim()).map(m=>({role:m.role,content:m.content}));
   const input=[{role:"user",content:PJ_RULES}].concat(hist,[{role:"user",content:last}]);
   const bot={role:"assistant",content:""};chatTurns.push(bot);

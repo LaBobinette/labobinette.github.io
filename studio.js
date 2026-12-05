@@ -597,7 +597,7 @@ function sdPoster(i){
   const all=FILMS.filter(f=>SD_GENRE[i](f)&&posterImg(f.id));if(!all.length)return "";
   const own=all.filter(f=>S.cards["f-"+f.id]),L=own.length?own:all;
   const f=L[cHash(todayStr()+i)%L.length];
-  return '<a class="sd-poster'+(own.length?'':' miss')+'" href="#film-'+f.id+'" title="'+esc(f.t)+(own.length?' · de ta collection':' · gagne sa carte pour l’afficher en couleur')+'"><img src="'+esc(posterImg(f.id))+'" alt="Affiche : '+esc(f.t)+'" loading="lazy"></a>';
+  return '<a class="sd-poster'+(own.length?'':' miss')+'" href="#film-'+f.id+'" title="'+esc(f.t)+(own.length?' · de ta collection':' · gagne sa carte pour l’afficher en couleur')+'"><img loading="lazy" decoding="async" src="'+esc(posterImg(f.id))+'" alt="Affiche : '+esc(f.t)+'" loading="lazy"></a>';
 }
 
 /* ---------- cartes offertes à chaque nouvelle ère ---------- */

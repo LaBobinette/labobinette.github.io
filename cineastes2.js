@@ -25,7 +25,7 @@ ACTS["cn-play"]=el=>{
     v0.apply(this,arguments);
     const c=CINEASTES.find(x=>x.id===id);if(!c)return;
     const h=document.querySelector("#app .fiche-h");
-    if(h&&c.ph){h.classList.add("cn-h");h.insertAdjacentHTML("afterbegin",'<figure class="cn-ph"><img src="'+esc(c.ph)+'" alt="Portrait de '+esc(c.nom)+'" loading="lazy" decoding="async"><figcaption>Photo : '+esc(c.phc||"TMDB")+'</figcaption></figure>');}
+    if(h&&c.ph){h.classList.add("cn-h");h.insertAdjacentHTML("afterbegin",'<figure class="cn-ph"><img loading="lazy" decoding="async" src="'+esc(c.ph)+'" alt="Portrait de '+esc(c.nom)+'" loading="lazy" decoding="async"><figcaption>Photo : '+esc(c.phc||"TMDB")+'</figcaption></figure>');}
     const pr=document.querySelector("#app .fiche .prose");
     if(pr&&c.citation&&c.citation.txt)pr.insertAdjacentHTML("beforebegin",'<blockquote class="cn-q"><p>« '+fmt(c.citation.txt)+' »</p>'+(c.citation.src?'<cite>'+fmt(c.citation.src)+'</cite>':'')+'</blockquote>');
     const st=document.querySelector("#app .fiche ol.starts");
@@ -37,7 +37,7 @@ ACTS["cn-play"]=el=>{
   viewCineastes=function(){
     l0.apply(this,arguments);
     document.querySelectorAll("#app .pcards .pcard").forEach(a=>{const id=(a.getAttribute("href")||"").replace("#cineaste-",""),c=CINEASTES.find(x=>x.id===id);
-      if(c&&c.ph&&!a.querySelector(".pc-ph")){a.classList.add("has-ph");a.insertAdjacentHTML("afterbegin",'<img class="pc-ph" src="'+esc(c.ph)+'" alt="" loading="lazy" decoding="async">');}});
+      if(c&&c.ph&&!a.querySelector(".pc-ph")){a.classList.add("has-ph");a.insertAdjacentHTML("afterbegin",'<img loading="lazy" decoding="async" class="pc-ph" src="'+esc(c.ph)+'" alt="" loading="lazy" decoding="async">');}});
   };
   ROUTES.cineastes=viewCineastes;
 })();

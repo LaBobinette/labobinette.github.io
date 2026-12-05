@@ -53,16 +53,16 @@ function navResHTML(q){
   if(!q.trim())return '<p class="hs-hint">Un titre, un cinéaste, une rubrique… <span>Ex. « Kurosawa », « photogramme », « Chihiro »</span></p>';
   if(!r.films.length&&!r.pages.length&&!r.people.length&&!(r.bo&&r.bo.length))return '<p class="hs-hint">Rien dans la bobine pour « '+esc(q)+' ». <a href="#mon-classement">Chercher dans le grand catalogue</a> ('+catNb()+' films).</p>';
   let h="";
-  if(r.films.length)h+='<p class="hs-g">Films</p>'+r.films.slice(0,7).map(f=>'<a class="hs-i" href="'+f.h+'">'+(f.img?'<img src="'+esc(f.img)+'" alt="" loading="lazy"'+(f.cat?' onerror="this.remove()"':'')+'>':'<span class="hs-ph" aria-hidden="true"></span>')+'<span><b>'+esc(f.t)+'</b><small>'+(f.a||"")+(f.r?" · "+esc(f.r):"")+'</small></span></a>').join("")+
+  if(r.films.length)h+='<p class="hs-g">Films</p>'+r.films.slice(0,7).map(f=>'<a class="hs-i" href="'+f.h+'">'+(f.img?'<img loading="lazy" decoding="async" src="'+esc(f.img)+'" alt="" loading="lazy"'+(f.cat?' onerror="this.remove()"':'')+'>':'<span class="hs-ph" aria-hidden="true"></span>')+'<span><b>'+esc(f.t)+'</b><small>'+(f.a||"")+(f.r?" · "+esc(f.r):"")+'</small></span></a>').join("")+
     (r.films.length>7?'<button class="hs-more" data-act="hs-all" data-q="'+esc(q)+'">Voir les '+r.films.length+' films</button>':'');
-  if(r.bo&&r.bo.length)h+='<p class="hs-g">Bandes originales</p>'+r.bo.slice(0,4).map(b=>'<a class="hs-i" href="'+esc(b.h)+'">'+(b.img?'<img src="'+esc(b.img)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="hs-ph" aria-hidden="true"></span>')+'<span><b>'+esc(b.t)+'</b><small>'+esc(b.ar||"")+'</small></span></a>').join("");
+  if(r.bo&&r.bo.length)h+='<p class="hs-g">Bandes originales</p>'+r.bo.slice(0,4).map(b=>'<a class="hs-i" href="'+esc(b.h)+'">'+(b.img?'<img loading="lazy" decoding="async" src="'+esc(b.img)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="hs-ph" aria-hidden="true"></span>')+'<span><b>'+esc(b.t)+'</b><small>'+esc(b.ar||"")+'</small></span></a>').join("");
   if(r.people.length)h+='<p class="hs-g">Cinéastes</p>'+r.people.map(c=>'<a class="hs-i txt" href="'+c.h+'"><span><b>'+esc(c.t)+'</b><small>'+esc(c.s||"")+'</small></span></a>').join("");
   if(r.pages.length)h+='<p class="hs-g">Rubriques</p>'+r.pages.map(p=>'<a class="hs-i txt" href="'+p[1]+'"><span><b>'+esc(p[0])+'</b></span></a>').join("");
   return h;
 }
 function navSearchOpen(){
   const top=document.querySelector(".top");if(!top)return;
-  top.classList.add("searching");navCatLoad();
+  top.classList.add("searching"); /* v113 : le grand catalogue ne part qu'à la première frappe (navCatLoad dans les écouteurs input) */
   const i=document.getElementById("hs-q");if(i){i.focus();i.select();document.getElementById("hs-res").innerHTML=navResHTML(i.value);}
 }
 function navSearchClose(){const top=document.querySelector(".top");if(top)top.classList.remove("searching");}
@@ -104,8 +104,7 @@ function mnavOpen(){
     s.addEventListener("click",e=>{if(e.target===s||e.target.closest(".mnav a"))mnavClose();});}
   s.innerHTML='<div class="mnav-sheet">'+mnavHTML()+'</div>';
   document.body.classList.add("mnav-on");s.hidden=false;requestAnimationFrame(()=>s.classList.add("open"));
-  navCatLoad();
-  const q=document.getElementById("mnav-q");q.addEventListener("input",()=>{document.getElementById("mnav-res").innerHTML=q.value.trim()?navResHTML(q.value):"";});
+  const q=document.getElementById("mnav-q");q.addEventListener("input",()=>{if(q.value.trim())navCatLoad();document.getElementById("mnav-res").innerHTML=q.value.trim()?navResHTML(q.value):"";});
   const b=document.getElementById("mnav-btn");if(b)b.setAttribute("aria-expanded","true");
   setTimeout(()=>{const f=s.querySelector(".mnav-main a");if(f)f.focus();},60);
 }
@@ -126,7 +125,7 @@ function navInit(){
       '<button class="hs-x" data-act="hs-close" aria-label="Fermer la recherche">'+NAVI.close+'</button><div class="hs-res" id="hs-res"></div></div>';
     const st=document.getElementById("stats");w.insertBefore(b,st||null);
     const q=document.getElementById("hs-q");
-    q.addEventListener("input",()=>{document.getElementById("hs-res").innerHTML=navResHTML(q.value);});
+    q.addEventListener("input",()=>{if(q.value.trim())navCatLoad();document.getElementById("hs-res").innerHTML=navResHTML(q.value);});
     q.addEventListener("keydown",e=>{if(e.key==="Enter"){const a=document.querySelector("#hs-res a.hs-i");if(a){location.hash=a.getAttribute("href").slice(1)||"";navSearchClose();}}});
     document.addEventListener("click",e=>{const t=document.querySelector(".top");if(t&&t.classList.contains("searching")&&!e.target.closest(".hs"))navSearchClose();if(e.target.closest("#hs-res a"))navSearchClose();});
   }
@@ -237,6 +236,7 @@ function hbChips(){
   if(HB.vu)c.push(["vu",HB_LAB.vu[HB.vu]||HB.vu]);
   return c;
 }
+const hbCell=i=>i.cat?catCell(i.cat):filmCell(i);
 function hbRender(){
   const box=document.getElementById("hb-res");if(!box)return;
   document.querySelectorAll(".lb-browse .lb-dd").forEach(d=>{const k=d.dataset.k;d.classList.toggle("act",!!(k&&HB[k]));});
@@ -255,10 +255,12 @@ function hbRender(){
     '<label class="hb-sort"><span class="sr">Trier</span><select id="hb-sort">'+opt("titre","Titre")+opt("recent","Plus récents")+opt("annee","Plus anciens")+opt("note","Ma note")+opt("vu","Vus récemment")+'</select></label>'+
     '<button class="hb-share" data-act="hb-share" title="Copier l’adresse de ces filtres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Copier le lien</button>'+
     '<button class="hb-x" data-act="hb-close" aria-label="Fermer les résultats">'+NAVI.close+'</button></div>'+
-    (list.length?'<div class="posters hb-grid">'+list.slice(0,HB.n).map(i=>i.cat?catCell(i.cat):filmCell(i)).join("")+'</div>'+
-      (list.length>HB.n?'<div class="row hb-more"><button class="btn ghost" data-act="hb-more">Voir '+Math.min(18,list.length-HB.n)+' de plus</button><span class="note">'+(list.length-HB.n)+' autres</span></div>':'')
+    (list.length?'<div class="posters hb-grid" id="hb-grid">'+(typeof lotsHTML==="function"?lotsHTML(list,hbCell)+(list.length>LOTS_N?lotsSentinel(false):""):list.slice(0,HB.n).map(hbCell).join(""))+'</div>'+
+      (typeof lotsHTML!=="function"&&list.length>HB.n?'<div class="row hb-more"><button class="btn ghost" data-act="hb-more">Voir '+Math.min(18,list.length-HB.n)+' de plus</button><span class="note">'+(list.length-HB.n)+' autres</span></div>':'')
      :'<div class="hb-empty"><p><b>Aucun film ne coche toutes ces cases.</b></p><p class="muted">Retire un filtre, ou cherche dans le grand catalogue de <a href="#mon-classement">Mon classement</a>.</p></div>')+
     '<p class="note hb-foot">Les filtres se cumulent (décennie <em>et</em> genre <em>et</em> pays) et restent dans l’adresse. <a href="#films" data-act="hb-full">Ouvrir en pleine page</a> · <a href="#maquettes-filtres">Autres présentations</a></p></div></div>';
+  /* v113 : résultats par paquets de 60 au défilement (lots.js) */
+  {const g=document.getElementById("hb-grid");if(g&&typeof lotsAttach==="function")lotsAttach(g,list,hbCell,{done:LOTS_N});}
   const s=document.getElementById("hb-sort");if(s)s.addEventListener("change",()=>{HB.sort=s.value;hbRender();});
 }
 function hbMount(){

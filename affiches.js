@@ -6,10 +6,10 @@
    v68 : t3 = [[slug,titre,année,tm]] les 3 premiers films de Mon classement ; la tâche ajoute pp/bb (plusieurs affiches et fonds) dans affiches/<slug>. */
 const AFF={};
 const affOk=id=>typeof id==="string"&&/^[A-Za-z0-9_-]{8,64}$/.test(id);
-function affP(slug){const a=AFF[slug];return a&&affOk(a.p)?blobUrl(a.p):null;}
+function affP(slug){const a=AFF[slug];return a&&affOk(a.p)?blobUrl(a.p):affCat(slug,185);} /* v113 : vignette w185 (les grandes images passent par affB) */
 function affPP(slug){const a=AFF[slug];return a&&Array.isArray(a.pp)?a.pp.filter(affOk).slice(0,6).map(x=>blobUrl(x)):[];}
 function affBB(slug){const a=AFF[slug];return a&&Array.isArray(a.bb)?a.bb.filter(affOk).slice(0,6).map(x=>blobUrl(x)):[];}
-function affB(slug){const a=AFF[slug];return a&&affOk(a.b)?blobUrl(a.b):(a&&affOk(a.p)?blobUrl(a.p):null);}
+function affB(slug){const a=AFF[slug];return a&&affOk(a.b)?blobUrl(a.b):(a&&affOk(a.p)?blobUrl(a.p):affCat(slug,500));}
 DBREADY.push(db=>{
   let affSig="";
   try{db.collection("affiches").onSnapshot(snap=>{
@@ -36,4 +36,14 @@ async function affSync(){
   const k="bobine-aff-"+UID;
   try{if(localStorage.getItem(k)===sig)return;}catch(e){}
   try{await DB.doc("demandes/"+UID).set({f:f,t3:t3,maj:new Date().toISOString()});try{localStorage.setItem(k,sig);}catch(e){}}catch(e){console.warn("Demandes d’affiches",e);}
+}
+
+/* v112b : sans affiche de la tâche quotidienne (copie GitHub), affiche TMDB du catalogue retrouvée par titre et année */
+let AFFCAT_ASK=false;
+function affCat(slug,taille){
+  if(typeof catByTitle!=="function"||typeof JOURNAL==="undefined")return null;
+  /* v113 : le grand catalogue (plusieurs Mo) ne se charge pas à l'ouverture de l'accueil : seulement sur les autres pages */
+  if(typeof CAT!=="undefined"&&!CAT.ti){if(!AFFCAT_ASK&&!/^#?(accueil|\?.*)?$/.test(location.hash)){AFFCAT_ASK=true;catLoad(()=>{if(typeof softRoute==="function")softRoute();});}return null;}
+  const e=(JOURNAL.entries||[]).find(x=>!x.fid&&typeof jslug==="function"&&jslug(x.t,x.a)===slug);if(!e)return null;
+  const o=catByTitle(e.t,e.a);return o&&o.pp?catImg(o.pp,taille):null;
 }

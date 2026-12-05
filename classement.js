@@ -143,7 +143,7 @@ function rkImg(x){const f=rkFilm(x);if(f){const u=posterImg(f.id);if(u)return u;
 function rkBack(x){const f=rkFilm(x);if(f){const t=TMDB[f.id];if(t&&t.b)return t.b;}const k=x.k||rkKey(x.t,x.a);return (typeof affB==="function"?affB(k):null)||rkImg(x);}
 function rkPo(x,cls){
   const im=rkImg(x),k=x.k||rkKey(x.t,x.a);
-  return '<span class="rk-po'+(im?' real':'')+(cls?' '+cls:'')+'" style="'+grad(x.p&&CATS[x.p]?x.p:hashKey(k))+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy" draggable="false">':'<span class="rk-po-t">'+esc(x.t)+'</span><span class="rk-po-y">'+(x.a||"")+'</span>')+'</span>';
+  return '<span class="rk-po'+(im?' real':'')+(cls?' '+cls:'')+'" style="'+grad(x.p&&CATS[x.p]?x.p:hashKey(k))+'">'+(im?'<img loading="lazy" decoding="async" src="'+esc(im)+'" alt="" loading="lazy" draggable="false">':'<span class="rk-po-t">'+esc(x.t)+'</span><span class="rk-po-y">'+(x.a||"")+'</span>')+'</span>';
 }
 function rkHref(x){const f=rkFilm(x);if(f)return "#film-"+f.id;if(rkJournal(x).length)return "#jfilm-"+rkKey(rkJournal(x)[0].t,rkJournal(x)[0].a);return x.tm?"https://www.themoviedb.org/movie/"+x.tm:"";}
 function rkSub(x){return [x.vo&&norm(x.vo)!==norm(x.t)?'<em>'+esc(x.vo)+'</em>':'',x.en&&norm(x.en)!==norm(x.t)&&(!x.vo||norm(x.en)!==norm(x.vo))?esc(x.en):'',x.a||'',x.r?esc(x.r):''].filter(Boolean).join(' · ');}
@@ -750,7 +750,7 @@ function rkSvFace(o){
   const sub=[o.vo&&norm(o.vo)!==norm(o.t)?o.vo:"",o.en&&norm(o.en)!==norm(o.t)&&(!o.vo||norm(o.en)!==norm(o.vo))?o.en:""].filter(Boolean);
   const meta=[o.p&&PAYS_NOM[o.p]?PAYS_NOM[o.p]:""].concat(o.g?String(o.g).split(/s*,s*/).slice(0,2):[]).filter(Boolean);
   return '<div class="sv-face'+(im?' img':'')+'" style="'+grad(o.p&&CATS[o.p]?o.p:hashKey(k))+'">'+
-    (im?'<img src="'+esc(im)+'" alt="" draggable="false">':'<span class="sv-perf" aria-hidden="true"></span><span class="sv-yb" aria-hidden="true">'+(o.a||"")+'</span>')+
+    (im?'<img loading="lazy" decoding="async" src="'+esc(im)+'" alt="" draggable="false">':'<span class="sv-perf" aria-hidden="true"></span><span class="sv-yb" aria-hidden="true">'+(o.a||"")+'</span>')+
     '<div class="sv-txt"><span class="sv-y">'+(o.a||"")+'</span><h3>'+esc(o.t)+'</h3>'+
     (sub.length?'<p class="sv-vo">'+sub.map(esc).join(" · ")+'</p>':'')+
     (o.r?'<p class="sv-r">de '+esc(o.r)+'</p>':'')+

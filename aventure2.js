@@ -118,7 +118,7 @@ avBossDraw=function(){
   if(head&&l.pays){const e=head.querySelector(".eyebrow");if(e)e.textContent="Le gardien du pays";}
   if(!v||!head)return;
   const max=l.boss.q.length||1,blur=(18*Math.max(0,B.hp)/max).toFixed(1);
-  head.insertAdjacentHTML("beforeend",'<div class="av-veil" title="Le film caché du gardien"><img src="'+esc(v.u)+'" alt="Image floue d’un film caché" style="filter:blur('+blur+'px)"></div>');
+  head.insertAdjacentHTML("beforeend",'<div class="av-veil" title="Le film caché du gardien"><img loading="lazy" decoding="async" src="'+esc(v.u)+'" alt="Image floue d’un film caché" style="filter:blur('+blur+'px)"></div>');
   if(!B.started)return;
   const st=avSt2();st.veil=st.veil||{};
   let bar;
@@ -180,7 +180,7 @@ avFinish=function(){
   if(w){
     let h="";
     if(gold)h+='<p class="av-gold">⭐ Étoile d’or : parcours bouclé sans la moindre erreur'+(xp?' · +'+xp+' XP':'')+'</p>';
-    if(v)h+='<figure class="av-veilwin"><img src="'+esc(v.u)+'" alt="'+esc(v.t)+'" loading="lazy"><figcaption>Le film caché du gardien : <b>'+esc(v.t)+'</b> ('+v.a+')'+(v.fid?' · <a href="#film-'+v.fid+'">fiche</a>':'')+'<br><span class="note">'+v.cr+'</span></figcaption></figure>';
+    if(v)h+='<figure class="av-veilwin"><img loading="lazy" decoding="async" src="'+esc(v.u)+'" alt="'+esc(v.t)+'" loading="lazy"><figcaption>Le film caché du gardien : <b>'+esc(v.t)+'</b> ('+v.a+')'+(v.fid?' · <a href="#film-'+v.fid+'">fiche</a>':'')+'<br><span class="note">'+v.cr+'</span></figcaption></figure>';
     const rows=w.querySelectorAll(".row");if(rows.length)rows[rows.length-1].insertAdjacentHTML("beforebegin",h);else w.insertAdjacentHTML("beforeend",h);
   }
   if(typeof syncProfile==="function")syncProfile();
@@ -227,7 +227,7 @@ async function avRankLoad(){
 
 /* ---------- affiche finale : 7 bandes, une par époque ---------- */
 function avfStrip(st){
-  return '<div class="avf-p" aria-hidden="true">'+AV_LV.map((l,i)=>{const u=avPoster(AV_POST[l.id]),ok=!!st.lv[l.id];return '<span class="avf-s'+(ok?" on":"")+'" style="--c1:'+l.c1+';--c2:'+l.c2+'">'+(ok&&u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<i>'+(ok?l.ic:"?")+'</i>')+'<small>'+AV_ROMAN[i]+'</small></span>';}).join("")+'</div>';
+  return '<div class="avf-p" aria-hidden="true">'+AV_LV.map((l,i)=>{const u=avPoster(AV_POST[l.id]),ok=!!st.lv[l.id];return '<span class="avf-s'+(ok?" on":"")+'" style="--c1:'+l.c1+';--c2:'+l.c2+'">'+(ok&&u?'<img loading="lazy" decoding="async" src="'+esc(u)+'" alt="" loading="lazy">':'<i>'+(ok?l.ic:"?")+'</i>')+'<small>'+AV_ROMAN[i]+'</small></span>';}).join("")+'</div>';
 }
 function avfImg(u){return new Promise(res=>{if(!u)return res(null);const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u;});}
 async function avfBlob(){

@@ -217,7 +217,7 @@ function k2Binders(){
 }
 function k2BinderRow(b){
   const pct=b.tot?Math.round(100*b.own/b.tot):0,first=b.cards.find(c=>S.cards[c.id])||b.cards[0],th=first&&(first.f?posterImg(first.f.id):first.img);
-  return '<li class="k2-br'+(b.own===b.tot?" done":"")+'"><button type="button" class="k2-bo" data-act="k2-bopen" data-id="'+esc(b.id)+'"><span class="k2-ic" aria-hidden="true">'+K2_KIND[b.kind][1]+(th?'<img src="'+esc(th)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span>'+
+  return '<li class="k2-br'+(b.own===b.tot?" done":"")+'"><button type="button" class="k2-bo" data-act="k2-bopen" data-id="'+esc(b.id)+'"><span class="k2-ic" aria-hidden="true">'+K2_KIND[b.kind][1]+(th?'<img loading="lazy" decoding="async" src="'+esc(th)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</span>'+
     '<span class="k2-bt"><small>'+K2_KIND[b.kind][0]+'</small><b>'+esc(b.n)+'</b><span class="k2-pb" role="img" aria-label="'+b.own+' sur '+b.tot+'"><i style="width:'+pct+'%"></i></span></span><span class="k2-cnt mono">'+b.own+'/'+b.tot+(b.own===b.tot?" ✓":"")+'</span></button>'+
     '<button type="button" class="k2-star'+(b.fav?" on":"")+'" data-act="k2-fav" data-id="'+esc(b.id)+'" aria-pressed="'+b.fav+'" aria-label="'+(b.fav?"Retirer des favoris":"Mettre en favori")+' : '+esc(b.n)+'">'+(b.fav?"★":"☆")+'</button></li>';
 }
@@ -237,6 +237,13 @@ function k2BinderView(b){
     '<div class="k2-pg">'+sl.map(k2Cell).join("")+Array.from({length:K2.PER-sl.length},()=>'<div class="k2-sl empty" aria-hidden="true"></div>').join("")+'</div>'+
     '<div class="k2-pn"><button type="button" class="btn ghost" data-act="k2-pg" data-d="-1"'+(p?"":" disabled")+'>‹ Page précédente</button><span class="mono">Page '+(p+1)+' / '+pages+'</span><button type="button" class="btn ghost" data-act="k2-pg" data-d="1"'+(p<pages-1?"":" disabled")+'>Page suivante ›</button></div>';
 }
+/* v113 : grandes listes par paquets de 60 (lots.js). K2L[clé]={items,render,opts} ; k2LotsInit() branche les conteneurs [data-k2l] déjà insérés */
+const K2L={};
+function k2Lots(key,items,render,tag){K2L[key]={items:items,render:render,tag:tag};return lotsHTML(items,render)+(items.length>LOTS_N?lotsSentinel(false,tag):"");}
+function k2LotsInit(root){
+  if(typeof lotsAttach!=="function")return;
+  (root||document).querySelectorAll("[data-k2l]").forEach(h=>{const L=K2L[h.dataset.k2l];if(L)lotsAttach(h,L.items,L.render,{done:LOTS_N,tag:L.tag});});
+}
 function k2TabClasseurs(){
   k2LoadSagas();
   const B=k2Binders();
@@ -246,7 +253,7 @@ function k2TabClasseurs(){
   L=L.sort((a,b)=>(b.fav-a.fav)||((a.own===a.tot)-(b.own===b.tot))||(b.own/b.tot-a.own/a.tot)||a.n.localeCompare(b.n,"fr"));
   return '<p class="note k2-lede">Remplis des classeurs : chaque carte que tu obtiens prend sa place. Touche l’étoile pour garder un classeur en tête de liste.</p>'+
     '<div class="filters k2-chips">'+chips.map(c=>'<button type="button" data-act="k2-bk" data-v="'+c[0]+'" aria-pressed="'+(k===c[0])+'">'+c[1]+'</button>').join("")+'</div>'+
-    (L.length?'<ul class="k2-bl">'+L.map(k2BinderRow).join("")+'</ul>':'<div class="card"><p>'+(k==="fav"?"Aucun favori pour l’instant : touche une étoile ☆ sur un classeur.":(k==="saga"&&!K2.sagas?"Chargement des sagas…":"Aucun classeur ici."))+'</p></div>');
+    (L.length?'<ul class="k2-bl" data-k2l="bl">'+k2Lots("bl",L,k2BinderRow,"li")+'</ul>':'<div class="card"><p>'+(k==="fav"?"Aucun favori pour l’instant : touche une étoile ☆ sur un classeur.":(k==="saga"&&!K2.sagas?"Chargement des sagas…":"Aucun classeur ici."))+'</p></div>');
 }
 ACTS["k2-bk"]=el=>{G.k2bk=el.dataset.v;viewCollection();};
 ACTS["k2-bopen"]=el=>{G.k2b=el.dataset.id;G.k2p=0;viewCollection();k2Top();};
@@ -262,7 +269,7 @@ function k2CatList(){
 }
 function k2CatRes(){
   const f=G.k2c,L=k2CatList();
-  return '<p class="mono muted k2-count">'+L.length+' carte'+(L.length>1?"s":"")+'</p>'+(L.length?'<div class="k2-pg k2-cat">'+L.slice(0,f.n).map(k2Cell).join("")+'</div>'+(L.length>f.n?'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="k2-more">Voir plus de cartes</button></div>':''):'<div class="card"><p>Aucune carte ne correspond.</p></div>');
+  return '<p class="mono muted k2-count">'+L.length+' carte'+(L.length>1?"s":"")+'</p>'+(L.length?'<div class="k2-pg k2-cat" data-k2l="cat">'+k2Lots("cat",L,k2Cell)+'</div>':'<div class="card"><p>Aucune carte ne correspond.</p></div>');
 }
 function k2TabCatalogue(){
   const f=G.k2c||(G.k2c={s:"toutes",k:"",r:0,q:"",n:60});
@@ -273,12 +280,12 @@ function k2TabCatalogue(){
     '<div id="k2-res">'+k2CatRes()+'</div>';
 }
 ACTS["k2-cat"]=el=>{const f=G.k2c;f[el.dataset.k]=el.dataset.k==="r"?+el.dataset.v:el.dataset.v;f.n=60;viewCollection();};
-ACTS["k2-more"]=()=>{G.k2c.n+=60;const r=document.getElementById("k2-res");if(r)r.innerHTML=k2CatRes();};
+ACTS["k2-more"]=()=>{const g=document.querySelector("[data-k2l=cat]");if(g&&g._lots)g._lots.more();}; /* v113 : la suite se charge toute seule au défilement */
 let k2QT=0;
 document.addEventListener("input",e=>{
   if(e.target.id!=="k2-q"||!G.k2c)return;
   const v=e.target.value;clearTimeout(k2QT);
-  k2QT=setTimeout(()=>{G.k2c.q=v;G.k2c.n=60;const r=document.getElementById("k2-res");if(r)r.innerHTML=k2CatRes();},220);
+  k2QT=setTimeout(()=>{G.k2c.q=v;G.k2c.n=60;const r=document.getElementById("k2-res");if(r){r.innerHTML=k2CatRes();k2LotsInit(r);}},220);
 });
 
 /* ---------- D. souhaits ---------- */
@@ -313,7 +320,7 @@ ACTS["k2-want"]=el=>{
 function k2TabSouhaits(){
   const W=wishList().map(id=>cardById(id)).filter(Boolean).filter(c=>!S.cards[c.id]).sort((a,b)=>b.rar-a.rar||(a.no-b.no));
   k2FriendsLoad();
-  return '<section class="card k2-sec"><p class="eyebrow">Mes souhaits · '+W.length+'</p>'+(W.length?'<div class="k2-pg k2-cat">'+W.map(k2Slot).join("")+'</div>':
+  return '<section class="card k2-sec"><p class="eyebrow">Mes souhaits · '+W.length+'</p>'+(W.length?'<div class="k2-pg k2-cat" data-k2l="wish">'+k2Lots("wish",W,k2Slot)+'</div>':
       '<p class="note">Touche le cœur ♡ d’une carte manquante (dans le Catalogue ou un Classeur) pour la mettre ici. Si un ami a cette carte en double, tu pourras lui proposer un échange.</p>')+'</section>'+
     '<section class="card k2-sec"><p class="eyebrow">Chez tes amis</p><div id="k2-fr">'+k2FriendsHTML()+'</div></section>'+trSection();
 }
@@ -339,6 +346,7 @@ viewCollection=function(drawn){
     k2ViewCollection(drawn);
     const h=app().querySelector(".section-h");
     if(h)h.insertAdjacentHTML("afterend",k2Bar(t));
+    k2LotsInit(app()); /* v113 : grille « Mes cartes » par paquets */
     return;
   }
   setTab("moncine");
@@ -348,6 +356,7 @@ viewCollection=function(drawn){
   app().innerHTML=jTabs("c")+pageHead("Collection","Cartes à collectionner","").replace('class="section-h"','class="section-h jh"')+k2Bar(t)+
     '<div class="colprog"><span class="mono">'+owned+' / '+pool.length+' cartes</span><div class="colbar" role="img" aria-label="'+(pool.length?Math.round(100*owned/pool.length):0)+' % de la collection"><i style="width:'+(pool.length?Math.round(100*owned/pool.length):0)+'%"></i></div></div>'+
     '<div class="k2-body">'+body+'</div>';
+  k2LotsInit(app());
 };
 
 /* ---------- D. échanges : « Tu donnes ⇄ Tu reçois », Accepter / Contre-proposer / Refuser ---------- */

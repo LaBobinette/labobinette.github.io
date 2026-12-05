@@ -41,7 +41,7 @@ function watchPoster(w){const f=findFilmByTitle(w.t,w.a);return f?poster(f):wPos
 function lbDrop(label,items){
   return '<details class="lb-dd"><summary>'+label+'</summary><div class="lb-menu">'+items.join("")+'</div></details>';
 }
-function hmStack(urls){urls=(urls||[]).filter(Boolean).slice(0,3);return '<span class="hm-stack" aria-hidden="true">'+(urls.length?urls.map((u,i)=>'<img src="'+esc(u)+'" alt="" loading="lazy" style="--i:'+i+'">').join(""):'<i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i>')+'</span>';}
+function hmStack(urls){urls=(urls||[]).filter(Boolean).slice(0,3);return '<span class="hm-stack" aria-hidden="true">'+(urls.length?urls.map((u,i)=>'<img loading="lazy" decoding="async" src="'+esc(u)+'" alt="" loading="lazy" style="--i:'+i+'">').join(""):'<i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i>')+'</span>';}
 function hmSmall(href,eye,title,sub,urls,act){return '<a class="hm-s" href="'+href+'"'+(act||"")+'>'+hmStack(urls)+'<span class="hm-st"><span class="hm-e">'+eye+'</span><b>'+title+'</b><span class="hm-sub">'+sub+'</span></span></a>';}
 function hmMid(href,eye,title,sub,bg){return '<a class="hm-m'+(bg?"":" nobg")+'" href="'+href+'"'+(bg?' style="--bg:url('+esc(bg)+')"':'')+'><span class="hm-e">'+eye+'</span><b>'+title+'</b><span class="hm-sub">'+sub+'</span></a>';}
 function goBtn(label,attrs){return '<button data-act="films-go" '+attrs+'>'+esc(label)+'</button>';}

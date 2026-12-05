@@ -181,7 +181,7 @@ function vitDraw(){
   const box=document.getElementById("vit-res");if(!box)return;
   const q=norm(VIT.q||""),L=vitCands().filter(x=>!q||fuzzy(x.t+" "+(x.a||""),q)).slice(0,40);
   box.innerHTML=L.length?L.map((x,k)=>{const u=typeof jPosterUrl==="function"?jPosterUrl(x):(x.fid?posterImg(x.fid):"");
-    return '<button class="vit-o" data-act="vit-set" data-k="'+k+'">'+(u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<span class="vit-ph"></span>')+'<span><b>'+esc(x.t)+'</b>'+(x.a?' <span class="muted">'+x.a+'</span>':'')+'</span></button>';}).join(""):'<p class="muted">Aucun film trouvé. Note-le d’abord dans ton journal.</p>';
+    return '<button class="vit-o" data-act="vit-set" data-k="'+k+'">'+(u?'<img loading="lazy" decoding="async" src="'+esc(u)+'" alt="" loading="lazy">':'<span class="vit-ph"></span>')+'<span><b>'+esc(x.t)+'</b>'+(x.a?' <span class="muted">'+x.a+'</span>':'')+'</span></button>';}).join(""):'<p class="muted">Aucun film trouvé. Note-le d’abord dans ton journal.</p>';
   VIT.L=L;
 }
 ACTS["vit-pick"]=el=>{

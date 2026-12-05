@@ -102,8 +102,8 @@ function histImg(id){
   return null;
 }
 (function(){
-  const sc=shortCard;shortCard=function(s){const h=sc(s),im=histImg(s.id);if(!im)return h;return h.replace('">','"><img class="sh-img" src="'+esc(im.u)+'" alt="" loading="lazy" decoding="async">');};
+  const sc=shortCard;shortCard=function(s){const h=sc(s),im=histImg(s.id);if(!im)return h;return h.replace('">','"><img loading="lazy" decoding="async" class="sh-img" src="'+esc(im.u)+'" alt="" loading="lazy" decoding="async">');};
   const op=openPlayer;openPlayer=function(id){op(id);const im=histImg(id),st=P.el&&P.el.querySelector(".story");if(!im||!st)return;
-    st.classList.add("has-img");st.insertAdjacentHTML("afterbegin",'<img class="s-img" src="'+esc(im.u)+'" alt="" decoding="async">');
+    st.classList.add("has-img");st.insertAdjacentHTML("afterbegin",'<img loading="lazy" decoding="async" class="s-img" src="'+esc(im.u)+'" alt="" decoding="async">');
     const bar=st.querySelector(".s-bar");if(bar)bar.insertAdjacentHTML("beforebegin",'<p class="s-cr">'+esc(im.cr)+'</p>');};
 })();

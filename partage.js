@@ -148,7 +148,7 @@ function ptWhen(hash){
 function ptPoster(r){
   if(r.fid){const f=filmById(r.fid);if(f)return poster(f);}
   const href=r.tm?"https://www.themoviedb.org/movie/"+(+r.tm):"#listes",ext=r.tm?' target="_blank" rel="noopener"':"";
-  return '<a class="poster'+(r.img?" real":"")+'" href="'+href+'"'+ext+' style="'+grad("")+'" aria-label="'+esc(r.t||"Film")+'">'+(r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy">':"")+'<span class="po-t">'+esc(r.t||"Film")+'</span><span class="po-y">'+(r.a||"")+'</span></a>';
+  return '<a class="poster'+(r.img?" real":"")+'" href="'+href+'"'+ext+' style="'+grad("")+'" aria-label="'+esc(r.t||"Film")+'">'+(r.img?'<img loading="lazy" decoding="async" src="'+esc(r.img)+'" alt="" loading="lazy">':"")+'<span class="po-t">'+esc(r.t||"Film")+'</span><span class="po-y">'+(r.a||"")+'</span></a>';
 }
 function viewPartage(raw){
   setTab("journal");

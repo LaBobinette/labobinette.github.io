@@ -52,11 +52,11 @@ function sxName(p){p=String(p);if(p.startsWith("r:"))return p.slice(2);return (S
 function sxDirPic(n){const c=(typeof CINEASTES!=="undefined"&&CINEASTES||[]).find(x=>x.nom===n);return c&&c.ph||"";}
 function sxPic(p,cls){
   p=String(p);const n=sxName(p),u=p.startsWith("r:")?sxDirPic(n):(SIXD.j.ph&&SIXD.j.ph[p]);
-  if(u)return '<img class="'+cls+'" src="'+esc(u)+'" alt="" loading="lazy">';
+  if(u)return '<img loading="lazy" decoding="async" class="'+cls+'" src="'+esc(u)+'" alt="" loading="lazy">';
   const ini=n.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join("").toUpperCase();
   return '<span class="'+cls+' sx-ini" aria-hidden="true">'+esc(ini)+'</span>';
 }
-function sxPoster(s){const p=g4P(s);return p?'<img src="'+p+'" alt="" loading="lazy">':'<span class="sx-np" aria-hidden="true">🎬</span>';}
+function sxPoster(s){const p=g4P(s);return p?'<img loading="lazy" decoding="async" src="'+p+'" alt="" loading="lazy">':'<span class="sx-np" aria-hidden="true">🎬</span>';}
 function sxDist(a,ban){
   const d={},q=[a];d[a]=0;
   for(let h=0;h<q.length;h++){const x=q[h];(SIXD.A[x]||[]).forEach(s=>{if(ban&&ban.has(s))return;SIXD.F[s].forEach(p=>{if(!(p in d)){d[p]=d[x]+1;q.push(p);}});});}
@@ -152,7 +152,7 @@ function sxDraw(){
       (fl.length?'<div class="sx-films">'+fl.map(x=>{const f=x.f;return '<button class="sx-fb'+(g.hint&&g.hint[0]===f.id?" hint":"")+(x.n?"":" dead")+'" data-act="sx-film" data-s="'+esc(f.id)+'" data-q="'+esc(sxNorm(f.t))+'"'+(x.n?"":" disabled")+'>'+sxPoster(f.id)+'<b>'+esc(f.t)+'</b><small>'+f.a+(x.n?"":" · impasse")+'</small></button>';}).join("")+'</div>':'<p class="muted">Plus aucun film disponible depuis cette personne : annule une étape.</p>');
   }else{
     const f=sxFilm(g.film),cast=SIXD.F[g.film].filter(p=>!inChain.has(p)).map(p=>({p:p,n:p===g.b?99:sxOut(p,used,g.film)})).sort((x,y)=>y.n-x.n);
-    body='<div class="row sx-pickf">'+(g4P(f.id)?'<img src="'+g4P(f.id)+'" alt="" loading="lazy">':'')+'<p class="qtext">Dans <em>'+esc(f.t)+'</em> ('+f.a+'), avec qui continuer ?</p></div>'+
+    body='<div class="row sx-pickf">'+(g4P(f.id)?'<img loading="lazy" decoding="async" src="'+g4P(f.id)+'" alt="" loading="lazy">':'')+'<p class="qtext">Dans <em>'+esc(f.t)+'</em> ('+f.a+'), avec qui continuer ?</p></div>'+
       '<label class="sx-q"><span class="sx-sr">Chercher</span><input id="sx-q" type="search" autocomplete="off" placeholder="Taper un nom (Entrée pour choisir)" value="'+esc(g.q||"")+'"></label>'+
       '<div class="sx-cast">'+cast.map(x=>{const p=x.p,dead=x.n===0;return '<button class="sx-ab'+(p===g.b?" goal":"")+(dead?" dead":"")+(g.hint&&g.hint[0]===g.film&&g.hint[1]===p?" hint":"")+'" data-act="sx-actor" data-p="'+esc(p)+'" data-q="'+esc(sxNorm(sxName(p)))+'"'+(dead?" disabled":"")+'>'+sxPic(p,"sx-ph")+'<b>'+esc(sxName(p))+'</b><small>'+(p===g.b?"Arrivée !":dead?"impasse":x.n+" autre"+(x.n>1?"s":"")+" film"+(x.n>1?"s":""))+'</small></button>';}).join("")+'</div>'+
       '<div class="row"><button class="btn ghost" data-act="sx-back">← Autre film</button></div>';
@@ -260,7 +260,7 @@ function afPaint(){
 function afDraw(){
   const g=G.af,box=document.getElementById("af");if(!box)return;const f=g.f;
   box.innerHTML='<section class="card"><div class="row" style="justify-content:space-between"><span class="mono">Score : '+g.score+' · '+g.n+' affiche'+(g.n>1?"s":"")+'</span><span class="mono muted" id="af-lvl">'+(g.over?"":"Netteté "+(g.lvl+1)+" / "+AF_BLUR.length+" · "+AF_PTS[g.lvl]+" pts")+'</span></div>'+
-    '<div class="af-frame"><img src="'+g4P(f.id)+'" alt="Affiche à deviner" style="filter:blur('+(g.over?0:AF_BLUR[g.lvl])+'px)"></div>'+
+    '<div class="af-frame"><img loading="lazy" decoding="async" src="'+g4P(f.id)+'" alt="Affiche à deviner" style="filter:blur('+(g.over?0:AF_BLUR[g.lvl])+'px)"></div>'+
     (!g.over?'<div class="opts">'+g.opts.map((o,i)=>'<button class="opt" data-act="af-ans" data-i="'+i+'"><span class="k">'+"ABCD"[i]+'</span><span>'+esc(o.t)+'</span></button>').join("")+'</div>'+
       '<div class="row"><button class="btn ghost" data-act="af-more">Préciser l’affiche</button><span class="note">'+(g4Reduced()?"Défilement automatique coupé (réglage « réduire les animations ») : précise à la main.":"L’affiche se précise toute seule.")+'</span></div>'
     :'<div class="reveal '+(g.won?"ok":"ko")+'"><p class="eyebrow">'+(g.won?"Bravo ! +"+g.pts+" pts":(g.pickI!=null?"Raté : ce n’était pas « "+esc(g.opts[g.pickI].t)+" ». C’était…":"C’était…"))+'</p><h2>'+esc(f.t)+'</h2><p class="mono">'+f.a+' · '+esc(f.r)+'</p>'+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+
@@ -302,7 +302,7 @@ function viewBoxOffice(){
       (it,fb,lock)=>{
         const mx=Math.max(it.p[0].e,it.p[1].e);
         return boModes("duel")+'<p class="qtext">Lequel a fait le plus d’entrées en France ?</p><div class="bo-duel">'+it.p.map((x,i)=>{const f=filmById(x.id);
-          return (i?'<span class="bo-vs" aria-hidden="true">ou</span>':'')+'<button class="bo-c'+(fb&&i===it.gi?" right":"")+(fb&&!fb.ok&&fb.i===i?" wrong":"")+'" data-act="bo-ans" data-i="'+i+'"'+(lock?" disabled":"")+'>'+(g4P(x.id)?'<img src="'+g4P(x.id)+'" alt="" loading="lazy">':'')+'<b>'+esc(f.t)+'</b><small>'+f.a+(x.sf&&x.sf!==f.a?' · sorti en France en '+x.sf:'')+'</small>'+
+          return (i?'<span class="bo-vs" aria-hidden="true">ou</span>':'')+'<button class="bo-c'+(fb&&i===it.gi?" right":"")+(fb&&!fb.ok&&fb.i===i?" wrong":"")+'" data-act="bo-ans" data-i="'+i+'"'+(lock?" disabled":"")+'>'+(g4P(x.id)?'<img loading="lazy" decoding="async" src="'+g4P(x.id)+'" alt="" loading="lazy">':'')+'<b>'+esc(f.t)+'</b><small>'+f.a+(x.sf&&x.sf!==f.a?' · sorti en France en '+x.sf:'')+'</small>'+
             (fb?'<span class="bo-n">'+fmtN(x.e)+' entrées</span><span class="bo-bar"><i style="width:'+Math.max(4,Math.round(100*x.e/mx))+'%"></i></span>':'')+'</button>';}).join("")+'</div>'+
           (fb?'<div class="reveal '+(fb.ok?"ok":"ko")+'"><p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact":"✗ Raté")+' : <em>'+esc(filmById(it.p[it.gi].id).t)+'</em> devance de '+fmtN(Math.abs(it.p[0].e-it.p[1].e))+' entrées.</p>'+
             it.p.map(x=>'<p class="note"><em>'+esc(filmById(x.id).t)+'</em> : '+boSrc(x)+'</p>').join("")+'</div>':'')+
@@ -328,7 +328,7 @@ function viewBoxEntrees(){
     streakGame("boxoffice2","Box-office · Devine les entrées",sub,g=>{const x=freshPick(g,BOX.f,y=>y.id);return {x:x,guess:null};},
       (it,fb,lock)=>{
         const x=it.x,f=filmById(x.id),v0=it.v!=null?it.v:500;
-        let h=boModes("entrees")+'<div class="bo-one">'+(g4P(x.id)?'<img src="'+g4P(x.id)+'" alt="" loading="lazy">':'')+'<div><p class="qtext">Combien d’entrées en France pour <em>'+esc(f.t)+'</em> ?</p><p class="mono muted">'+f.a+' · '+esc(f.r)+(x.sf&&x.sf!==f.a?' · sorti en France en '+x.sf:'')+'</p>'+
+        let h=boModes("entrees")+'<div class="bo-one">'+(g4P(x.id)?'<img loading="lazy" decoding="async" src="'+g4P(x.id)+'" alt="" loading="lazy">':'')+'<div><p class="qtext">Combien d’entrées en France pour <em>'+esc(f.t)+'</em> ?</p><p class="mono muted">'+f.a+' · '+esc(f.r)+(x.sf&&x.sf!==f.a?' · sorti en France en '+x.sf:'')+'</p>'+
           '<label class="bo-range"><span id="bo-out" class="bo-n">'+fmtN(boVal(v0))+' entrées</span><input id="bo-r" type="range" min="0" max="1000" step="1" value="'+v0+'"'+(lock?" disabled":"")+' aria-label="Estimation des entrées"></label>'+
           '<div class="row bo-scale"><small>50 000</small><small>1 million</small><small>30 millions</small></div>'+
           (lock?'':'<div class="row"><button class="btn primary" data-act="bo-guess">Valider mon estimation</button></div>')+'</div></div>';

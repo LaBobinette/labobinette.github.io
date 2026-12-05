@@ -28,7 +28,11 @@ function catBuild(plus,soir){
   if(plus&&plus.f)plus.f.forEach(x=>{const tm=+x[0];if(!tm)return;
     add({tm:tm,t:x[1],vo:x[2]||"",en:x[3]||"",a:+x[4]||null,r:x[5]||"",p:x[6]||"",g:x[7]||"",nv:x[8]||0,pp:x[9]||"",d:0,ov:"",s:"",nt:0});});
   CAT.l=l;CAT.m=m;
+  /* v112b : index par titre (fr, original, anglais) pour les affiches des films du journal hors base */
+  const ti=new Map();m.forEach(o=>{[o.t,o.vo,o.en].filter(Boolean).forEach(t=>{const k=norm(t);if(!k)return;if(!ti.has(k))ti.set(k,[]);ti.get(k).push(o);});});CAT.ti=ti;
 }
+/* film du catalogue par titre et année (±1 an) */
+function catByTitle(t,a){if(!CAT.ti)return null;const l=CAT.ti.get(norm(t));if(!l)return null;a=+a||0;return (a?l.find(o=>o.a&&Math.abs(o.a-a)<=1):null)||(a?null:l.sort((x,y)=>y.nv-x.nv)[0])||null;}
 function catIndex(){if(!CAT.l)catLoad();return CAT.l?CAT:null;}
 function catFilm(tm){tm=+tm;return CAT.m&&CAT.m.get(tm)||null;}
 /* affiche TMDB d'un film du catalogue (null si inconnu) ; taille : 92, 185, 342, 500 */
@@ -74,7 +78,7 @@ function catCount(){return CAT.l?CAT.l.length:0;}
 function catCell(o){
   const im=o.pp?CAT_IMG+"185"+o.pp:"";
   return '<div class="po-wrap"><a class="poster'+(im?" real":"")+'" href="#tm-'+o.tm+'" style="'+(typeof grad==="function"&&typeof hashKey==="function"?grad(hashKey("tm"+o.tm)):"")+'" aria-label="'+esc(o.t)+'">'+
-    (im?'<img src="'+im+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.classList.remove(\'real\')">':'')+
+    (im?'<img loading="lazy" decoding="async" src="'+im+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.classList.remove(\'real\')">':'')+
     '<span class="po-t">'+esc(o.t)+'</span><span class="po-y">'+(o.a||"")+'</span></a></div>';
 }
 
@@ -112,9 +116,9 @@ function viewTm(tm){
   const ta=esc(o.t).replace(/"/g,"&quot;");
   app().innerHTML=
     '<section class="filmhero cat-hero" style="'+(typeof grad==="function"&&typeof hashKey==="function"?grad(hashKey("tm"+tm)):"")+'">'+
-    (bg?'<img class="fh-img cat-bg" src="'+bg+'" alt="" onerror="this.style.display=\'none\'">':'')+'<div class="fh-shade"></div>'+
+    (bg?'<img decoding="async" fetchpriority="high" class="fh-img cat-bg" src="'+bg+'" alt="" onerror="this.style.display=\'none\'">':'')+'<div class="fh-shade"></div>'+
     '<div class="fh-in"><a class="poster big'+(im?" real":"")+'" href="https://www.themoviedb.org/movie/'+tm+'" target="_blank" rel="noopener" aria-label="Fiche TMDB de '+ta+'" style="'+(typeof grad==="function"&&typeof hashKey==="function"?grad(hashKey("tm"+tm)):"")+'">'+
-      (im?'<img src="'+im+'" alt="" onerror="this.style.display=\'none\';this.parentNode.classList.remove(\'real\')">':'')+'<span class="po-t">'+esc(o.t)+'</span><span class="po-y">'+(o.a||"")+'</span></a>'+
+      (im?'<img decoding="async" src="'+im+'" alt="" onerror="this.style.display=\'none\';this.parentNode.classList.remove(\'real\')">':'')+'<span class="po-t">'+esc(o.t)+'</span><span class="po-y">'+(o.a||"")+'</span></a>'+
     '<div class="fh-txt"><span class="chip">Catalogue</span><h1>'+esc(o.t)+'</h1>'+
     ((o.vo&&norm(o.vo)!==norm(o.t))||(o.en&&norm(o.en)!==norm(o.t))?'<p class="fh-vo">'+esc((o.vo&&norm(o.vo)!==norm(o.t))?o.vo:o.en)+'</p>':'')+
     '<p class="mono">'+meta+'</p>'+(o.r?'<p>De '+esc(o.r)+'</p>':'')+

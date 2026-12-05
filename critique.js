@@ -187,7 +187,7 @@ function cDist(o){const c=[0,0,0,0,0,0];(o||[]).forEach(x=>{if(x[1]!=null)c[Math
 function cHref(key){return "#critique-f-"+encodeURIComponent(key);}
 function cPoster(F){
   if(F.f)return poster(F.f);
-  const x=F.x||{};return '<a class="poster'+(x.p?" real":"")+'" href="'+cHref(F.key)+'" style="'+grad(hashKey(x.t||""))+'" aria-label="'+esc(x.t)+'">'+(x.p?'<img src="'+esc(x.p)+'" alt="" loading="lazy">':'<span class="po-motif">'+esc((x.g||"").split(",")[0])+'</span>')+'<span class="po-t">'+esc(x.t)+'</span><span class="po-y">'+(x.y||"")+'</span></a>';
+  const x=F.x||{};return '<a class="poster'+(x.p?" real":"")+'" href="'+cHref(F.key)+'" style="'+grad(hashKey(x.t||""))+'" aria-label="'+esc(x.t)+'">'+(x.p?'<img loading="lazy" decoding="async" src="'+esc(x.p)+'" alt="" loading="lazy">':'<span class="po-motif">'+esc((x.g||"").split(",")[0])+'</span>')+'<span class="po-t">'+esc(x.t)+'</span><span class="po-y">'+(x.y||"")+'</span></a>';
 }
 function cTitle(F){return F.f?F.f.t:F.x.t;}
 function cYear(F){return F.f?F.f.a:F.x.y;}

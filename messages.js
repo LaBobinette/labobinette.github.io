@@ -71,10 +71,10 @@ function viewMessages(){
 function msgCard(m){
   const f=m.fid?filmById(m.fid):null;
   let att="";
-  if(m.k==="film"&&f){const p=posterImg(f.id);att='<a class="msg-att" href="#film-'+f.id+'">'+(p?'<img src="'+esc(p)+'" alt="">':'')+'<span><b>'+esc(f.t)+'</b><small>'+f.a+' · '+esc(f.r)+'</small></span></a>';}
+  if(m.k==="film"&&f){const p=posterImg(f.id);att='<a class="msg-att" href="#film-'+f.id+'">'+(p?'<img loading="lazy" decoding="async" src="'+esc(p)+'" alt="">':'')+'<span><b>'+esc(f.t)+'</b><small>'+f.a+' · '+esc(f.r)+'</small></span></a>';}
   else if(m.k==="jfilm")att='<div class="msg-att"><span><b>'+esc(m.t)+'</b><small>'+(m.a||"")+'</small></span></div>';
   else if(m.k==="echange"&&typeof trMsgHTML==="function")att=trMsgHTML(m);
-  else if(m.k==="photo"&&m.img)att='<a class="msg-ph"'+(f?' href="#film-'+f.id+'"':'')+'><img src="'+esc(m.img)+'" alt="Image de '+esc(m.t)+'"><span>'+esc(m.t)+'</span></a>';
+  else if(m.k==="photo"&&m.img)att='<a class="msg-ph"'+(f?' href="#film-'+f.id+'"':'')+'><img loading="lazy" decoding="async" src="'+esc(m.img)+'" alt="Image de '+esc(m.t)+'"><span>'+esc(m.t)+'</span></a>';
   return '<div class="msg '+(m.box==="sent"?"me":"bot")+' msgx">'+att+(m.txt?'<p>'+esc(m.txt).replace(/\n/g,"<br>")+'</p>':'')+'<span class="msg-t">'+esc(msgWhen(m.at))+'</span></div>';
 }
 function viewThread(id){
@@ -137,9 +137,9 @@ function shareOpen(item){
   setTimeout(()=>{const s=document.getElementById("sh-q")||document.getElementById("sh-film");if(s)s.focus();},50);
 }
 function shareItemHTML(it){
-  if(it.k==="film"){const f=filmById(it.fid),p=f&&posterImg(f.id);return '<div class="msg-att">'+(p?'<img src="'+esc(p)+'" alt="">':'')+'<span><b>'+esc(it.t)+'</b><small>'+(f?f.a+' · '+esc(f.r):'')+'</small></span></div>';}
+  if(it.k==="film"){const f=filmById(it.fid),p=f&&posterImg(f.id);return '<div class="msg-att">'+(p?'<img loading="lazy" decoding="async" src="'+esc(p)+'" alt="">':'')+'<span><b>'+esc(it.t)+'</b><small>'+(f?f.a+' · '+esc(f.r):'')+'</small></span></div>';}
   if(it.k==="jfilm")return '<div class="msg-att"><span><b>'+esc(it.t)+'</b><small>'+(it.a||"")+'</small></span></div>';
-  if(it.k==="photo")return '<div class="msg-ph"><img src="'+esc(it.img)+'" alt=""><span>'+esc(it.t)+'</span></div>';
+  if(it.k==="photo")return '<div class="msg-ph"><img loading="lazy" decoding="async" src="'+esc(it.img)+'" alt=""><span>'+esc(it.t)+'</span></div>';
   if(it.k==="liste")return '<div class="msg-att"><span><b>Liste : '+esc(it.nom)+'</b><small>'+it.items.length+' film'+(it.items.length>1?"s":"")+'</small></span></div>';
   return '<div class="formrow"><label for="sh-film">Film à partager</label><input id="sh-film" list="films-dl" placeholder="Titre d’un film du site"></div>';
 }

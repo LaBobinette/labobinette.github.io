@@ -177,7 +177,7 @@ function avHTML(av,url,cls,label){
   if(av&&(av.k==="perso"||av.k==="ic"))return '<span class="'+cls+' av-ic av-sil" aria-hidden="true">'+AV_SIL+'</span>'; /* ancien avatar émoji ou personnage inconnu : silhouette */
   const ph=av&&av.k==="photo"&&AV_PHOTO_OK(av.d)?av.d:null; /* v107 : photo recadrée en data-URL (copie publique) */
   const src=ph||(av&&av.k==="asset"&&okId(av.id)?blobUrl(av.id):url);
-  if(src)return '<img class="'+cls+'" src="'+esc(src)+'" alt=""'+(url&&src!==url?' data-fb="'+esc(url)+'"':'')+'>';
+  if(src)return '<img loading="lazy" decoding="async" class="'+cls+'" src="'+esc(src)+'" alt=""'+(url&&src!==url?' data-fb="'+esc(url)+'"':'')+'>';
   return '<span class="'+cls+' av-ic av-sil" aria-hidden="true">'+AV_SIL+'</span>';
 }
 /* silhouette neutre (v107) : remplace l’initiale et l’émoji de repli */
@@ -239,7 +239,7 @@ function buildCropper(im,url,o,resolve){
   wrap.className="crop-wrap";wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");wrap.setAttribute("aria-label",o.title||"Recadrer l’image");
   wrap.innerHTML='<div class="crop-box'+(o.round?"":" wide")+'"><p class="eyebrow">'+esc(o.title||"Recadrer l’image")+'</p>'+
     (ratios.length>1?'<div class="filters crop-r" role="group" aria-label="Format">'+ratios.map((x,i)=>'<button type="button" data-r="'+i+'" aria-pressed="'+(i===0)+'">'+esc(x.l)+'</button>').join("")+'</div>':'')+
-    '<div class="crop-view" tabindex="0" aria-label="Image à recadrer : flèches pour déplacer, plus et moins pour zoomer"><img alt="" draggable="false"><span class="crop-mask'+(o.round?" round":"")+'" aria-hidden="true"></span></div>'+
+    '<div class="crop-view" tabindex="0" aria-label="Image à recadrer : flèches pour déplacer, plus et moins pour zoomer"><img loading="lazy" decoding="async" alt="" draggable="false"><span class="crop-mask'+(o.round?" round":"")+'" aria-hidden="true"></span></div>'+
     '<label class="crop-z"><span>Zoom</span><input type="range" min="1" max="4" step="0.01" value="1"></label>'+
     '<p class="note">Fais glisser l’image pour choisir ce qui reste'+(o.round?" dans le cercle":"")+'. Molette ou pincement pour zoomer.</p>'+
     '<div class="row"><button class="btn ghost" type="button" data-c="no">Annuler</button><button class="btn primary" type="button" data-c="ok">Valider</button></div></div>';
@@ -444,14 +444,14 @@ function bannerSection(){
   FILMS.forEach(f=>add("f",f.id,f.t,f.a,TMDB[f.id]&&TMDB[f.id].b));
   const on=x=>cur&&!cur.x&&cur.k===x.k&&(cur.id===x.v||cur.slug===x.v);
   const gal=BN_GAL.filter(g=>TMDB[g.f]&&BG_OK(TMDB[g.f].b)).map(g=>{const f=typeof filmById==="function"?filmById(g.f):null,t=f?f.t:g.f,o=cur&&cur.k==="f"&&cur.id===g.f&&cur.x===g.x;
-    return '<button class="bn-gl'+(o?" on":"")+'" data-act="pf-bn" data-k="f" data-v="'+esc(g.f)+'" data-x="'+esc(g.x)+'" aria-pressed="'+o+'" aria-label="'+esc(t)+'" title="'+esc(t)+'"><img src="'+esc(TMDB[g.f].b)+'" alt="" loading="lazy" style="object-position:'+esc(g.x)+'"></button>';}).join("");
+    return '<button class="bn-gl'+(o?" on":"")+'" data-act="pf-bn" data-k="f" data-v="'+esc(g.f)+'" data-x="'+esc(g.x)+'" aria-pressed="'+o+'" aria-label="'+esc(t)+'" title="'+esc(t)+'"><img loading="lazy" decoding="async" src="'+esc(TMDB[g.f].b)+'" alt="" loading="lazy" style="object-position:'+esc(g.x)+'"></button>';}).join("");
   const own=bnIsOwn(cur);
   return '<section class="card bncard" id="bn-sec"><div class="row" style="justify-content:space-between"><p class="eyebrow">Bandeau du profil</p><button class="mini'+(cur&&cur.k?"":" on")+'" data-act="pf-bn" data-k="">Automatique</button></div>'+
     '<div class="bn-tools"><button class="mini" data-act="bn-pick">Mon image</button>'+(own?'<button class="mini" data-act="bn-rm">Retirer</button>':'')+'<input id="bn-file" type="file" accept="image/*" class="sr" tabindex="-1" aria-label="Choisir une image de bandeau"></div><p class="note" id="bn-msg" role="status" aria-live="polite"></p>'+
     (gal?'<p class="note">Une sélection prête à l’emploi :</p><div class="bn-gal">'+gal+'</div><p class="note">Ou n’importe quel autre film :</p>':'')+
     '<p class="note">Choisis l’image d’un film pour le haut de ton profil : tes coups de cœur et ton journal d’abord, puis les films du site. Tes amis la voient aussi.</p>'+
     '<label class="bn-find"><span class="sr">Chercher un film</span><input id="bn-q" type="search" placeholder="Chercher un film ('+c.length+' images)…" autocomplete="off"></label>'+
-    '<div class="bn-grid" id="bn-grid">'+c.map((x,i)=>'<button class="bn-opt'+(on(x)?" on":"")+'" data-act="pf-bn" data-k="'+x.k+'" data-v="'+esc(x.v)+'" data-t="'+esc(norm(x.t))+'"'+(i>=24?' hidden':'')+'><img src="'+x.u+'" alt="" loading="lazy"><span>'+esc(x.t)+(x.a?' <i>'+x.a+'</i>':'')+'</span></button>').join("")+'</div></section>';
+    '<div class="bn-grid" id="bn-grid">'+c.map((x,i)=>'<button class="bn-opt'+(on(x)?" on":"")+'" data-act="pf-bn" data-k="'+x.k+'" data-v="'+esc(x.v)+'" data-t="'+esc(norm(x.t))+'"'+(i>=24?' hidden':'')+'><img loading="lazy" decoding="async" src="'+x.u+'" alt="" loading="lazy"><span>'+esc(x.t)+(x.a?' <i>'+x.a+'</i>':'')+'</span></button>').join("")+'</div></section>';
 }
 function bnFilter(q){
   q=norm(q||"");let n=0;

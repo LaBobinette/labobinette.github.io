@@ -5,7 +5,7 @@ const G={};
 /* images entières (non recadrées) : affichées en entier sur un fond flou */
 const GAME_FIT={"jeu-plusmoins":1};
 const GAME_TXT={"jeu-photogramme":"Devine le film depuis une image floue.","jeu-devine":"Des indices de moins en moins vagues.","jeu-plusmoins":"Quel film est le plus ancien, le plus long ?","jeu-frise":"Classe cinq films par date de sortie.","jeu-emojis":"Retrouve le film derrière les émojis.","jeu-vraifaux":"Anecdote vraie, ou intox ?","jeu-repliques":"De quel film vient cette réplique ?","jeu-casting":"Relie les acteurs à leurs films.","jeu-anagramme":"Remets les lettres du titre dans l’ordre.","jeu-duel":"Affronte un ami, en direct."};
-function gImg(k){const u=GAME_IMG[k];if(!u)return '<i>'+(GAME_THEME[k]?GAME_THEME[k][2]:"🎬")+'</i>';return GAME_FIT[k]?'<img class="lbg-bg" src="'+u+'" alt="" loading="lazy"><img class="lbg-fg" src="'+u+'" alt="" loading="lazy">':'<img src="'+u+'" alt="" loading="lazy">';}
+function gImg(k){const u=GAME_IMG[k];if(!u)return '<i>'+(GAME_THEME[k]?GAME_THEME[k][2]:"🎬")+'</i>';return GAME_FIT[k]?'<img loading="lazy" decoding="async" class="lbg-bg" src="'+u+'" alt="" loading="lazy"><img loading="lazy" decoding="async" class="lbg-fg" src="'+u+'" alt="" loading="lazy">':'<img loading="lazy" decoding="async" src="'+u+'" alt="" loading="lazy">';}
 const GAME_IMG={"jeu-anagramme":"img/jeux/e5c8d9cb34482c1fa89c7d450d0d110d.jpg","jeu-aventure":"img/jeux/03e546debef28df2e5c5be71bfe2ec2b.jpg","jeu-casting":"img/jeux/05a35d26a2daa57fb6056f33f492c588.jpg","jeu-devine-jour":"img/jeux/c39a9979d635c6ccbf718fe94c8322a8.jpg","jeu-devine":"img/jeux/dbbe1f158f8dcb0dfc44b5cd5dca2bba.jpg","jeu-duel":"img/jeux/63f467566d15612e7f4fc0c3548a3c99.jpg","jeu-emojis":"img/jeux/429223b1452f1f61a0a801e7018dcb64.jpg","jeu-frise":"img/jeux/da8c818d87a6aa209e13ae3e8725dee4.jpg","jeu-photogramme":"img/jeux/30bbcefbb32be1d3dfb0058efc62b5f0.jpg","jeu-plusmoins":"img/jeux/e625a948062032876f9da1cf9acf0986.jpg","jeu-repliques":"img/jeux/a0812b2ea6cd732b0b78ab82fbe5e19e.jpg","jeu-vraifaux":"img/jeux/6725382dd288cb72697143af8799cc2e.jpg","jeu-studio":"tmdb/ran-p.jpg"};
 const DV_PTS=[100,80,60,40,20];
 function gst(k){if(!S.games[k])S.games[k]={played:0};return S.games[k];}
@@ -23,11 +23,11 @@ const GAME_FILM={"jeu-devine-jour":"citizen-kane","jeu-devine":"vertigo","jeu-ph
 function gameBg(k){const id=GAME_FILM[k],t=id&&TMDB[id];return t&&t.b?{u:t.b,f:filmById(id)}:null;}
 ACTS["game-pic"]=el=>{const k=el.dataset.k,u=GAME_IMG[k]||(gameBg(k)||{}).u;if(!u)return;
   const d=document.createElement("div");d.className="lbx";d.setAttribute("role","dialog");d.setAttribute("aria-label","Image du jeu");
-  d.innerHTML='<img src="'+esc(u)+'" alt=""><button class="lbx-x" aria-label="Fermer">×</button>';d.addEventListener("click",()=>d.remove());document.body.appendChild(d);d.querySelector("button").focus();};
+  d.innerHTML='<img loading="lazy" decoding="async" src="'+esc(u)+'" alt=""><button class="lbx-x" aria-label="Fermer">×</button>';d.addEventListener("click",()=>d.remove());document.body.appendChild(d);d.querySelector("button").focus();};
 function gameHead(title,sub){
   const k=location.hash.slice(1),t=GAME_THEME[k],bg=t?gameBg(k):null;
   return back("#jouer","Jouer")+'<div class="section-h'+(t?" game-h":"")+(bg?" has-bg":"")+'"'+(t?' style="'+gameStyle(k)+(bg?';--gbg:url('+bg.u+')':'')+'" data-m="'+t[2]+'"':'')+'>'+
-    (t&&(GAME_IMG[k]||bg)?'<button class="game-pic" data-act="game-pic" data-k="'+k+'" aria-label="Voir l’image du jeu">'+(GAME_IMG[k]?'<img src="'+GAME_IMG[k]+'" alt="" loading="lazy">':'<span>⤢</span>')+'</button>':'')+
+    (t&&(GAME_IMG[k]||bg)?'<button class="game-pic" data-act="game-pic" data-k="'+k+'" aria-label="Voir l’image du jeu">'+(GAME_IMG[k]?'<img loading="lazy" decoding="async" src="'+GAME_IMG[k]+'" alt="" loading="lazy">':'<span>⤢</span>')+'</button>':'')+
     (bg?'<span class="game-cr">Image : <em>'+esc(bg.f.t)+'</em> ('+bg.f.a+'), TMDB</span>':'')+'<p class="eyebrow">Jeu sans fin</p><h1>'+title+'</h1>'+(sub?'<p class="lede">'+sub+'</p>':'')+'</div><div class="row" style="margin:14px 0">'+xpLine()+'</div>';
 }
 function decorateGameTiles(){

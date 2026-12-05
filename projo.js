@@ -32,7 +32,7 @@ function pjAnswer(t,done){
     .split(/\n{2,}/).map(p=>"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("");
   body=pjLink(body,films);
   const src=parts[1]?'<p class="pj-src">'+pjLink(esc(parts[1]),[])+'</p>':'';
-  const strip=done&&films.length?'<div class="pj-strip">'+films.map(f=>{const u=posterImg(f.id);return '<a class="pj-po" href="#film-'+f.id+'">'+(u?'<img src="'+esc(u)+'" alt="" loading="lazy">':'<span class="pj-ph" style="'+grad(f.p)+'"></span>')+'<b>'+esc(f.t)+'</b><small>'+f.a+'</small></a>';}).join("")+'</div><p class="pj-cr">Affiches : TMDB.</p>':'';
+  const strip=done&&films.length?'<div class="pj-strip">'+films.map(f=>{const u=posterImg(f.id);return '<a class="pj-po" href="#film-'+f.id+'">'+(u?'<img loading="lazy" decoding="async" src="'+esc(u)+'" alt="" loading="lazy">':'<span class="pj-ph" style="'+grad(f.p)+'"></span>')+'<b>'+esc(f.t)+'</b><small>'+f.a+'</small></a>';}).join("")+'</div><p class="pj-cr">Affiches : TMDB.</p>':'';
   return body+src+strip;
 }
 /* mode bibliothèque (sans Claude) : réponse composée à partir des fiches du site */
@@ -63,10 +63,11 @@ ACTS["proj-film-off"]=()=>{PJ_FILM=null;viewProj();};
 viewProj=function(){
   setTab("journal");
   const reel=typeof SAMPLE!=="undefined"&&SAMPLE;
-  const bg=(()=>{const pool=FILMS.filter(f=>TMDB[f.id]&&TMDB[f.id].b);const f=pool[(dayNum()*17)%Math.max(1,pool.length)];return f?{u:TMDB[f.id].b,f}:null;})();
+  /* v113 : fond fixe du Château ambulant (image TMDB enregistrée dans img/) */
+  const bg={u:"img/pj-chateau-ambulant.jpg",f:{t:"Le Château ambulant",a:2004}};
   const turns=chatTurns.map((m,i)=>m.role==="user"?'<div class="pj-q"><span class="pj-av me" aria-hidden="true">'+(typeof avHTML==="function"?avHTML(typeof myAv==="function"?myAv():null,ME&&ME.avatarUrl,"",ME&&ME.name):"")+'</span><p>'+esc(m.content)+'</p></div>'
     :'<article class="pj-a"><header><span class="pj-av" aria-hidden="true">'+NAVI.proj+'</span><b>Le Projectionniste</b>'+(m.local?'<span class="pj-mode">fiches du site</span>':'')+'</header><div class="pj-body">'+(m.content?pjAnswer(m.content,!(chatBusy&&i===chatTurns.length-1)):'<p class="pj-wait"><i></i><i></i><i></i> Il fouille dans ses bobines…</p>')+'</div></article>').join("");
-  app().innerHTML='<section class="pj-hero"'+(bg?' style="--pjbg:url('+esc(bg.u)+')"':'')+'><div class="pj-hero-in"><span class="pj-badge" aria-hidden="true">'+NAVI.proj+'</span><p class="eyebrow">Cabine de projection</p><h1>Le Projectionniste</h1><p class="lede">Anecdotes, conseils, explications.</p></div>'+(bg?'<p class="pj-bgcr">Image : <em>'+esc(bg.f.t)+'</em> ('+bg.f.a+'), TMDB</p>':'')+'</section>'+
+  app().innerHTML='<section class="pj-hero"'+(bg?' style="--pjbg:url('+esc(bg.u)+')"':'')+'><div class="pj-hero-in"><span class="pj-badge" aria-hidden="true">'+NAVI.proj+'</span><p class="eyebrow">Cabine de projection</p><h1>Le Projectionniste</h1><p class="lede">Anecdotes, conseils, explications : il a tout vu depuis sa cabine.</p></div><span class="pj-beam" aria-hidden="true"></span>'+(bg?'<p class="pj-bgcr">Image : <em>'+esc(bg.f.t)+'</em> (Hayao Miyazaki, '+bg.f.a+'), TMDB</p>':'')+'</section>'+
     '<div class="pj-wrap"><div class="pj-chat" id="chat" aria-live="polite">'+(turns||'<div class="pj-sugg">'+(PJ_FILM&&filmById(PJ_FILM)?[["Sur ce film",["Pourquoi ce film compte-t-il ?","Une scène à regarder de près ?","Que voir ensuite dans la même veine ?"]]]:[]).concat(PJ_SUGG).map(g=>'<div><p class="pj-sg">'+g[0]+'</p>'+g[1].map(s=>'<button class="pj-chip" data-act="proj-sugg">'+esc(s)+'</button>').join("")+'</div>').join("")+'</div>')+'</div>'+
     (PJ_FILM&&filmById(PJ_FILM)?(()=>{const f=filmById(PJ_FILM);return '<p class="pj-ctx">À propos de <a href="#film-'+esc(f.id)+'"><em>'+esc(f.t)+'</em></a> ('+f.a+') <button class="mini" type="button" data-act="proj-film-off">Retirer</button></p>';})():'')+
     '<form class="pj-form" id="pform" autocomplete="off"><label for="pin" class="sr">Ta question</label><input id="pin" maxlength="500" placeholder="Pose ta question sur le cinéma…"'+(chatBusy?" disabled":"")+'><button class="pj-send" type="submit"'+(chatBusy?" disabled":"")+' aria-label="Envoyer">↑</button>'+(chatBusy?'<button class="btn ghost" type="button" data-act="proj-stop">Arrêter</button>':'')+'</form>'+

@@ -371,7 +371,7 @@ function viewAccueil(){
     '<p class="note">'+(S.dayBonus===todayStr()?"Journée complète, bonus encaissé.":"Les quatre faits : +15 XP de bonus.")+'</p></section>';
   const dv=S.games.devine||{},pk=packsAvailable(),nJ=(typeof JOURNAL!=="undefined")?JOURNAL.entries.length:0,stamps=Object.keys(S.stamps).length;
   const read=CINEASTES.filter(x=>S.read["c-"+x.id]).length,cyd=Object.keys(S.cyclesDone).length,seenS=COURTS.filter(s=>S.courts[s.id]).length;
-  const hub=(href,ic,t,d,st,pc)=>'<a class="cc-c" href="'+href+'"><span class="cc-i" style="'+grad(CCG[href]||"coulisses")+'">'+(CCI[href]?'<img src="'+blobUrl(CCI[href])+'" alt="" loading="lazy">':ic)+'</span><span class="cc-x"><b>'+t+'</b><small>'+d+'</small><span class="cc-bar"><i style="width:'+Math.round(Math.min(1,pc)*100)+'%"></i></span><em>'+st+'</em></span></a>';
+  const hub=(href,ic,t,d,st,pc)=>'<a class="cc-c" href="'+href+'"><span class="cc-i" style="'+grad(CCG[href]||"coulisses")+'">'+(CCI[href]?'<img loading="lazy" decoding="async" src="'+blobUrl(CCI[href])+'" alt="" loading="lazy">':ic)+'</span><span class="cc-x"><b>'+t+'</b><small>'+d+'</small><span class="cc-bar"><i style="width:'+Math.round(Math.min(1,pc)*100)+'%"></i></span><em>'+st+'</em></span></a>';
   const hubs='<section class="lb-sec cc-sec">'+lbHead("CINÉ-CLUB · APPRENDRE ET EXPLORER")+'<div class="cc-grid">'+
     hub("#parcours","🎓","Programme","Une séance par jour, de 1895 à aujourd’hui.",doneCount()+" / 30 validées",doneCount()/30)+
     hub("#courts","📱","Histoires","Anecdotes et coulisses en vertical.",seenS+" / "+COURTS.length+" vues",seenS/Math.max(1,COURTS.length))+

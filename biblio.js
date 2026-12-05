@@ -52,12 +52,13 @@ function bibWide(x){
   }catch(e){}
   return bibUrlOk(u)?u:null;
 }
-function bibFront(x){
+/* v113 : t = largeur TMDB demandée (185 pour les vignettes des grilles et étagères, 342 par défaut pour la pochette ouverte) */
+function bibFront(x,t){
   const k=x.cv&&x.cv.k;
   if(k==="photo"){const d=x.pend||(x.id&&bibPhotos()[x.id]);if(bibPhotoOk(d))return d;}
-  if(k==="tm"&&typeof catImg==="function"){const u=catImg(x.cv.p,342);if(bibUrlOk(u))return u;}
-  if(k==="b")return bibWide(x)||bibPoster(x);
-  return bibPoster(x)||bibWide(x);
+  if(k==="tm"&&typeof catImg==="function"){const u=catImg(x.cv.p,t||342);if(bibUrlOk(u))return u;}
+  if(k==="b")return bibWide(x)||bibPoster(x,t);
+  return bibPoster(x,t)||bibWide(x);
 }
 /* galerie des affiches et fonds TMDB d'un film, par le relais (absent sur claude.ai : renvoie false) */
 function bibGal(tm,cb){
@@ -75,13 +76,13 @@ function bibDec(x){return x.a?Math.floor(x.a/10)*10:"";}
 
 /* ---------- gabarits CSS : pochette, tranche, disque ---------- */
 function bibCover(x,o){
-  const fmt=x.fmt||"dvd",ed=x.ed||"standard",im=bibFront(x),aff=fmt==="affiche";
+  const fmt=x.fmt||"dvd",ed=x.ed||"standard",im=bibFront(x,o&&(o.small||o.cls==="in-grid")?185:0),aff=fmt==="affiche";
   const band=(ed==="steelbook"||aff)?"":(BIB_BAND[fmt]||"");
   const tag=({collector:"Collector",limitee:"Édition limitée",criterion:"Criterion",coffret:"Coffret"})[ed]||"";
   const k=(typeof hashKey==="function"&&typeof grad==="function")?grad(hashKey(norm(x.t)||"film")):"";
   return '<span class="bib-cov f-'+fmt.replace("+","p")+' e-'+ed+(aff?' aff':'')+(o&&o.cls?' '+o.cls:'')+'" style="--ar:'+bibAr(fmt,ed)+';'+k+'">'+
     (band?'<span class="bib-cov-band">'+(fmt==="4k+bd"?'<b>4K ULTRA HD</b><i>+ Blu-ray</i>':'<b>'+esc(band)+'</b>')+'</span>':'')+
-    '<span class="bib-cov-art"><span class="bib-cov-ph"><b>'+esc(x.t)+'</b><i>'+(x.a||"")+'</i></span>'+(im?'<img src="'+esc(im)+'" alt="" draggable="false"'+(o&&o.lazy?' loading="lazy"':'')+' onerror="this.remove()">':'')+'</span>'+
+    '<span class="bib-cov-art"><span class="bib-cov-ph"><b>'+esc(x.t)+'</b><i>'+(x.a||"")+'</i></span>'+(im?'<img loading="lazy" decoding="async" src="'+esc(im)+'" alt="" draggable="false"'+(o&&o.lazy?' loading="lazy"':'')+' onerror="this.remove()">':'')+'</span>'+
     (tag&&!(o&&o.small)?'<span class="bib-cov-tag">'+esc(tag)+'</span>':'')+'<span class="bib-cov-gloss"></span></span>';
 }
 function bibSpine(x,sid,i,sel){
@@ -97,7 +98,7 @@ function bibSpine(x,sid,i,sel){
 }
 function bibDiscHTML(x,second){
   const fmt=second?"bd":(x.fmt==="4k+bd"?"4k":x.fmt),im=bibPoster(x,185);
-  return '<span class="bib-disc d-'+fmt.replace("+","p")+(second?' second':'')+'" aria-hidden="true"><span class="bib-disc-lab">'+(im?'<img src="'+esc(im)+'" alt="" draggable="false" onerror="this.remove()">':'')+'</span><span class="bib-disc-hub"></span><span class="bib-disc-hole"></span></span>';
+  return '<span class="bib-disc d-'+fmt.replace("+","p")+(second?' second':'')+'" aria-hidden="true"><span class="bib-disc-lab">'+(im?'<img loading="lazy" decoding="async" src="'+esc(im)+'" alt="" draggable="false" onerror="this.remove()">':'')+'</span><span class="bib-disc-hub"></span><span class="bib-disc-hole"></span></span>';
 }
 function bibBars(h){
   let s=h||1,x=4,r="";
@@ -111,8 +112,8 @@ function bibBackHTML(x,coeur){
   const h=bibHash((x.fid||"")+x.t),code=String(h).padStart(10,"0").slice(0,10)+String(bibHash(x.t+"b")).slice(0,3);
   const fmt=x.fmt||"dvd",ed=x.ed||"standard",band=(coeur||ed==="steelbook")?"":(BIB_BAND[fmt]||"");
   const row=(k,v)=>v?'<span class="bib-bk-r"><b>'+k+'</b><span>'+esc(v)+'</span></span>':'';
-  const stills=wide?'<img src="'+esc(wide)+'" alt="" draggable="false" onerror="this.remove()">':'';
-  return '<span class="bib-bk'+(coeur?' aff':' f-'+fmt.replace("+","p")+' e-'+ed)+'">'+(wide?'<img class="bib-bk-bg" src="'+esc(wide)+'" alt="" draggable="false" onerror="this.remove()">':'')+'<span class="bib-bk-shade"></span>'+
+  const stills=wide?'<img loading="lazy" decoding="async" src="'+esc(wide)+'" alt="" draggable="false" onerror="this.remove()">':'';
+  return '<span class="bib-bk'+(coeur?' aff':' f-'+fmt.replace("+","p")+' e-'+ed)+'">'+(wide?'<img loading="lazy" decoding="async" class="bib-bk-bg" src="'+esc(wide)+'" alt="" draggable="false" onerror="this.remove()">':'')+'<span class="bib-bk-shade"></span>'+
     (band?'<span class="bib-bk-band">'+(fmt==="4k+bd"?'<b>4K ULTRA HD</b><i>+ Blu-ray</i>':'<b>'+esc(band)+'</b>')+'</span>':'')+'<span class="bib-bk-in">'+
     '<span class="bib-bk-t">'+esc(x.t)+'</span><span class="bib-bk-s">'+(x.a||"")+(x.r?' · '+esc(x.r):'')+'</span>'+
     (sum?'<span class="bib-bk-sum">'+esc(sum)+'</span>':'')+
@@ -126,7 +127,7 @@ function bibStillsFill(root){
   bibGal(tm,g=>{
     if(!g||!g.b||!g.b.length||!root.isConnected)return;
     const e2=root.querySelector(".bib-bk-stills");if(!e2||+e2.dataset.tm!==tm)return;
-    e2.innerHTML=g.b.slice(0,3).map(p=>'<img src="https://image.tmdb.org/t/p/w300'+p+'" alt="" draggable="false" loading="lazy" onerror="this.remove()">').join("");
+    e2.innerHTML=g.b.slice(0,3).map(p=>'<img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w300'+p+'" alt="" draggable="false" loading="lazy" onerror="this.remove()">').join("");
   });
 }
 
@@ -142,19 +143,35 @@ function bibJState(x){
 }
 
 /* ---------- composant étagère / grille réutilisable ---------- */
+function bibGridCard(x,sid){
+  return '<button type="button" class="bib-card" data-act="bib-open" data-sid="'+sid+'" data-id="'+esc(x.id)+'" aria-label="'+esc(x.t+(BIB_FMT[x.fmt]&&x.fmt!=="affiche"?", "+BIB_FMT[x.fmt]:"")+(x.a?", "+x.a:""))+'"><span class="bib-cell">'+bibCover(x,{lazy:true,cls:"in-grid"})+'</span><span class="bib-card-t">'+esc(x.t)+'</span><span class="bib-card-m">'+esc((x.fmt!=="affiche"?(BIB_FMT[x.fmt]||"")+(x.ed&&x.ed!=="standard"?" · "+(BIB_ED[x.ed]||""):""):"")+(x.a?(x.fmt!=="affiche"?" · ":"")+x.a:""))+'</span></button>';
+}
+function bibGridCards(l,sid){return l.map(x=>bibGridCard(x,sid)).join("");}
+/* branche le chargement progressif (lots.js) sur les étagères / grilles d'un conteneur déjà inséré dans la page */
+function bibLotsInit(box){
+  if(typeof lotsAttach!=="function"||!box)return;
+  box.querySelectorAll(".bib-shelf[data-sid]").forEach(root=>{
+    const reg=BIB_REG[root.dataset.sid];if(!reg||!reg.chunk)return;
+    const sid=root.dataset.sid;
+    if(reg.grid){const g=root.querySelector(".bib-grid");if(g)lotsAttach(g,reg.items,x=>bibGridCard(x,sid),{done:LOTS_N});}
+    else{const sc=root.querySelector(".bib-scroll"),r=root.querySelector(".bib-row");if(sc&&r)lotsAttach(r,reg.items,(x,i)=>bibSpine(x,sid,i,false),{done:LOTS_N,root:sc,horizontal:true,margin:"900px"});}
+  });
+}
 function bibShelfHTML(items,o){
   o=o||{};
   const sid=o.id||("s"+(++BIB_N)),mode=o.mode||"bib",grid=o.view==="grille";
-  const m={};items.forEach(x=>{m[x.id]=x;});BIB_REG[sid]={items:items,m:m,mode:mode};
+  /* v113 : par paquets de 60 (lots.js) ; bibLotsInit(root) branche le chargement une fois le HTML inséré. o.chunk===false : tout d'un coup */
+  const chunk=o.chunk!==false&&typeof lotsAttach==="function"&&items.length>LOTS_N,first=chunk?LOTS_N:items.length;
+  const m={};items.forEach(x=>{m[x.id]=x;});BIB_REG[sid]={items:items,m:m,mode:mode,grid:grid,chunk:chunk};
   let h='<div class="bib-shelf'+(grid?' bib-gridv':'')+'" data-sid="'+sid+'" data-mode="'+mode+'">'+
     '<section class="bib-scene" hidden aria-label="Pochette ouverte"></section>';
   if(grid){
-    h+='<div class="bib-grid">'+items.map(x=>'<button type="button" class="bib-card" data-act="bib-open" data-sid="'+sid+'" data-id="'+esc(x.id)+'" aria-label="'+esc(x.t+(BIB_FMT[x.fmt]&&x.fmt!=="affiche"?", "+BIB_FMT[x.fmt]:"")+(x.a?", "+x.a:""))+'"><span class="bib-cell">'+bibCover(x,{lazy:true,cls:"in-grid"})+'</span><span class="bib-card-t">'+esc(x.t)+'</span><span class="bib-card-m">'+esc((x.fmt!=="affiche"?(BIB_FMT[x.fmt]||"")+(x.ed&&x.ed!=="standard"?" · "+(BIB_ED[x.ed]||""):""):"")+(x.a?(x.fmt!=="affiche"?" · ":"")+x.a:""))+'</span></button>').join("")+'</div></div>';
+    h+='<div class="bib-grid">'+bibGridCards(items.slice(0,first),sid)+(chunk?lotsSentinel(false):"")+'</div></div>';
     return h;
   }
   h+='<div class="bib-shelfwrap"><button type="button" class="bib-arr l" data-act="bib-scroll" data-d="-1" aria-label="Défiler vers la gauche">‹</button>'+
     '<div class="bib-scroll" role="group" aria-label="Étagère de '+items.length+' '+(mode==="coeur"?"films":"disques")+' : flèches gauche et droite pour parcourir"><div class="bib-row">'+
-    items.map((x,i)=>bibSpine(x,sid,i,false)).join("")+'</div></div>'+
+    items.slice(0,first).map((x,i)=>bibSpine(x,sid,i,false)).join("")+(chunk?lotsSentinel(true):"")+'</div></div>'+
     '<button type="button" class="bib-arr r" data-act="bib-scroll" data-d="1" aria-label="Défiler vers la droite">›</button></div><div class="bib-board" aria-hidden="true"></div>';
   if(o.decades!==false){
     const decs=Array.from(new Set(items.map(bibDec).filter(Boolean))).sort((a,b)=>a-b);
@@ -229,7 +246,13 @@ ACTS["bib-watch"]=el=>{
 ACTS["bib-scroll"]=el=>{const sc=el.parentNode.querySelector(".bib-scroll");if(sc)sc.scrollBy({left:(+el.dataset.d)*Math.max(240,sc.clientWidth*0.7),behavior:bibReduced()?"auto":"smooth"});};
 ACTS["bib-dec"]=el=>{
   const root=el.closest(".bib-shelf"),sc=root&&root.querySelector(".bib-scroll");if(!sc)return;
-  const sp=sc.querySelector('.bib-sp[data-dec="'+el.dataset.d+'"]');if(!sp)return;
+  let sp=sc.querySelector('.bib-sp[data-dec="'+el.dataset.d+'"]');
+  /* v113 : la décennie n'est peut-être pas encore affichée (étagère par paquets) : on affiche jusqu'à elle */
+  if(!sp){
+    const row=sc.querySelector(".bib-row"),reg=BIB_REG[root.dataset.sid];
+    if(row&&row._lots&&reg){const k=reg.items.findIndex(x=>String(bibDec(x))===String(el.dataset.d));if(k>=0){row._lots.upTo(k);sp=sc.querySelector('.bib-sp[data-dec="'+el.dataset.d+'"]');}}
+  }
+  if(!sp)return;
   sc.scrollTo({left:Math.max(0,sp.offsetLeft-24),behavior:bibReduced()?"auto":"smooth"});
 };
 function bibDecSync(sc){
@@ -264,8 +287,11 @@ KEYS.push(e=>{
   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"&&e.key!=="Home"&&e.key!=="End")return false;
   const sp=t&&t.closest&&t.closest(".bib-sp");
   if(sp){
+    /* v113 : étagère par paquets : à la fin du paquet (ou touche Fin) on affiche la suite avant de déplacer le focus */
+    const lt=sp.parentNode._lots;
+    if(lt&&!lt.done()){const nx=sp.nextElementSibling;if(e.key==="End")lt.all();else if(e.key==="ArrowRight"&&nx&&!nx.classList.contains("bib-sp"))lt.more();}
     const k=e.key==="ArrowLeft"?sp.previousElementSibling:e.key==="ArrowRight"?sp.nextElementSibling:e.key==="Home"?sp.parentNode.firstElementChild:sp.parentNode.lastElementChild;
-    if(k){sp.tabIndex=-1;k.tabIndex=0;k.focus();}
+    if(k&&k.classList&&k.classList.contains("bib-sp")){sp.tabIndex=-1;k.tabIndex=0;k.focus();}
     e.preventDefault();return true;
   }
   if(t===document.body){const sc=document.querySelector(".bib-scroll");if(sc&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){sc.scrollBy({left:e.key==="ArrowLeft"?-320:320,behavior:bibReduced()?"auto":"smooth"});e.preventDefault();return true;}}
@@ -281,7 +307,7 @@ function bibCoeursToggle(){return bibToggleHTML(bibCoeursView(),"bib-cv",[["list
 ACTS["bib-cv"]=el=>{bibLSset(BIB_CVIEW_KEY,el.dataset.v);if(typeof viewFilms==="function")viewFilms();};
 function bibCoeursHTML(list){
   const items=list.map((i,k)=>({id:"c"+k,fid:i.fid||"",t:i.t,a:i.a||null,r:i.real||"",fmt:"affiche",ed:"standard",note:i.r||0,cv:{k:"p"}}));
-  return bibShelfHTML(items,{id:"coeurs",mode:"coeur"});
+  return bibShelfHTML(items,{id:"coeurs",mode:"coeur",chunk:false});
 }
 
 /* ---------- page Bibliothèque ---------- */
@@ -315,6 +341,7 @@ function bibDrawRes(){
   const all=bibAll(),l=bibFiltered(all);
   box.innerHTML='<p class="mono muted bib-count" aria-live="polite">'+l.length+' disque'+(l.length>1?'s':'')+'</p>'+
     (l.length?bibShelfHTML(l,{id:"main",mode:"bib",view:bibView()}):'<div class="card"><p>Aucun disque ne correspond à ces filtres.</p></div>');
+  bibLotsInit(box);
   box.querySelectorAll(".bib-scroll").forEach(bibDecSync);
 }
 function viewBiblio(){
@@ -366,7 +393,7 @@ function bibSearch(q){
   if(typeof rkSearch==="function"){try{rkSearch(q).forEach(o=>add({fid:o.fid||"",t:o.t,a:o.a||null,r:o.r||"",tm:o.tm||0}));}catch(e){}}
   return out.slice(0,14);
 }
-function bibMini(o){const im=bibPoster(o);return '<span class="bib-mini">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy" draggable="false">':'<span>'+esc(o.t)+'</span>')+'</span>';}
+function bibMini(o){const im=bibPoster(o,185);return '<span class="bib-mini">'+(im?'<img loading="lazy" decoding="async" src="'+esc(im)+'" alt="" loading="lazy" draggable="false">':'<span>'+esc(o.t)+'</span>')+'</span>';}
 function bibDrawSearch(){
   const box=document.getElementById("bibf-res"),f=BIBST.form;if(!box||!f)return;
   const q=String(f.q||"").trim();
@@ -480,7 +507,7 @@ function viewBibForm(id){
   if(!f.pick)bibDrawSearch();
   else{
     bibGalDraw(f);
-    if(typeof catLoad==="function"&&!CAT.l)catLoad(()=>{const a=document.activeElement;if(/^#bibliotheque-(ajout|modif)/.test(location.hash)&&BIBST.form===f&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))bibFormRefresh();});
+    if(typeof catLoad==="function"&&!CAT.l&&!f.pick.fid&&f.pick.tm)catLoad(()=>{const a=document.activeElement;if(/^#bibliotheque-(ajout|modif)/.test(location.hash)&&BIBST.form===f&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))bibFormRefresh();});
   }
 }
 /* galerie des affiches TMDB du film (relais) : françaises d'abord, puis internationales ; cachée si le relais ne répond pas */
@@ -490,7 +517,7 @@ function bibGalDraw(f){
     const b=document.getElementById("bibf-gal");if(!b||+b.dataset.tm!==tm||!g||!g.p.length)return;
     b.hidden=false;
     b.innerHTML='<p class="note">'+g.p.length+' affiche'+(g.p.length>1?'s':'')+' TMDB pour ce film (françaises d’abord) :</p><div class="bib-gal-g" role="group" aria-label="Toutes les affiches du film">'+
-      g.p.map((p,i)=>'<button type="button" class="bib-gal-i" data-act="bib-cv-tm" data-p="'+esc(p)+'" aria-pressed="'+(f.cv.k==="tm"&&f.cv.p===p)+'" aria-label="Affiche '+(i+1)+'"><img src="https://image.tmdb.org/t/p/w185'+esc(p)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>').join("")+'</div>';
+      g.p.map((p,i)=>'<button type="button" class="bib-gal-i" data-act="bib-cv-tm" data-p="'+esc(p)+'" aria-pressed="'+(f.cv.k==="tm"&&f.cv.p===p)+'" aria-label="Affiche '+(i+1)+'"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w185'+esc(p)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>').join("")+'</div>';
   });
 }
 ACTS["bib-cv-tm"]=el=>{const f=BIBST.form;if(!f)return;const p=el.dataset.p;if(typeof catPhotoOk!=="function"||!catPhotoOk(p))return;f.cv={k:"tm",p:p};bibFormRefresh();};

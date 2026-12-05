@@ -168,7 +168,7 @@ const AMB_FX=["pluie","neige","lucioles","poussiere","brume","feuilles","fumee",
 function filmAmbience(key,img,art,cat){
   const th=FILM_THEME[key]||{},c=CATS[cat]||CATS.coulisses,b=document.body;
   const el=document.createElement("div");el.className="filmamb";el.setAttribute("aria-hidden","true");
-  el.innerHTML=(img?'<img class="am-img" src="'+img+'" alt=""><img class="am-top" src="'+img+'" alt="">':'')+'<canvas class="am-fx"></canvas>'+(th.fx2?'<canvas class="am-fx am-fx2"></canvas>':'');
+  el.innerHTML=(img?'<img decoding="async" class="am-img" src="'+img+'" alt=""><img decoding="async" class="am-top" src="'+img+'" alt="">':'')+'<canvas class="am-fx"></canvas>'+(th.fx2?'<canvas class="am-fx am-fx2"></canvas>':'');
   const vars={"--amb-base":th.base||"color-mix(in srgb,"+c.c1+" 38%,#07080C)","--amb-glow":th.glow||"color-mix(in srgb,"+c.c2+" 40%,transparent)","--amb-tint":th.tint||"transparent","--amb-gx":th.gx||"75%"};
   if(th.accent)vars["--accent"]=th.accent;
   Object.keys(vars).forEach(k=>b.style.setProperty(k,vars[k]));
@@ -258,7 +258,7 @@ CHANGES.push(e=>{const inp=e.target.closest("#img-file");if(inp&&inp.files[0])up
 function poster(f,big){
   const im=posterImg(f.id),art=ART[f.id],real=!!(TMDB[f.id]&&TMDB[f.id].p&&!userImg(f.id));
   return '<a class="poster'+(big?" big":"")+(real?" real":"")+'" href="#film-'+f.id+'" style="'+grad(f.p)+'" aria-label="'+esc(f.t)+'">'+
-    (im?'<img src="'+im+'" alt="" loading="lazy">':'<span class="po-motif">'+(art?esc(ART_LABEL[art]):"")+'</span>')+
+    (im?'<img'+(big?'':' loading="lazy"')+' decoding="async" src="'+im+'" alt="">':'<span class="po-motif">'+(art?esc(ART_LABEL[art]):"")+'</span>')+
     '<span class="po-t">'+esc(f.t)+'</span><span class="po-y">'+f.a+'</span></a>';
 }
 
@@ -276,7 +276,7 @@ function viewFilm(id){
   const prog=PROG.find(d=>norm(d.film.titre).includes(norm(f.t)));
   const avg=mine.filter(e=>e.r).length?(mine.filter(e=>e.r).reduce((s,e)=>s+e.r,0)/mine.filter(e=>e.r).length):0;
   app().innerHTML=
-    '<section class="filmhero" style="'+grad(f.p)+'">'+(ph?'<img class="fh-img" src="'+ph.file+'" alt="">':'')+'<canvas class="fh-fx" aria-hidden="true"></canvas><div class="fh-shade"></div>'+
+    '<section class="filmhero" style="'+grad(f.p)+'">'+(ph?'<img decoding="async" fetchpriority="high" class="fh-img" src="'+ph.file+'" alt="">':'')+'<canvas class="fh-fx" aria-hidden="true"></canvas><div class="fh-shade"></div>'+
     '<div class="fh-in">'+poster(f,true)+'<div class="fh-txt"><span class="chip">'+esc(paysNom(f.p))+' · '+esc(f.g)+'</span><h1>'+esc(f.t)+'</h1>'+(f.vo&&f.vo!==f.t?'<p class="fh-vo">'+esc(f.vo)+'</p>':'')+
     '<p class="mono">'+f.a+' · '+(cin?'<a href="#cineaste-'+cin.id+'">'+esc(f.r)+'</a>':esc(f.r))+' · '+Math.floor(f.d/60)+' h '+pad(f.d%60)+'</p>'+
     (mine.length?'<p class="fh-mine">'+stars(avg)+' · vu '+mine.length+' fois'+(mine.some(e=>e.like)?' · <span class="heart">♥</span>':'')+'</p>':'')+
@@ -305,7 +305,7 @@ ACTS["film-fx"]=el=>{const f=filmById(el.dataset.id);if(f)playFilmFx(f.id,f.t);}
 let filmsSort="titre",filmsQ="",filmsPays="",filmsVu="",filmsReal="",filmsDec="",filmsNote=0,filmsGenre="";
 function wPoster(w){
   const u=typeof affP==="function"?affP(jslug(w.t,w.a)):null;
-  return '<a class="poster'+(u?" real":"")+'" href="#journal-avoir" style="'+grad(hashKey(norm(w.t)||"film"))+'" aria-label="'+esc(w.t)+'">'+(u?'<img src="'+u+'" alt="" loading="lazy">':'')+'<span class="po-motif">À voir</span><span class="po-t">'+esc(w.t)+'</span><span class="po-y">'+(w.a||"")+'</span></a>';
+  return '<a class="poster'+(u?" real":"")+'" href="#journal-avoir" style="'+grad(hashKey(norm(w.t)||"film"))+'" aria-label="'+esc(w.t)+'">'+(u?'<img loading="lazy" decoding="async" src="'+u+'" alt="" loading="lazy">':'')+'<span class="po-motif">À voir</span><span class="po-t">'+esc(w.t)+'</span><span class="po-y">'+(w.a||"")+'</span></a>';
 }
 function genreOk(g,k){const x=GENRES.find(y=>y[0]===k);return !x||x[2](g);}
 function filmItems(){
@@ -354,7 +354,9 @@ function viewFilms(){
     '<div class="formrow"><label for="fs">Trier</label><select id="fs">'+opt("titre","Titre",filmsSort)+opt("annee","Plus anciens",filmsSort)+opt("recent","Plus récents",filmsSort)+opt("note","Ma note",filmsSort)+opt("vu","Vus récemment",filmsSort)+'</select></div></div>'+
     (filmsVu==="coeurs"&&typeof bibCoeursToggle==="function"?bibCoeursToggle():'')+
     '<div class="row fl-res"><span class="mono muted">'+list.length+' film'+(list.length>1?"s":"")+'</span>'+(active?'<button class="mini" data-act="films-reset">Effacer les filtres</button>':'')+'</div>'+
-    (list.length&&filmsVu==="coeurs"&&typeof bibCoeursHTML==="function"&&bibCoeursView()==="etagere"?bibCoeursHTML(list):list.length?'<div class="posters">'+list.map(filmCell).join("")+'</div>':'<div class="card"><p>Aucun film ne correspond à ces filtres.</p></div>');
+    (list.length&&filmsVu==="coeurs"&&typeof bibCoeursHTML==="function"&&bibCoeursView()==="etagere"?bibCoeursHTML(list):list.length?'<div class="posters" id="fl-grid">'+(typeof lotsHTML==="function"?lotsHTML(list,filmCell)+(list.length>LOTS_N?lotsSentinel(false):""):list.map(filmCell).join(""))+'</div>':'<div class="card"><p>Aucun film ne correspond à ces filtres.</p></div>');
+  /* v113 : la suite de la liste arrive par paquets de 60 au défilement (lots.js) */
+  {const g=document.getElementById("fl-grid");if(g&&typeof lotsAttach==="function")lotsAttach(g,list,filmCell,{done:LOTS_N});}
   const fq=document.getElementById("fq");
   fq.addEventListener("input",()=>{filmsQ=fq.value;clearTimeout(G.fqT);G.fqT=setTimeout(()=>{const pos=fq.selectionStart;viewFilms();const n=document.getElementById("fq");n.focus();n.setSelectionRange(pos,pos);},300);});
   const on=(id,fn)=>document.getElementById(id).addEventListener("change",e=>{fn(e.target.value);viewFilms();});
@@ -408,7 +410,7 @@ function drawPhoto(){
   const g=G.ph,box=document.getElementById("ph");if(!box)return;
   const z=g.over?1:PH_ZOOM[g.lvl],b=g.over?0:PH_BLUR[g.lvl];
   box.innerHTML='<section class="card"><div class="row" style="justify-content:space-between"><span class="mono">Score : '+g.score+' · '+g.n+' image'+(g.n>1?"s":"")+'</span><span class="mono muted">'+(g.over?"":"Zoom "+(g.lvl+1)+" / "+PH_ZOOM.length+" · "+PH_PTS[g.lvl]+" pts · "+PH_XP[g.lvl]+" XP")+'</span></div>'+
-    '<div class="phframe"><img src="'+g.p.file+'" alt="Photogramme à deviner" style="transform-origin:'+g.ox+'% '+g.oy+'%;transform:scale('+z+');filter:blur('+b+'px)'+(g.p.tmdb?'':' grayscale(1)')+'"></div>'+
+    '<div class="phframe"><img loading="lazy" decoding="async" src="'+g.p.file+'" alt="Photogramme à deviner" style="transform-origin:'+g.ox+'% '+g.oy+'%;transform:scale('+z+');filter:blur('+b+'px)'+(g.p.tmdb?'':' grayscale(1)')+'"></div>'+
     (!g.over?'<div class="opts ph-opts">'+g.opts.map((o,i)=>'<button class="opt" data-act="ph-ans" data-i="'+i+'"><span class="k">'+"ABCDEF"[i]+'</span><span>'+esc(o)+'</span></button>').join("")+'</div>'+
       '<div class="row ph-act"><button class="btn ghost" data-act="ph-more"'+(g.lvl>=PH_MAX?" disabled":"")+'>'+(g.lvl>=PH_MAX?"Zoom minimum atteint":"Dézoomer · "+PH_PTS[g.lvl+1]+" pts, "+PH_XP[g.lvl+1]+" XP")+'</button><span class="note">Une seule réponse possible.</span></div>'
     :'<div class="reveal '+(g.won?"ok":"ko")+'"><p class="eyebrow">'+(g.won?"Bravo ! +"+g.pts+" pts":(g.pickI!=null?"Raté : ce n’était pas « "+esc(g.opts[g.pickI])+" ». C’était…":"C’était…"))+'</p><h2>'+esc(g.p.t)+'</h2><p class="mono">'+g.p.a+' · '+esc(g.p.r)+'</p>'+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+
@@ -442,7 +444,7 @@ function hashKey(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|
 function jPoster(x,big){
   const u=userImg("j-"+x.slug)||(typeof affP==="function"?affP(x.slug):null),art=artFor(null,x.t);
   return '<a class="poster'+(big?" big":"")+(u?" real":"")+'" href="#jfilm-'+x.slug+'" style="'+grad(hashKey(x.slug))+'" aria-label="'+esc(x.t)+'">'+
-    (u?'<img src="'+u+'" alt="" loading="lazy">':'<span class="po-motif">'+(art?esc(ART_LABEL[art]):"Ton journal")+'</span>')+
+    (u?'<img loading="lazy" decoding="async" src="'+u+'" alt="" loading="lazy">':'<span class="po-motif">'+(art?esc(ART_LABEL[art]):"Ton journal")+'</span>')+
     '<span class="po-t">'+esc(x.t)+'</span><span class="po-y">'+(x.a||"")+'</span></a>';
 }
 function imgCardHTML(key,hasImg){
@@ -459,7 +461,7 @@ function viewJFilm(slug){
   const rated=es.filter(e=>e.r),avg=rated.length?rated.reduce((s,e)=>s+e.r,0)/rated.length:0;
   const cin=CINEASTES.find(c=>es.some(e=>e.c&&norm(e.c).includes(norm(c.nom))));
   app().innerHTML=
-    '<section class="filmhero" style="'+grad(hashKey(slug))+'">'+(u?'<img class="fh-img" src="'+u+'" alt="">':'')+'<canvas class="fh-fx" aria-hidden="true"></canvas><div class="fh-shade"></div>'+
+    '<section class="filmhero" style="'+grad(hashKey(slug))+'">'+(u?'<img decoding="async" fetchpriority="high" class="fh-img" src="'+u+'" alt="">':'')+'<canvas class="fh-fx" aria-hidden="true"></canvas><div class="fh-shade"></div>'+
     '<div class="fh-in">'+jPoster(x,true)+'<div class="fh-txt"><span class="chip">Dans ton journal</span><h1>'+esc(x.t)+'</h1>'+(x.a?'<p class="mono">'+x.a+'</p>':'')+
     '<p class="fh-mine">'+stars(avg)+' · vu '+es.length+' fois'+(es.some(e=>e.like)?' · <span class="heart">♥</span>':'')+(es.some(e=>e.salle)?' · en salle':'')+'</p>'+
     '<div class="row"><button class="btn primary" data-act="jfilm-log" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">Noter à nouveau</button>'+watchBtn(x.t,x.a)+(DB?'<button class="mini light" data-act="jfilm-share" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">✉ Envoyer à un ami</button>':'')+

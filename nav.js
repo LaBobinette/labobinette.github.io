@@ -95,7 +95,7 @@ function mnavHTML(){
   return '<div class="mnav-top"><b>Menu</b><button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
     '<nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(m=>'<a href="'+m[1]+'"'+(cur===m[1]||(m[1]!=="#"&&cur.startsWith(m[1]))?' aria-current="page"':'')+'>'+m[0]+'</a>').join("")+'</nav>'+
-    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(a=>'<a href="'+a[1]+'">'+a[0]+'</a>').join("")+'</nav>'+
+    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(a=>{const n=a[1]==="#messages"&&typeof msgUnread==="function"&&DB&&UID?msgUnread():0;return '<a href="'+a[1]+'">'+a[0]+(n?' <span class="pill now">'+n+'</span>':"")+'</a>';}).join("")+'</nav>'+
     '<button type="button" class="mnav-theme" data-act="theme-cycle" data-v="'+th+'" style="display:block;width:100%;min-height:44px;margin-top:8px;text-align:left;padding:10px 14px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer">Thème : '+THEME_LBL[th]+'</button>';
 }
 function mnavOpen(){

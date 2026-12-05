@@ -3877,6 +3877,14 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
   body.mnav-on a#fab.fab,body.cx-on a#fab.fab,body:has(.pj-hero) a#fab.fab{display:none!important}
   .cx-btns{flex-direction:column}
   .cx-btns .btn{width:100%;min-height:48px}
+  /* v114c : connecté, l’enveloppe des messages faisait déborder l’en-tête (avatar coupé, bandeau décalé) :
+     sur téléphone, Messages passe par le menu ; un point rouge sur l’avatar signale les messages non lus */
+  header.top .msg-chip{display:none}
+  header.top .stats:has(.msg-chip.on) .me-chip{position:relative}
+  header.top .stats:has(.msg-chip.on) .me-chip::after{content:"";position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--velours,#b3263a);box-shadow:0 0 0 2px var(--bg)}
+  header.top .wrap{min-width:0}
+  header.top a.logo{min-width:0;flex-shrink:1}
+  .bnav{background:color-mix(in srgb,var(--surface) 98%,transparent)}
 }
 </style>
 

@@ -44,7 +44,11 @@ const BADGES=[
   {id:"studio-producteur",l:"Producteur",d:"Engager un premier cinéaste dans Idle Miner Ciné",t:1,c:()=>Object.keys(gv("studio","mg")||{}).length>=1},
   {id:"studio-palme",l:"Plateau palmé",d:"Porter un plateau d’Idle Miner Ciné au niveau 100",t:2,c:()=>(gv("studio","fl")||[]).some(x=>x>=100)},
   {id:"studio-nabab",l:"Nabab",d:"Atteindre l’ère du Technicolor dans Idle Miner Ciné",t:2,c:()=>gv("studio","era")>=2},
-  {id:"studio-magnat",l:"Magnat",d:"Atteindre l’ère du Numérique dans Idle Miner Ciné",t:3,c:()=>gv("studio","era")>=5}
+  {id:"studio-magnat",l:"Magnat",d:"Atteindre l’ère du Numérique dans Idle Miner Ciné",t:3,c:()=>gv("studio","era")>=5},
+  /* v112 (S34) : Bibliothèque */
+  {id:"biblio-10",l:"Collectionneur",d:"Ranger 10 disques dans ta bibliothèque",t:1,c:()=>typeof bibCount==="function"&&bibCount()>=10},
+  {id:"biblio-50",l:"Vidéothécaire",d:"Ranger 50 disques dans ta bibliothèque",t:2,c:()=>typeof bibCount==="function"&&bibCount()>=50},
+  {id:"biblio-100",l:"Cinémathèque",d:"Ranger 100 disques dans ta bibliothèque",t:3,c:()=>typeof bibCount==="function"&&bibCount()>=100}
 ];
 let badgeLock=false;
 function checkBadges(){
@@ -58,7 +62,7 @@ function checkBadges(){
   }finally{badgeLock=false;}
 }
 function badgeIcon(id){
-  const m=[[/^(premier|sans|pionnier|diplome)/,"✦"],[/^serie/,"☀"],[/^films/,"◉"],[/^(journal|plume)/,"✎"],[/^salle/,"▶"],[/^(biographe|encyclo)/,"✍"],[/^technicien/,"⚙"],[/^(voyageur|globe|tour)/,"✈"],[/^(conteur|intarissable)/,"❝"],[/^cycle/,"↻"],[/^duel/,"⚔"],[/^studio/,"◎"],[/^(chanceux|collection)/,"❖"]];
+  const m=[[/^biblio/,"◎"],[/^(premier|sans|pionnier|diplome)/,"✦"],[/^serie/,"☀"],[/^films/,"◉"],[/^(journal|plume)/,"✎"],[/^salle/,"▶"],[/^(biographe|encyclo)/,"✍"],[/^technicien/,"⚙"],[/^(voyageur|globe|tour)/,"✈"],[/^(conteur|intarissable)/,"❝"],[/^cycle/,"↻"],[/^duel/,"⚔"],[/^studio/,"◎"],[/^(chanceux|collection)/,"❖"]];
   for(const [re,ic] of m)if(re.test(id))return ic;
   return "♟";
 }
@@ -95,44 +99,65 @@ function viewBadges(){
 let ME=null,CANEDIT=false;
 /* v108 : avatars = personnages de films d’animation, classés par famille de couleur (h) pour former un dégradé ; filtre par famille AV_FIL */
 const AV_PERSOS=[
-{k:"draag",n:"Le Draag",f:"la-planete-sauvage",src:"p",h:"bleu",z:1.9,x:46,y:53},
-{k:"mima",n:"Mima",f:"perfect-blue",src:"p",h:"bleu",z:2.63,x:65,y:9},
-{k:"saoirse",n:"Saoirse",f:"le-chant-de-la-mer",src:"p",h:"bleu",z:3.11,x:50,y:11},
-{k:"fukamachi",n:"Fukamachi",f:"le-sommet-des-dieux",src:"p",h:"bleu",z:3.11,x:63,y:58},
-{k:"taki",n:"Taki",f:"your-name",src:"b",h:"bleu",z:7.09,x:23,y:8},
-{k:"mitsuha",n:"Mitsuha",f:"your-name",src:"b",h:"bleu",z:7.09,x:78,y:14},
-{k:"suzu",n:"Suzu",f:"dans-un-recoin-de-ce-monde",src:"p",h:"bleu",z:1.8,x:36,y:65},
-{k:"woody",n:"Woody",f:"toy-story",src:"p",h:"bleu",z:2.85,x:1,y:48},
-{k:"courgette",n:"Courgette",f:"ma-vie-de-courgette",src:"p",h:"bleu",z:2.28,x:52,y:98},
-{k:"roz",n:"Roz",f:"robot-sauvage",src:"p",h:"vert",z:1.27,x:42,y:31},
-{k:"totoro",n:"Totoro",f:"totoro",src:"p",h:"vert",z:2.63,x:82,y:51},
-{k:"san",n:"San",f:"mononoke",src:"p",h:"vert",z:3.11,x:23,y:37},
-{k:"garcon",n:"Le petit garçon",f:"le-garcon-et-le-monde",src:"p",h:"vert",z:2.63,x:53,y:70},
-{k:"ame",n:"Ame",f:"les-enfants-loups-ame-yuki",src:"p",h:"vert",z:4.02,x:59,y:47},
-{k:"yuki",n:"Yuki",f:"les-enfants-loups-ame-yuki",src:"p",h:"vert",z:3.8,x:37,y:43},
-{k:"seita",n:"Seita",f:"tombeau-lucioles",src:"b",h:"ocre",z:7.8,x:57,y:26},
-{k:"setsuko",n:"Setsuko",f:"tombeau-lucioles",src:"b",h:"ocre",z:8.67,x:66,y:19},
-{k:"simba",n:"Simba",f:"roi-lion",src:"p",h:"ocre",z:2.01,x:12,y:16},
-{k:"ernest",n:"Ernest",f:"ernest-et-celestine",src:"p",h:"ocre",z:2.44,x:57,y:21},
-{k:"triplette",n:"Une Triplette",f:"les-triplettes-de-belleville",src:"p",h:"ocre",z:2.63,x:99,y:20},
-{k:"marjane",n:"Marjane",f:"persepolis",src:"p",h:"ocre",z:3.8,x:56,y:23,fx:"saturate(1.1) sepia(.6) contrast(1.05)"},
-{k:"paprika",n:"Paprika",f:"paprika",src:"p",h:"rouge",z:1.32,x:49,y:34},
-{k:"naoufel",n:"Naoufel",f:"j-ai-perdu-mon-corps",src:"p",h:"rouge",z:3.11,x:73,y:61},
-{k:"kaneda",n:"Kaneda",f:"akira",src:"b",h:"rouge",z:5.2,x:49,y:7},
-{k:"karaba",n:"Karaba la sorcière",f:"kirikou-et-la-sorciere",src:"p",h:"rouge",z:1.8,x:79,y:11},
-{k:"kirikou",n:"Kirikou",f:"kirikou-et-la-sorciere",src:"p",h:"rouge",z:3.11,x:11,y:46},
-{k:"celestine",n:"Célestine",f:"ernest-et-celestine",src:"p",h:"rouge",z:3.42,x:14,y:12},
-{k:"chihiro",n:"Chihiro",f:"chihiro",src:"p",h:"rouge",z:2.01,x:49,y:45},
-{k:"kaguya",n:"Kaguya",f:"le-conte-de-la-princesse-kaguya",src:"p",h:"rose",z:2.28,x:34,y:80},
-{k:"miles",n:"Miles Morales",f:"spider-verse",src:"p",h:"rose",z:2.05,x:49,y:32},
-{k:"gwen",n:"Gwen Stacy",f:"spider-verse",src:"p",h:"rose",z:3.11,x:86,y:58},
-{k:"dog",n:"Dog",f:"mon-ami-robot",src:"p",h:"rose",z:2.85,x:38,y:60}
+{k:"draag",img:"img/av/draag.jpg",n:"Le Draag",f:"la-planete-sauvage",src:"p",h:"bleu",z:1.9,x:46,y:53},
+{k:"mima",img:"img/av/mima.jpg",n:"Mima",f:"perfect-blue",src:"p",h:"bleu",z:2.63,x:65,y:9},
+{k:"saoirse",img:"img/av/saoirse.jpg",n:"Saoirse",f:"le-chant-de-la-mer",src:"p",h:"bleu",z:3.11,x:50,y:11},
+{k:"fukamachi",img:"img/av/fukamachi.jpg",n:"Fukamachi",f:"le-sommet-des-dieux",src:"p",h:"bleu",z:3.11,x:63,y:58},
+{k:"taki",img:"img/av/taki.jpg",n:"Taki",f:"your-name",src:"b",h:"bleu",z:7.09,x:23,y:8},
+{k:"mitsuha",img:"img/av/mitsuha.jpg",n:"Mitsuha",f:"your-name",src:"b",h:"bleu",z:7.09,x:78,y:14},
+{k:"suzu",img:"img/av/suzu.jpg",n:"Suzu",f:"dans-un-recoin-de-ce-monde",src:"p",h:"bleu",z:1.8,x:36,y:65},
+{k:"woody",img:"img/av/woody.jpg",n:"Woody",f:"toy-story",src:"p",h:"bleu",z:2.85,x:1,y:48},
+{k:"courgette",img:"img/av/courgette.jpg",n:"Courgette",f:"ma-vie-de-courgette",src:"p",h:"bleu",z:2.28,x:52,y:98},
+{k:"howl",img:"img/av/howl.jpg",n:"Howl",f:"chateau-ambulant",ft:"Le Château ambulant",h:"bleu"},
+{k:"sophie",img:"img/av/sophie.jpg",n:"Sophie",f:"chateau-ambulant",ft:"Le Château ambulant",h:"bleu"},
+{k:"nausicaa",img:"img/av/nausicaa.jpg",n:"Nausicaä",f:"nausicaa",ft:"Nausicaä de la Vallée du Vent",h:"bleu"},
+{k:"marnie",img:"img/av/marnie.jpg",n:"Marnie",f:"souvenirs-de-marnie",ft:"Souvenirs de Marnie",h:"bleu"},
+{k:"jiro",img:"img/av/jiro.jpg",n:"Jiro",f:"vent-se-leve",ft:"Le vent se lève",h:"bleu"},
+{k:"sansvisage",img:"img/av/sansvisage.jpg",n:"Sans-Visage",f:"chihiro",ft:"Le Voyage de Chihiro",h:"bleu"},
+{k:"satsuki",img:"img/av/satsuki.jpg",n:"Satsuki",f:"totoro",ft:"Mon voisin Totoro",h:"bleu"},
+{k:"roz",img:"img/av/roz.jpg",n:"Roz",f:"robot-sauvage",src:"p",h:"vert",z:1.27,x:42,y:31},
+{k:"totoro",img:"img/av/totoro.jpg",n:"Totoro",f:"totoro",src:"p",h:"vert",z:2.63,x:82,y:51},
+{k:"san",img:"img/av/san.jpg",n:"San",f:"mononoke",src:"p",h:"vert",z:3.11,x:23,y:37},
+{k:"garcon",img:"img/av/garcon.jpg",n:"Le petit garçon",f:"le-garcon-et-le-monde",src:"p",h:"vert",z:2.63,x:53,y:70},
+{k:"ame",img:"img/av/ame.jpg",n:"Ame",f:"les-enfants-loups-ame-yuki",src:"p",h:"vert",z:4.02,x:59,y:47},
+{k:"yuki",img:"img/av/yuki.jpg",n:"Yuki",f:"les-enfants-loups-ame-yuki",src:"p",h:"vert",z:3.8,x:37,y:43},
+{k:"sheeta",img:"img/av/sheeta.jpg",n:"Sheeta",f:"chateau-ciel",ft:"Le Château dans le ciel",h:"vert"},
+{k:"pazu",img:"img/av/pazu.jpg",n:"Pazu",f:"chateau-ciel",ft:"Le Château dans le ciel",h:"vert"},
+{k:"arrietty",img:"img/av/arrietty.jpg",n:"Arrietty",f:"arrietty",ft:"Arrietty, le petit monde des chapardeurs",h:"vert"},
+{k:"anna",img:"img/av/anna.jpg",n:"Anna",f:"souvenirs-de-marnie",ft:"Souvenirs de Marnie",h:"vert"},
+{k:"heron",img:"img/av/heron.jpg",n:"Le Héron",f:"garcon-heron",ft:"Le Garçon et le Héron",h:"vert"},
+{k:"haku",img:"img/av/haku.jpg",n:"Haku",f:"chihiro",ft:"Le Voyage de Chihiro",h:"vert"},
+{k:"seita",img:"img/av/seita.jpg",n:"Seita",f:"tombeau-lucioles",src:"b",h:"ocre",z:7.8,x:57,y:26},
+{k:"setsuko",img:"img/av/setsuko.jpg",n:"Setsuko",f:"tombeau-lucioles",src:"b",h:"ocre",z:8.67,x:66,y:19},
+{k:"simba",img:"img/av/simba.jpg",n:"Simba",f:"roi-lion",src:"p",h:"ocre",z:2.01,x:12,y:16},
+{k:"ernest",img:"img/av/ernest.jpg",n:"Ernest",f:"ernest-et-celestine",src:"p",h:"ocre",z:2.44,x:57,y:21},
+{k:"triplette",img:"img/av/triplette.jpg",n:"Une Triplette",f:"les-triplettes-de-belleville",src:"p",h:"ocre",z:2.63,x:99,y:20},
+{k:"marjane",img:"img/av/marjane.jpg",n:"Marjane",f:"persepolis",src:"p",h:"ocre",z:3.8,x:56,y:23,fx:"saturate(1.1) sepia(.6) contrast(1.05)"},
+{k:"kiki",img:"img/av/kiki.jpg",n:"Kiki",f:"kiki",ft:"Kiki la petite sorcière",h:"ocre"},
+{k:"jiji",img:"img/av/jiji.jpg",n:"Jiji",f:"kiki",ft:"Kiki la petite sorcière",h:"ocre"},
+{k:"shizuku",img:"img/av/shizuku.jpg",n:"Shizuku",f:"si-tu-tends-oreille",ft:"Si tu tends l’oreille",h:"ocre"},
+{k:"paprika",img:"img/av/paprika.jpg",n:"Paprika",f:"paprika",src:"p",h:"rouge",z:1.32,x:49,y:34},
+{k:"naoufel",img:"img/av/naoufel.jpg",n:"Naoufel",f:"j-ai-perdu-mon-corps",src:"p",h:"rouge",z:3.11,x:73,y:61},
+{k:"kaneda",img:"img/av/kaneda.jpg",n:"Kaneda",f:"akira",src:"b",h:"rouge",z:5.2,x:49,y:7},
+{k:"karaba",img:"img/av/karaba.jpg",n:"Karaba la sorcière",f:"kirikou-et-la-sorciere",src:"p",h:"rouge",z:1.8,x:79,y:11},
+{k:"kirikou",img:"img/av/kirikou.jpg",n:"Kirikou",f:"kirikou-et-la-sorciere",src:"p",h:"rouge",z:3.11,x:11,y:46},
+{k:"celestine",img:"img/av/celestine.jpg",n:"Célestine",f:"ernest-et-celestine",src:"p",h:"rouge",z:3.42,x:14,y:12},
+{k:"chihiro",img:"img/av/chihiro.jpg",n:"Chihiro",f:"chihiro",src:"p",h:"rouge",z:2.01,x:49,y:45},
+{k:"calcifer",img:"img/av/calcifer.jpg",n:"Calcifer",f:"chateau-ambulant",ft:"Le Château ambulant",h:"rouge"},
+{k:"porco",img:"img/av/porco.jpg",n:"Porco Rosso",f:"porco-rosso",ft:"Porco Rosso",h:"rouge"},
+{k:"kaguya",img:"img/av/kaguya.jpg",n:"Kaguya",f:"le-conte-de-la-princesse-kaguya",src:"p",h:"rose",z:2.28,x:34,y:80},
+{k:"miles",img:"img/av/miles.jpg",n:"Miles Morales",f:"spider-verse",src:"p",h:"rose",z:2.05,x:49,y:32},
+{k:"gwen",img:"img/av/gwen.jpg",n:"Gwen Stacy",f:"spider-verse",src:"p",h:"rose",z:3.11,x:86,y:58},
+{k:"dog",img:"img/av/dog.jpg",n:"Dog",f:"mon-ami-robot",src:"p",h:"rose",z:2.85,x:38,y:60},
+{k:"ponyo",img:"img/av/ponyo.jpg",n:"Ponyo",f:"ponyo",ft:"Ponyo sur la falaise",h:"rose"}
 ];
 const AV_FIL={bleu:"saturate(.8) contrast(1.05)",vert:"saturate(.8) sepia(.15) contrast(1.05)",ocre:"saturate(.9) sepia(.3) contrast(1.05)",rouge:"saturate(.8) sepia(.12) hue-rotate(-6deg) contrast(1.05)",rose:"saturate(.85) sepia(.1) hue-rotate(-8deg) contrast(1.05)"};
 /* anciens avatars en prise de vue réelle retirés -> remplaçant d’animation proche (couleur ou esprit) */
 const AV_REMAP={travis:"kaneda",amelie:"celestine",leon:"ame",mia:"mima",samourai:"seita",marion:"paprika",jack:"karaba",neo:"roz",leia:"kaguya",han:"woody",luke:"taki",deckard:"draag",alex:"kaneda",ilsa:"gwen",cleo:"marjane",doinel:"garcon",ripley:"suzu",furiosa:"kirikou",dorothy:"chihiro",vito:"simba",suli:"kaguya",diouana:"karaba",jeanne:"yuki",indy:"woody"};
 const persoOf=k=>AV_PERSOS.find(p=>p.k===k)||(typeof k==="string"&&Object.prototype.hasOwnProperty.call(AV_REMAP,k)?AV_PERSOS.find(p=>p.k===AV_REMAP[k]):undefined);
 function persoStyle(p){
+  /* v112 : vraie image carrée recadrée sur le visage (img/av/<k>.jpg) ; repli = ancien recadrage d’une affiche TMDB */
+  if(p&&p.img&&/^img\/av\/[a-z0-9-]+\.jpg$/.test(p.img))return "background:#1B1E27 url('"+p.img+"') center/cover no-repeat;filter:"+(p.fx||AV_FIL[p.h]||"none");
   const u=p&&typeof TMDB!=="undefined"&&TMDB[p.f]&&TMDB[p.f][p.src];
   if(!u||/['")\s]/.test(u))return "";
   return "background:#1B1E27 url('"+u+"') no-repeat;background-size:"+Math.round(p.z*100)+"%;background-position:"+p.x+"% "+p.y+"%;filter:"+(p.fx||AV_FIL[p.h]||"none");
@@ -170,7 +195,7 @@ function avChip(){
   const nm=acctName(),L=(h,l)=>'<a href="#'+h+'">'+l+'</a>';
   return '<details class="me-menu"><summary class="me-chip" aria-label="Menu du compte : '+esc(nm)+'">'+avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name)+'<span class="me-l">'+(typeof nameHTML==="function"?nameHTML(nm,colsDone()):esc(nm))+'</span><span class="me-car" aria-hidden="true">▾</span></summary>'+
     '<nav class="me-drop" aria-label="'+esc(nm)+'">'+(typeof pubNoAcc==="function"&&pubNoAcc()?'<p class="note" style="margin:0;padding:8px 12px;max-width:240px;text-transform:none;letter-spacing:0">'+PUB_NOACC+'</p><hr>':"")+(typeof BACKEND!=="undefined"&&BACKEND.canSignIn()&&!BACKEND.shared()?'<button type="button" class="btn primary" style="margin:8px 12px" data-act="be-signin">Se connecter avec Google</button><hr>':"")+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
-    '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("bibliotheque","Ma bibliothèque")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+'</nav></details>';
+    '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("bibliotheque","Ma bibliothèque")+L("bo","Bandes originales")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+'</nav></details>';
 }
 document.addEventListener("click",e=>{document.querySelectorAll("details.me-menu[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".me-drop a"))d.removeAttribute("open");});});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.me-menu[open]").forEach(d=>{d.removeAttribute("open");const su=d.querySelector("summary");if(su)su.focus();});});
@@ -188,7 +213,7 @@ function avatarSection(){
     (!can?'<button class="avopt" data-act="av-pick"><span class="av av-m av-ic av-add" aria-hidden="true">+</span><span>'+(av.k==="photo"?"Changer de photo":"Choisir une photo")+'</span></button>':'')+
     (can?(okId(av.id)?'<button class="avopt'+(av.k==="asset"?" on":"")+'" data-act="av-asset">'+avHTML({k:"asset",id:av.id},null,"av-m")+'<span>Ma photo</span></button>':'')+
       '<button class="avopt" data-act="av-pick"><span class="av av-m av-ic av-add" aria-hidden="true">+</span><span>'+(okId(av.id)?"Changer de photo":"Envoyer une photo")+'</span></button>':'')+
-    '</div><p class="note">Ou un personnage de film :</p><div class="avglyphs">'+AV_PERSOS.filter(p=>persoStyle(p)).map(p=>{const fm=(typeof FILMS!=="undefined"&&FILMS.find(f=>f.id===p.f))||null,lb=p.n+(fm?" (« "+fm.t+" »)":"");return '<button class="avg avp'+(pc&&pc.k===p.k?" on":"")+'" data-act="av-perso" data-p="'+p.k+'" style="'+esc(persoStyle(p))+'" aria-pressed="'+!!(pc&&pc.k===p.k)+'" aria-label="'+esc(lb)+'" title="'+esc(lb)+'"></button>';}).join("")+'</div><p class="note">Images : TMDB</p>'+
+    '</div><p class="note">Ou un personnage de film :</p><div class="avglyphs">'+AV_PERSOS.filter(p=>persoStyle(p)).map(p=>{const fm=(typeof FILMS!=="undefined"&&FILMS.find(f=>f.id===p.f))||null,lb=p.n+(fm?" (« "+fm.t+" »)":p.ft?" (« "+p.ft+" »)":"");return '<button class="avg avp'+(pc&&pc.k===p.k?" on":"")+'" data-act="av-perso" data-p="'+p.k+'" style="'+esc(persoStyle(p))+'" aria-pressed="'+!!(pc&&pc.k===p.k)+'" aria-label="'+esc(lb)+'" title="'+esc(lb)+'"></button>';}).join("")+'</div><p class="note">Images : TMDB</p>'+
     ('<input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" class="sr" tabindex="-1">')+
     '<p class="note" id="av-msg">'+(can?'Pour reprendre ta photo Letterboxd : ouvre ton profil Letterboxd, enregistre ta photo sur ton appareil (appui long sur mobile), puis envoie-la ici. Tu pourras la recadrer avant l’envoi.':'Ta photo reste sur cet appareil (réduite à 256 px). Tes amis verront ton icône ou la silhouette tant que le partage en ligne n’est pas activé.')+'</p></section>';
 }

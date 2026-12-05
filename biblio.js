@@ -3,10 +3,14 @@
    Photos de pochette perso : localStorage "bobine-biblio-photos" (cet appareil seulement). */
 const BIBST={f:{q:"",fmt:"",sp:"",real:"",dec:""},sort:"titre",form:null,ph:null,noClick:0};
 const BIB_FMT={dvd:"DVD",bd:"Blu-ray","4k":"4K UHD","4k+bd":"4K UHD + Blu-ray",vhs:"VHS",affiche:"Affiche"};
-const BIB_FMT_SHORT={dvd:"DVD",bd:"BD","4k":"4K","4k+bd":"4K+BD",vhs:"VHS",affiche:""};
+const BIB_FMT_SHORT={dvd:"DVD",bd:"Blu-ray","4k":"4K UHD","4k+bd":"4K+BD",vhs:"VHS",affiche:""};
+/* support : définition du format (valable pour le support, pas pour une édition précise) */
+const BIB_SUP={dvd:"DVD-Video · définition standard",bd:"Blu-ray · haute définition 1080p","4k":"Ultra HD · 2160p, HDR","4k+bd":"Ultra HD 2160p + Blu-ray 1080p",vhs:"Cassette VHS · analogique"};
 const BIB_BAND={dvd:"DVD",bd:"Blu-ray","4k":"4K ULTRA HD","4k+bd":"4K ULTRA HD + Blu-ray",vhs:"VHS"};
 const BIB_ED={standard:"Standard",collector:"Collector",steelbook:"Steelbook",coffret:"Coffret",limitee:"Édition limitée",criterion:"Criterion",autre:"Autre"};
-const BIB_AR={dvd:0.72,bd:0.76,"4k":0.76,"4k+bd":0.76,vhs:0.667,affiche:0.667};
+/* proportions réelles des boîtiers : DVD 135 x 190 mm, Blu-ray / 4K 135 x 171 mm, VHS 105 x 188 mm */
+const BIB_AR={dvd:0.71,bd:0.79,"4k":0.79,"4k+bd":0.79,vhs:0.56,affiche:0.667};
+const BIB_GAL={};  /* galeries d'images TMDB par tm, via le relais : {p:[],b:[]} ou false */
 const BIB_EDS=[["Standard DVD","dvd","standard"],["Blu-ray","bd","standard"],["4K UHD","4k","standard"],["Steelbook","bd","steelbook"],["Collector","bd","collector"],["Coffret","dvd","coffret"],["VHS","vhs","standard"],["Autre","dvd","autre"]];
 const BIB_PH_KEY="bobine-biblio-photos",BIB_VIEW_KEY="bobine-bib-view",BIB_CVIEW_KEY="bobine-coeurs-view";
 const BIB_REG={};let BIB_N=0;
@@ -23,21 +27,48 @@ function bibPhotos(){if(BIBST.ph)return BIBST.ph;let o={};try{o=JSON.parse(bibLS
 function bibPhotoOk(d){return typeof d==="string"&&d.length<130000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d);}
 function bibPhotoSave(id,d){const o=bibPhotos();if(d)o[id]=d;else delete o[id];return bibLSset(BIB_PH_KEY,JSON.stringify(o));}
 function bibUrlOk(u){return typeof u==="string"&&!!u&&!/["'()\s\\<>]/.test(u)&&(u.charAt(0)==="/"||/^https?:/.test(u)||/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u));}
-function bibPoster(x){
+/* id TMDB du disque : celui enregistré, sinon celui de la fiche du site */
+function bibTm(x){
+  let tm=+x.tm||0;
+  try{if(!tm&&x.fid&&typeof TMDB!=="undefined"&&TMDB[x.fid])tm=+TMDB[x.fid].id||0;}catch(e){}
+  return tm;
+}
+/* affiche : fiche du site, sinon affiche TMDB du catalogue (par tm), sinon image du classement / du journal */
+function bibPoster(x,taille){
   let u=null;
-  try{if(x.fid&&typeof posterImg==="function")u=posterImg(x.fid);if(!u&&typeof rkImg==="function")u=rkImg(x);}catch(e){}
+  try{
+    if(x.fid&&typeof posterImg==="function")u=posterImg(x.fid);
+    if(!u&&typeof tmPoster==="function"){const tm=bibTm(x);if(tm)u=tmPoster(tm,taille||342);}
+    if(!u&&typeof rkImg==="function")u=rkImg(x);
+  }catch(e){}
   return bibUrlOk(u)?u:null;
 }
 function bibWide(x){
   let u=null;
-  try{if(x.fid&&typeof TMDB!=="undefined"&&TMDB[x.fid]&&TMDB[x.fid].b)u=TMDB[x.fid].b;if(!u&&typeof rkBack==="function")u=rkBack(x);}catch(e){}
+  try{
+    if(x.fid&&typeof TMDB!=="undefined"&&TMDB[x.fid]&&TMDB[x.fid].b)u=TMDB[x.fid].b;
+    if(!u){const g=BIB_GAL[bibTm(x)];if(g&&g.b&&g.b[0])u="https://image.tmdb.org/t/p/w780"+g.b[0];}
+    if(!u&&typeof rkBack==="function")u=rkBack(x);
+  }catch(e){}
   return bibUrlOk(u)?u:null;
 }
 function bibFront(x){
   const k=x.cv&&x.cv.k;
   if(k==="photo"){const d=x.pend||(x.id&&bibPhotos()[x.id]);if(bibPhotoOk(d))return d;}
+  if(k==="tm"&&typeof catImg==="function"){const u=catImg(x.cv.p,342);if(bibUrlOk(u))return u;}
   if(k==="b")return bibWide(x)||bibPoster(x);
   return bibPoster(x)||bibWide(x);
+}
+/* galerie des affiches et fonds TMDB d'un film, par le relais (absent sur claude.ai : renvoie false) */
+function bibGal(tm,cb){
+  tm=+tm;if(!tm||typeof RELAIS_URL==="undefined"||!RELAIS_URL){cb(false);return;}
+  if(tm in BIB_GAL){if(BIB_GAL[tm]===null)BIB_GAL["w"+tm]=(BIB_GAL["w"+tm]||[]).concat(cb);else cb(BIB_GAL[tm]);return;}
+  BIB_GAL[tm]=null;BIB_GAL["w"+tm]=[cb];
+  fetch(RELAIS_URL+"/tmdb/affiches/"+tm).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+    const ok=j&&j.ok&&Array.isArray(j.p);
+    BIB_GAL[tm]=ok?{p:j.p.filter(p=>typeof catPhotoOk==="function"?catPhotoOk(p):true).slice(0,60),b:(Array.isArray(j.b)?j.b:[]).filter(p=>typeof catPhotoOk==="function"?catPhotoOk(p):true).slice(0,12)}:false;
+    const w=BIB_GAL["w"+tm]||[];delete BIB_GAL["w"+tm];w.forEach(f=>{try{f(BIB_GAL[tm]);}catch(e){}});
+  });
 }
 function bibAr(fmt,ed){return ed==="coffret"?0.70:(BIB_AR[fmt]||0.72);}
 function bibDec(x){return x.a?Math.floor(x.a/10)*10:"";}
@@ -49,24 +80,24 @@ function bibCover(x,o){
   const tag=({collector:"Collector",limitee:"Édition limitée",criterion:"Criterion",coffret:"Coffret"})[ed]||"";
   const k=(typeof hashKey==="function"&&typeof grad==="function")?grad(hashKey(norm(x.t)||"film")):"";
   return '<span class="bib-cov f-'+fmt.replace("+","p")+' e-'+ed+(aff?' aff':'')+(o&&o.cls?' '+o.cls:'')+'" style="--ar:'+bibAr(fmt,ed)+';'+k+'">'+
-    (band?'<span class="bib-cov-band">'+esc(band)+'</span>':'')+
-    '<span class="bib-cov-art">'+(im?'<img src="'+esc(im)+'" alt="" draggable="false"'+(o&&o.lazy?' loading="lazy"':'')+'>':'<span class="bib-cov-ph"><b>'+esc(x.t)+'</b><i>'+(x.a||"")+'</i></span>')+'</span>'+
+    (band?'<span class="bib-cov-band">'+(fmt==="4k+bd"?'<b>4K ULTRA HD</b><i>+ Blu-ray</i>':'<b>'+esc(band)+'</b>')+'</span>':'')+
+    '<span class="bib-cov-art"><span class="bib-cov-ph"><b>'+esc(x.t)+'</b><i>'+(x.a||"")+'</i></span>'+(im?'<img src="'+esc(im)+'" alt="" draggable="false"'+(o&&o.lazy?' loading="lazy"':'')+' onerror="this.remove()">':'')+'</span>'+
     (tag&&!(o&&o.small)?'<span class="bib-cov-tag">'+esc(tag)+'</span>':'')+'<span class="bib-cov-gloss"></span></span>';
 }
 function bibSpine(x,sid,i,sel){
   const hs=bibHash((x.fid||"")+"|"+x.t),fmt=x.fmt||"affiche",ed=x.ed||"standard";
-  const base={dvd:30,bd:27,"4k":27,"4k+bd":30,vhs:38,affiche:30}[fmt]||30,w=base+(ed==="coffret"?16:0)+(hs%7)-3;
-  const hh=({dvd:1,bd:0.9,"4k":0.9,"4k+bd":0.92,vhs:0.96,affiche:1})[fmt]-((hs>>5)%5)*0.01;
+  const base={dvd:30,bd:25,"4k":25,"4k+bd":30,vhs:46,affiche:30}[fmt]||30,w=base+(ed==="coffret"?16:0)+(hs%5)-2;
+  const hh=({dvd:1,bd:0.9,"4k":0.9,"4k+bd":0.92,vhs:0.99,affiche:1})[fmt]-((hs>>5)%3)*0.005;
   const hue=hs%360,sat=fmt==="affiche"?34:36+(hs>>9)%18,lum=24+(hs>>13)%8;
   const lab=x.t+(BIB_FMT[fmt]&&fmt!=="affiche"?", "+BIB_FMT[fmt]:"")+(x.a?", "+x.a:"");
   return '<button type="button" class="bib-sp f-'+fmt.replace("+","p")+' e-'+ed+(sel?' sel':'')+'" data-act="bib-open" data-sid="'+sid+'" data-id="'+esc(x.id)+'" data-dec="'+bibDec(x)+'" aria-label="'+esc(lab)+'" aria-expanded="false" tabindex="'+(i===0?0:-1)+'" style="--w:'+w+'px;--hh:'+hh.toFixed(2)+';--c:hsl('+hue+','+sat+'%,'+lum+'%)">'+
-    (BIB_FMT_SHORT[fmt]?'<span class="bib-sp-logo" aria-hidden="true">'+esc(BIB_FMT_SHORT[fmt])+'</span>':'<span class="bib-sp-logo" aria-hidden="true">♥</span>')+
+    (BIB_FMT_SHORT[fmt]?'<span class="bib-sp-logo" aria-hidden="true">'+(fmt==="bd"?'<span class="v">Blu-ray</span>':fmt==="4k"?'4K<small>UHD</small>':fmt==="4k+bd"?'4K<small>+BD</small>':esc(BIB_FMT_SHORT[fmt]))+'</span>':'<span class="bib-sp-logo" aria-hidden="true">♥</span>')+
     '<span class="bib-sp-t" aria-hidden="true">'+esc(x.t)+'</span><span class="bib-sp-y" aria-hidden="true">'+(x.a?String(x.a).slice(-2):"")+'</span>'+
     '<span class="bib-sp-tip" aria-hidden="true">'+esc(x.t)+(x.a?" · "+x.a:"")+'</span></button>';
 }
 function bibDiscHTML(x,second){
-  const fmt=second?"bd":(x.fmt==="4k+bd"?"4k":x.fmt),im=bibPoster(x);
-  return '<span class="bib-disc d-'+fmt.replace("+","p")+(second?' second':'')+'" aria-hidden="true"><span class="bib-disc-lab">'+(im?'<img src="'+esc(im)+'" alt="" draggable="false">':'')+'</span><span class="bib-disc-hole"></span></span>';
+  const fmt=second?"bd":(x.fmt==="4k+bd"?"4k":x.fmt),im=bibPoster(x,185);
+  return '<span class="bib-disc d-'+fmt.replace("+","p")+(second?' second':'')+'" aria-hidden="true"><span class="bib-disc-lab">'+(im?'<img src="'+esc(im)+'" alt="" draggable="false" onerror="this.remove()">':'')+'</span><span class="bib-disc-hub"></span><span class="bib-disc-hole"></span></span>';
 }
 function bibBars(h){
   let s=h||1,x=4,r="";
@@ -74,14 +105,29 @@ function bibBars(h){
   return '<svg class="bib-bars" viewBox="0 0 96 36" aria-hidden="true" focusable="false"><rect width="96" height="36" fill="#fff"/><g fill="#111">'+r+'</g></svg>';
 }
 function bibBackHTML(x,coeur){
-  const f=x.fid&&typeof filmById==="function"?filmById(x.fid):null,wide=bibWide(x),sum=f&&f.i&&f.i[0]?plain(f.i[0]):"";
+  const f=x.fid&&typeof filmById==="function"?filmById(x.fid):null,wide=bibWide(x);
+  let sum=f&&f.i&&f.i[0]?plain(f.i[0]):"";
+  if(!sum&&typeof catFilm==="function"){const c=catFilm(bibTm(x));if(c){if(typeof catFull==="function")catFull(c);sum=c.ov||"";}}
   const h=bibHash((x.fid||"")+x.t),code=String(h).padStart(10,"0").slice(0,10)+String(bibHash(x.t+"b")).slice(0,3);
-  const row=(k,v)=>v?'<span class="bib-bk-r"><b>'+k+'</b> '+esc(v)+'</span>':'';
-  return '<span class="bib-bk">'+(wide?'<img class="bib-bk-bg" src="'+esc(wide)+'" alt="" draggable="false">':'')+'<span class="bib-bk-shade"></span><span class="bib-bk-in">'+
+  const fmt=x.fmt||"dvd",ed=x.ed||"standard",band=(coeur||ed==="steelbook")?"":(BIB_BAND[fmt]||"");
+  const row=(k,v)=>v?'<span class="bib-bk-r"><b>'+k+'</b><span>'+esc(v)+'</span></span>':'';
+  const stills=wide?'<img src="'+esc(wide)+'" alt="" draggable="false" onerror="this.remove()">':'';
+  return '<span class="bib-bk'+(coeur?' aff':' f-'+fmt.replace("+","p")+' e-'+ed)+'">'+(wide?'<img class="bib-bk-bg" src="'+esc(wide)+'" alt="" draggable="false" onerror="this.remove()">':'')+'<span class="bib-bk-shade"></span>'+
+    (band?'<span class="bib-bk-band">'+(fmt==="4k+bd"?'<b>4K ULTRA HD</b><i>+ Blu-ray</i>':'<b>'+esc(band)+'</b>')+'</span>':'')+'<span class="bib-bk-in">'+
     '<span class="bib-bk-t">'+esc(x.t)+'</span><span class="bib-bk-s">'+(x.a||"")+(x.r?' · '+esc(x.r):'')+'</span>'+
     (sum?'<span class="bib-bk-sum">'+esc(sum)+'</span>':'')+
-    (coeur?'':row("Format",BIB_FMT[x.fmt]||"")+row("Région",x.reg)+row("Langues",x.lang)+row("Bonus",x.bonus))+
-    '<span class="bib-bk-code">'+bibBars(h)+'<span class="bib-bk-n">'+code+'</span></span></span></span>';
+    '<span class="bib-bk-stills" data-tm="'+bibTm(x)+'">'+stills+'</span>'+
+    (coeur?'':'<span class="bib-bk-tech">'+row("Support",BIB_SUP[fmt]||"")+row("Langues",x.lang)+row("Zone",x.reg)+row("Bonus",x.bonus)+'</span>')+
+    '<span class="bib-bk-foot"><span class="bib-bk-mt">Boîtier recréé · affiche TMDB<br>Visuel non officiel</span><span class="bib-bk-code">'+bibBars(h)+'<span class="bib-bk-n">'+code+'</span></span></span></span></span>';
+}
+/* trois images du film (fonds TMDB via le relais), remplies après l'ouverture de la pochette */
+function bibStillsFill(root){
+  const el=root.querySelector(".bib-bk-stills"),tm=el&&+el.dataset.tm;if(!tm)return;
+  bibGal(tm,g=>{
+    if(!g||!g.b||!g.b.length||!root.isConnected)return;
+    const e2=root.querySelector(".bib-bk-stills");if(!e2||+e2.dataset.tm!==tm)return;
+    e2.innerHTML=g.b.slice(0,3).map(p=>'<img src="https://image.tmdb.org/t/p/w300'+p+'" alt="" draggable="false" loading="lazy" onerror="this.remove()">').join("");
+  });
 }
 
 /* ---------- état dans le journal ---------- */
@@ -116,20 +162,34 @@ function bibShelfHTML(items,o){
   }
   return h+'</div>';
 }
+/* résumé lisible dans le panneau d'infos (le verso du boîtier est en petit) */
+function bibSynHTML(x){
+  let s="";
+  try{const f=x.fid&&filmById(x.fid);s=f&&f.i&&f.i[0]?plain(f.i[0]):"";
+    if(!s&&typeof catFilm==="function"){const c=catFilm(bibTm(x));if(c){if(typeof catFull==="function")catFull(c);s=c.ov||"";}}}catch(e){}
+  if(!s&&!x.fid&&typeof catDetails==="function"&&!CAT.pd&&bibTm(x))catDetails(()=>{
+    const p=document.querySelector(".bib-info .bib-sub");
+    if(p&&!document.querySelector(".bib-syn")){const h=bibSynHTML(x);if(h)p.insertAdjacentHTML("afterend",h);}
+    const sc=document.querySelector(".bib-scene .bib-bk-sum");
+    if(!sc){const t=document.querySelector(".bib-bk-s");const c=catFilm(bibTm(x));if(t&&c&&c.ov)t.insertAdjacentHTML("afterend",'<span class="bib-bk-sum">'+esc(c.ov)+'</span>');}
+  });
+  return s?'<p class="bib-syn">'+esc(s)+'</p>':'';
+}
 function bibSceneHTML(x,mode){
   const coeur=mode==="coeur",fmt=x.fmt||"dvd",js=bibJState(x);
   const dl=[],row=(k,v)=>{if(v)dl.push('<div><dt>'+k+'</dt><dd>'+v+'</dd></div>');};
   if(coeur){row("Ma note",typeof stars==="function"&&x.note?stars(Math.round(x.note*2)/2):"");}
-  else{row("Édition",esc(BIB_ED[x.ed]||""));row("Format",esc(BIB_FMT[fmt]||""));row("Région",esc(x.reg));row("Langues",esc(x.lang));row("Bonus",esc(x.bonus));row("Acheté le",x.achat?esc(frDate(x.achat)):"");row("Note perso",esc(x.note));}
+  else{row("Édition",esc(BIB_ED[x.ed]||""));row("Format",esc(BIB_FMT[fmt]||""));row("Région",esc(x.reg));row("Langues",esc(x.lang));row("Bonus",esc(x.bonus));row("Code-barres",esc(x.ean||""));row("Acheté le",x.achat?esc(frDate(x.achat)):"");row("Note perso",esc(x.note));}
   let link="";
   if(x.fid)link='<a class="btn ghost" href="#film-'+esc(x.fid)+'">Fiche du film</a>';
   else if(coeur&&typeof jslug==="function")link='<a class="btn ghost" href="#jfilm-'+esc(jslug(x.t,x.a))+'">Fiche du film</a>';
+  else if(x.tm&&typeof viewTm==="function")link='<a class="btn ghost" href="#tm-'+(+x.tm)+'">Fiche du film</a>';
   else if(x.tm)link='<a class="btn ghost" href="https://www.themoviedb.org/movie/'+(+x.tm)+'" target="_blank" rel="noopener">Fiche TMDB ↗</a>';
   const state=coeur?'<p class="bib-state">Vu · coup de cœur ♥</p>':(js.known?'<p class="bib-state">'+(js.seen?'Vu ✓':js.watch?'Pas encore vu · dans ta liste À voir':'Pas encore vu')+'</p>':'');
   const watchBtn=(!coeur&&js.known&&!js.seen&&!js.watch)?'<button type="button" class="btn ghost" data-act="bib-watch" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">À voir</button>':'';
   const disc=coeur?'':(fmt==="vhs"?'<span class="bib-tape" aria-hidden="true"><i></i><i></i></span>':bibDiscHTML(x,false)+(fmt==="4k+bd"?bibDiscHTML(x,true):''));
   return '<div class="bib-sc-in"><div class="bib-info"><button type="button" class="bib-x" data-act="bib-close" aria-label="Fermer la pochette">✕</button>'+
-    '<h2 class="bib-h">'+esc(x.t)+'</h2><p class="bib-sub">'+(x.a||"")+(x.r?(x.a?' · ':'')+esc(x.r):'')+'</p>'+
+    '<h2 class="bib-h">'+esc(x.t)+'</h2><p class="bib-sub">'+(x.a||"")+(x.r?(x.a?' · ':'')+esc(x.r):'')+'</p>'+bibSynHTML(x)+
     (dl.length?'<dl class="bib-dl">'+dl.join("")+'</dl>':'')+state+
     (x.cv&&x.cv.k==="photo"?'<p class="note">La photo reste sur cet appareil.</p>':'')+
     '<div class="bib-acts"><button type="button" class="btn primary" data-act="bib-flip" aria-pressed="false">Retourner</button>'+link+watchBtn+
@@ -143,6 +203,7 @@ function bibSceneOpen(root,id,opener){
   if(opener&&opener.classList.contains("bib-sp")){opener.classList.add("sel");opener.setAttribute("aria-expanded","true");}
   root.dataset.sel=id;root._op=opener||null;
   sc.innerHTML=bibSceneHTML(x,reg.mode);sc.hidden=false;sc.classList.remove("in","out","flip");
+  bibStillsFill(sc);
   void sc.offsetWidth;
   const red=bibReduced();
   requestAnimationFrame(()=>{sc.classList.add("in");});
@@ -236,7 +297,7 @@ function bibEmptyHTML(){
 function bibFiltered(all){
   const F=BIBST.f,q=norm(F.q);
   const l=all.filter(x=>{
-    if(q&&!fuzzy((x.t||"")+" "+(x.r||""),q))return false;
+    if(q&&!fuzzy((x.t||"")+" "+(x.r||""),q)&&!(x.ean&&/^\d{4,}$/.test(q)&&x.ean.includes(q)))return false;
     if(F.fmt&&!(x.fmt===F.fmt||(x.fmt==="4k+bd"&&(F.fmt==="4k"||F.fmt==="bd"))))return false;
     if(F.sp==="limitee"&&!(x.ed==="limitee"||x.ed==="collector"))return false;
     if(F.sp==="steelbook"&&x.ed!=="steelbook")return false;
@@ -259,6 +320,8 @@ function bibDrawRes(){
 function viewBiblio(){
   setTab("journal");
   const all=bibAll(),n=all.length;
+  /* affiches des films hors base : le catalogue se charge, puis on redessine si aucune pochette n'est ouverte */
+  if(typeof catLoad==="function"&&!CAT.l&&all.some(x=>!x.fid&&x.tm))catLoad(()=>{if(/^#bibliotheque$/.test(location.hash)&&!document.querySelector(".bib-shelf[data-sel]"))viewBiblio();});
   const head=pageHead("Collection","Ma bibliothèque",n?n+" disque"+(n>1?"s":"")+" rangé"+(n>1?"s":"")+" sur l’étagère.":"DVD, Blu-ray, 4K et VHS.");
   if(!n){app().innerHTML=head+bibEmptyHTML();return;}
   const F=BIBST.f,opt=(v,l,c)=>'<option value="'+esc(String(v))+'"'+(String(c)===String(v)?" selected":"")+'>'+esc(l)+'</option>';
@@ -274,7 +337,7 @@ function viewBiblio(){
     '<div class="formrow"><label for="bib-r">Réalisateur</label><select id="bib-r" data-bibsel="real">'+opt("","Tous",F.real)+reals.map(r=>opt(r,r,F.real)).join("")+'</select></div>'+
     '<div class="formrow"><label for="bib-d">Décennie</label><select id="bib-d" data-bibsel="dec">'+opt("","Toutes",F.dec)+decs.map(d=>opt(d,"Années "+d,F.dec)).join("")+'</select></div>'+
     '<div class="formrow"><label for="bib-s">Trier</label><select id="bib-s" data-bibsel="sort">'+opt("titre","Titre",BIBST.sort)+opt("ajout","Date d’ajout",BIBST.sort)+opt("real","Réalisateur",BIBST.sort)+opt("annee","Année",BIBST.sort)+'</select></div></div>'+
-    '</details>';
+    '</details>'+bibStatsHTML(all);
   bibDrawRes();
 }
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("bib-tiroir"))sessionStorage.setItem("bobine-bib-tiroir",d.open?"1":"0");},true);
@@ -321,6 +384,7 @@ ACTS["bib-unpick"]=()=>{const f=BIBST.form;if(!f)return;f.pick=null;f.res=null;b
 ACTS["bib-ed"]=el=>{const f=BIBST.form;if(!f)return;f.fmt=el.dataset.fmt;f.ed=el.dataset.ed;bibFormRefresh();};
 ACTS["bib-cv-set"]=el=>{
   const f=BIBST.form;if(!f)return;const k=el.dataset.k;
+  if(k==="tm")return;
   if(k==="photo"&&!f.pend&&!(f.id&&bibPhotoOk(bibPhotos()[f.id]))){const i=document.getElementById("bibf-file");if(i)i.click();return;}
   f.cv={k:k};bibFormRefresh();
 };
@@ -363,12 +427,12 @@ function bibFx(f){return {id:f.id||"",fid:f.pick.fid,t:f.pick.t,a:f.pick.a,r:f.p
 function bibFormInit(id){
   const key=location.hash;
   if(BIBST.form&&BIBST.form.key===key)return BIBST.form;
-  const f={key:key,id:id||null,pick:null,q:"",res:null,fmt:"bd",ed:"standard",reg:"",lang:"",bonus:"",achat:"",note:"",cv:{k:"p"},pend:null,confirm:false,msg:""};
+  const f={key:key,id:id||null,pick:null,q:"",res:null,fmt:"bd",ed:"standard",reg:"",ean:"",lang:"",bonus:"",achat:"",note:"",cv:{k:"p"},pend:null,confirm:false,msg:""};
   if(id){
     const x=bibEnsure().d[id];
     if(!x||x.del){location.hash="bibliotheque";return null;}
     f.pick={fid:x.fid||"",t:x.t,a:x.a||null,r:x.r||"",tm:x.tm||0};
-    ["fmt","ed","reg","lang","bonus","achat","note"].forEach(k=>{f[k]=x[k]||f[k];});f.cv=x.cv&&x.cv.k?{k:x.cv.k}:{k:"p"};f.q=x.t;
+    ["fmt","ed","reg","ean","lang","bonus","achat","note"].forEach(k=>{f[k]=x[k]||f[k];});f.cv=x.cv&&x.cv.k?{k:x.cv.k,p:x.cv.p}:{k:"p"};f.q=x.t;
   }
   BIBST.form=f;return f;
 }
@@ -394,12 +458,17 @@ function viewBibForm(id){
       '<p class="note">Visuels recréés à partir de l’affiche (TMDB) : les jaquettes réelles ne sont pas diffusables. Tu peux photographier la tienne.</p></section>';
     const hasPh=!!f.pend||(edit&&bibPhotoOk(bibPhotos()[f.id]));
     const cvs=[["p","Affiche"],["b","Image large"],["photo",hasPh?"Ma photo":"Ma photo (à ajouter)"]];
+    const tmId=bibTm(f.pick);
     h+='<section class="card"><p class="eyebrow">3 · La pochette</p><div class="bib-eds" role="group" aria-label="Choix de la pochette">'+
+      (f.cv.k==="tm"?'<button type="button" class="bib-ed" data-act="bib-cv-set" data-k="tm" aria-pressed="true"><span class="bib-cell">'+bibCover(Object.assign(bibFx(f),{cv:f.cv}),{small:true})+'</span><span class="bib-ed-l">Affiche choisie</span></button>':'')+
       cvs.map(c=>{const ph=c[0]==="photo"&&!hasPh;return '<button type="button" class="bib-ed" data-act="bib-cv-set" data-k="'+c[0]+'" aria-pressed="'+(f.cv.k===c[0])+'"><span class="bib-cell">'+(ph?'<span class="bib-ph-add">＋<br>Photo</span>':bibCover(Object.assign(bibFx(f),{cv:{k:c[0]}}),{small:true}))+'</span><span class="bib-ed-l">'+esc(c[1])+'</span></button>';}).join("")+'</div>'+
-      '<div class="row"><button type="button" class="mini" data-act="bib-photo">'+(hasPh?"Changer la photo":"Photographier ou importer ma jaquette")+'</button></div>'+
+      '<div class="row"><button type="button" class="mini" data-act="bib-photo">'+(hasPh?"Changer la photo":"Photographier ou importer ma jaquette")+'</button>'+
+      '<a class="mini" href="https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=FR&quicksearch_keyword='+encodeURIComponent(f.pick.t)+'&section=bluraymovies" target="_blank" rel="noopener">Voir les éditions sur Blu-ray.com ↗</a></div>'+
+      '<div id="bibf-gal" class="bib-gal" data-tm="'+tmId+'" hidden></div>'+
       '<input type="file" id="bibf-file" accept="image/*" hidden><p class="note">La photo reste sur cet appareil.</p>'+(f.msg?'<p class="note" role="alert">'+esc(f.msg)+'</p>':'')+'</section>';
     h+='<section class="card"><p class="eyebrow">4 · La fiche</p><div class="formgrid bib-fiche">'+
       '<div class="formrow"><label for="bibf-reg">Région</label><input id="bibf-reg" data-bibf="reg" maxlength="40" value="'+esc(f.reg)+'" placeholder="B, 2, zone libre…"></div>'+
+      '<div class="formrow"><label for="bibf-ean">Code-barres</label><div class="bib-ean"><input id="bibf-ean" data-bibf="ean" inputmode="numeric" maxlength="14" value="'+esc(f.ean||"")+'" placeholder="EAN, 13 chiffres">'+("BarcodeDetector" in window&&navigator.mediaDevices?'<button type="button" class="btn ghost" data-act="bib-scan">Scanner</button>':'')+'</div></div>'+
       '<div class="formrow wide"><label for="bibf-lang">Langues et sous-titres</label><input id="bibf-lang" data-bibf="lang" maxlength="200" value="'+esc(f.lang)+'" placeholder="VF, VO, sous-titres français…"></div>'+
       '<div class="formrow wide"><label for="bibf-bonus">Bonus</label><input id="bibf-bonus" data-bibf="bonus" maxlength="600" value="'+esc(f.bonus)+'" placeholder="Commentaire audio, making of…"></div>'+
       '<div class="formrow"><label for="bibf-achat">Date d’achat</label><input id="bibf-achat" type="date" data-bibf="achat" value="'+esc(f.achat)+'"></div>'+
@@ -409,6 +478,28 @@ function viewBibForm(id){
   }
   app().innerHTML=h+'</div>';
   if(!f.pick)bibDrawSearch();
+  else{
+    bibGalDraw(f);
+    if(typeof catLoad==="function"&&!CAT.l)catLoad(()=>{const a=document.activeElement;if(/^#bibliotheque-(ajout|modif)/.test(location.hash)&&BIBST.form===f&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))bibFormRefresh();});
+  }
+}
+/* galerie des affiches TMDB du film (relais) : françaises d'abord, puis internationales ; cachée si le relais ne répond pas */
+function bibGalDraw(f){
+  const box=document.getElementById("bibf-gal"),tm=box&&+box.dataset.tm;if(!tm)return;
+  bibGal(tm,g=>{
+    const b=document.getElementById("bibf-gal");if(!b||+b.dataset.tm!==tm||!g||!g.p.length)return;
+    b.hidden=false;
+    b.innerHTML='<p class="note">'+g.p.length+' affiche'+(g.p.length>1?'s':'')+' TMDB pour ce film (françaises d’abord) :</p><div class="bib-gal-g" role="group" aria-label="Toutes les affiches du film">'+
+      g.p.map((p,i)=>'<button type="button" class="bib-gal-i" data-act="bib-cv-tm" data-p="'+esc(p)+'" aria-pressed="'+(f.cv.k==="tm"&&f.cv.p===p)+'" aria-label="Affiche '+(i+1)+'"><img src="https://image.tmdb.org/t/p/w185'+esc(p)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>').join("")+'</div>';
+  });
+}
+ACTS["bib-cv-tm"]=el=>{const f=BIBST.form;if(!f)return;const p=el.dataset.p;if(typeof catPhotoOk!=="function"||!catPhotoOk(p))return;f.cv={k:"tm",p:p};bibFormRefresh();};
+/* depuis une fiche #tm-<id> : ouvre l'ajout avec le film présélectionné */
+function bibPreselect(o){
+  BIBST.form=null;
+  const key="#bibliotheque-ajout";
+  BIBST.form={key:key,id:null,pick:{fid:o.fid||"",t:o.t,a:o.a||null,r:o.r||"",tm:o.tm||0},q:o.t,res:null,fmt:"bd",ed:"standard",reg:"",ean:"",lang:"",bonus:"",achat:"",note:"",cv:{k:"p"},pend:null,confirm:false,msg:""};
+  if(location.hash===key)viewBibForm(null);else location.hash="bibliotheque-ajout";
 }
 ACTS["bib-cancel"]=()=>{BIBST.form=null;location.hash="bibliotheque";};
 ACTS["bib-del-ask"]=()=>{if(BIBST.form){BIBST.form.confirm=true;bibFormRefresh();}};
@@ -421,16 +512,50 @@ ACTS["bib-save"]=()=>{
   const f=BIBST.form;if(!f||!f.pick)return;
   const b=bibEnsure(),now=Date.now(),old=f.id&&b.d[f.id],id=f.id||("b"+now.toString(36)+Math.random().toString(36).slice(2,6));
   let cv={k:f.cv.k==="b"?"b":f.cv.k==="photo"?"photo":"p"};
+  if(f.cv.k==="tm"&&typeof catPhotoOk==="function"&&catPhotoOk(f.cv.p))cv={k:"tm",p:f.cv.p};
   if(cv.k==="photo"){
     if(f.pend){if(!bibPhotoSave(id,f.pend)){toast("Photo non enregistrée : espace de stockage plein");cv={k:"p"};}}
     else if(!bibPhotoOk(bibPhotos()[id]))cv={k:"p"};
   }
   const e={id:id,t:String(f.pick.t).slice(0,120),a:f.pick.a||null,r:String(f.pick.r||"").slice(0,120),fmt:BIB_FMT[f.fmt]&&f.fmt!=="affiche"?f.fmt:"dvd",ed:BIB_ED[f.ed]?f.ed:"standard",
     reg:String(f.reg||"").slice(0,40),lang:String(f.lang||"").slice(0,200),bonus:String(f.bonus||"").slice(0,600),achat:/^\d{4}-\d{2}-\d{2}$/.test(f.achat||"")?f.achat:"",note:String(f.note||"").slice(0,300),cv:cv,add:(old&&old.add)||now,u:now};
-  if(f.pick.fid)e.fid=f.pick.fid;if(f.pick.tm)e.tm=+f.pick.tm;
+  if(f.pick.fid)e.fid=f.pick.fid;if(f.pick.tm)e.tm=+f.pick.tm;{const ean=String(f.ean||"").replace(/\D/g,"");if(/^\d{8,14}$/.test(ean))e.ean=ean;}
   b.d[id]=e;save();toast(f.id?"Disque modifié":"Disque ajouté");BIBST.form=null;location.hash="bibliotheque";
 };
 
 ROUTES.bibliotheque=viewBiblio;
 ROUTES["bibliotheque-ajout"]=()=>viewBibForm(null);
 PATTERNS.push({re:/^bibliotheque-modif-([\w-]+)$/,fn:m=>viewBibForm(m[1])});
+
+/* ---------- v112 (S32) : statistiques de la bibliothèque ---------- */
+function bibStatsHTML(all){
+  if(all.length<2)return "";
+  const cnt=(arr)=>{const m={};arr.forEach(k=>{if(k)m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  const bars=(rows,lab)=>{const mx=rows.length?rows[0][1]:1;return '<ul class="bib-st-l">'+rows.map(([k,n])=>'<li><span>'+esc(lab(k))+'</span><i style="--p:'+Math.round(n/mx*100)+'%"></i><b>'+n+'</b></li>').join("")+'</ul>';};
+  const fmts=cnt(all.map(x=>x.fmt)),decs=cnt(all.map(bibDec)).sort((a,b)=>a[0]-b[0]),reals=cnt(all.map(x=>x.r)).slice(0,5),eds=cnt(all.map(x=>x.ed).filter(e=>e&&e!=="standard"));
+  const vus=all.filter(x=>x.fid&&typeof S!=="undefined"&&S.seen&&S.seen[x.fid]).length;
+  const open=sessionStorage.getItem("bobine-bib-stats")==="1";
+  return '<details class="bib-stats"'+(open?" open":"")+'><summary>Statistiques</summary><div class="bib-st">'+
+    '<div><p class="eyebrow">Formats</p>'+bars(fmts,k=>BIB_FMT[k]||k)+'</div>'+
+    '<div><p class="eyebrow">Décennies</p>'+bars(decs,k=>"Années "+k)+'</div>'+
+    (reals.length?'<div><p class="eyebrow">Réalisateurs les plus présents</p>'+bars(reals,k=>k)+'</div>':'')+
+    '<div><p class="eyebrow">En bref</p><ul class="clean"><li>'+all.length+' disques</li>'+(eds.length?'<li>'+eds.reduce((s,e)=>s+e[1],0)+' éditions spéciales ('+eds.map(([k,n])=>esc(BIB_ED[k]||k)+" "+n).join(", ")+')</li>':'')+(vus?'<li>'+vus+' déjà vus dans le programme</li>':'')+'</ul></div>'+
+    '</div></details>';
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("bib-stats"))sessionStorage.setItem("bobine-bib-stats",d.open?"1":"0");},true);
+
+/* ---------- v112 (S31) : scanner le code-barres avec la caméra (navigateurs qui ont BarcodeDetector) ---------- */
+let BIB_SCAN=null;
+function bibScanStop(){if(!BIB_SCAN)return;try{BIB_SCAN.s.getTracks().forEach(k=>k.stop());}catch(e){}clearInterval(BIB_SCAN.i);if(BIB_SCAN.box)BIB_SCAN.box.remove();BIB_SCAN=null;}
+ACTS["bib-scan"]=async()=>{
+  if(!("BarcodeDetector" in window)||!navigator.mediaDevices){toast("Ce navigateur ne sait pas lire les codes-barres : tape les chiffres.");return;}
+  bibScanStop();STOPPERS.push(bibScanStop);
+  let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});}catch(e){toast("Caméra refusée ou absente : tape les chiffres.");return;}
+  const box=document.createElement("div");box.className="crop-box bib-scan-box";box.setAttribute("role","dialog");box.setAttribute("aria-label","Scanner un code-barres");
+  box.innerHTML='<p class="eyebrow">Code-barres</p><video class="bib-scan-v" playsinline muted></video><p class="note">Vise le code-barres au dos du boîtier. L’image reste sur ton appareil.</p><div class="row"><button type="button" class="btn ghost" data-act="bib-scan-x">Annuler</button></div>';
+  document.body.appendChild(box);const v=box.querySelector("video");v.srcObject=s;try{await v.play();}catch(e){}
+  const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+  BIB_SCAN={s,box,i:setInterval(async()=>{try{const r=await det.detect(v);const c=r&&r[0]&&String(r[0].rawValue||"").replace(/\D/g,"");
+    if(c&&c.length>=8){bibScanStop();if(BIBST.form){BIBST.form.ean=c;bibFormRefresh();}toast("Code-barres lu : "+c);}}catch(e){}},350)};
+};
+ACTS["bib-scan-x"]=()=>bibScanStop();

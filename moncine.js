@@ -834,7 +834,7 @@ ACTS["pack-open"]=()=>{
     const r=Math.random(),rar=i===legSlot?4:r<0.125?3:r<0.427?2:1;
     const fa=i===faSlot;S.fa=S.fa||{};
     const cand=fa?pool.filter(faEligible):pool.filter(c=>c.rar===rar),ids=drawn.map(d=>d.id),has=fa?S.fa:S.cards;
-    const unowned=cand.filter(c=>!has[c.id]&&!ids.includes(c.id)),owned=cand.filter(c=>has[c.id]);
+    const unowned=cand.filter(c=>!has[c.id]&&!ids.includes(c.id)),owned=cand.filter(c=>has[c.id]&&!ids.includes(c.id)); /* v112 : jamais deux fois la même carte dans un booster */
     const wantNew=Math.random()<0.5;
     const c=pick(wantNew&&unowned.length?unowned:owned.length?owned:unowned.length?unowned:cand);
     drawn.push(Object.assign({},c,{isNew:fa?!S.fa[c.id]:!S.cards[c.id],fa}));
@@ -1006,6 +1006,7 @@ async function trFriends(){
   try{
     const snap=await DB.collection("profils").limit(100).get();
     const L=snap.docs.filter(d=>d.id!==UID&&okId(d.id)).map(d=>{const p=d.data()||{};return {id:d.id,dbl:(Array.isArray(p.dbl)?p.dbl:[]).filter(x=>typeof x==="string"&&cardById(x)),co:Array.isArray(p.co)?p.co:null};}).filter(f=>f.dbl.length);
+    if(typeof wishHas==="function")L.sort((a,b)=>b.dbl.filter(wishHas).length-a.dbl.filter(wishHas).length); // v112 : ceux qui ont mes souhaits en doublon d'abord
     await msgNames(L.map(f=>f.id));
     return L;
   }catch(e){console.warn("Échanges",e);return [];}
@@ -1027,11 +1028,12 @@ function trDraw(){
     h+='<h3>Avec qui ?</h3>';
     if(!TR.friends)h+='<p class="note">Chargement des collections de tes amis…</p>';
     else if(!TR.friends.length)h+='<p>Aucun ami n’a encore de doublon à échanger.</p><p class="note">Tes amis doivent avoir un profil public, des doublons, et avoir ouvert le site depuis cette version.</p>';
-    else h+='<div class="sh-list">'+TR.friends.map(f=>{const nw=f.dbl.filter(id=>!S.cards[id]).length;return '<button type="button" class="sh-p" data-act="tr-to" data-id="'+f.id+'">'+avHTML(null,MSG.urls[f.id],"av-s",msgName(f.id))+'<span>'+esc(msgName(f.id))+' <small class="muted">'+f.dbl.length+' doublon'+(f.dbl.length>1?"s":"")+(nw?' · '+nw+' que tu n’as pas':'')+'</small></span></button>';}).join("")+'</div>';
+    else h+='<div class="sh-list">'+TR.friends.map(f=>{const nw=f.dbl.filter(id=>!S.cards[id]).length,nwi=typeof wishHas==="function"?f.dbl.filter(wishHas).length:0;return '<button type="button" class="sh-p" data-act="tr-to" data-id="'+f.id+'">'+avHTML(null,MSG.urls[f.id],"av-s",msgName(f.id))+'<span>'+esc(msgName(f.id))+' <small class="muted">'+f.dbl.length+' doublon'+(f.dbl.length>1?"s":"")+(nwi?' · ♥ '+nwi+' dans tes souhaits':'')+(nw?' · '+nw+' que tu n’as pas':'')+'</small></span></button>';}).join("")+'</div>';
   }else if(TR.step===2){
     const f=TR.friends.find(x=>x.id===TR.to);
-    const L=f.dbl.map(cardById).filter(Boolean).sort((a,b)=>(S.cards[a.id]?1:0)-(S.cards[b.id]?1:0)||b.rar-a.rar);
-    h+='<h3>Quelle carte veux-tu de '+esc(msgName(TR.to))+' ?</h3><div class="tr-grid">'+L.map(c=>'<button type="button" class="tr-pick" data-act="tr-w" data-id="'+c.id+'">'+trMini(c,S.cards[c.id]?"":"Nouvelle")+'<span class="tr-cap">'+esc(c.title)+'</span></button>').join("")+'</div>';
+    const wh=c=>typeof wishHas==="function"&&wishHas(c.id)?0:1; // v112 : souhaits d’abord
+    const L=f.dbl.map(cardById).filter(Boolean).sort((a,b)=>wh(a)-wh(b)||(S.cards[a.id]?1:0)-(S.cards[b.id]?1:0)||b.rar-a.rar);
+    h+='<h3>Quelle carte veux-tu de '+esc(msgName(TR.to))+' ?</h3><div class="tr-grid">'+L.map(c=>'<button type="button" class="tr-pick" data-act="tr-w" data-id="'+c.id+'">'+trMini(c,wh(c)===0&&!S.cards[c.id]?"♥ Souhaitée":S.cards[c.id]?"":"Nouvelle")+'<span class="tr-cap">'+esc(c.title)+'</span></button>').join("")+'</div>';
   }else{
     const f=TR.friends.find(x=>x.id===TR.to),wc=cardById(TR.w),lack=c=>f.co&&!f.co.includes(c.id);
     const L=myDoubles().sort((a,b)=>(lack(a)?0:1)-(lack(b)?0:1)||Math.abs(a.rar-wc.rar)-Math.abs(b.rar-wc.rar));
@@ -1084,7 +1086,7 @@ function trSync(){
     if(m.k!=="echange"||!m.ref||(m.st!=="ok"&&m.st!=="non"))return;
     const t=S.trades[m.ref];if(!t||!t.o||t.st!=="wait"||t.to!==m.from)return;
     if(m.st==="ok"){S.cards[t.w]=(S.cards[t.w]||0)+1;t.st="ok";toast(msgName(m.from)+" accepte l’échange : « "+((cardById(t.w)||{}).title||"la carte")+" » est à toi");}
-    else{S.cards[t.g]=(S.cards[t.g]||0)+1;t.st="non";toast(msgName(m.from)+" refuse l’échange : ta carte t’est rendue");}
+    else{S.cards[t.g]=(S.cards[t.g]||0)+1;t.st="non";toast(/autre chose/.test(m.txt||"")?msgName(m.from)+" te fait une contre-proposition : ta carte t’est rendue":msgName(m.from)+" refuse l’échange : ta carte t’est rendue");}
     ch=1;
   });
   if(ch){save();if(location.hash==="#collection")viewCollection();}

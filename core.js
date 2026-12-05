@@ -96,7 +96,7 @@ function findFilmByTitle(t,a){const n=norm(t);return FILMS.find(f=>(norm(f.t)===
 
 /* ---------- état ---------- */
 function defaultState(){return {v:2,done:{},lastNewDate:null,lastNewDay:null,active:[],xp:0,wrong:[],seen:{},courts:{},reviewDate:null,started:todayStr(),
-  games:{},gx:{date:null,xp:0},jx:{date:null,xp:0},read:{},quizOk:{},cycles:{},cyclesDone:{},stamps:{},cards:{},badges:{},packsOpened:0,bonusPacks:0,prefs:{services:[],public:true},dayBonus:null,biblio:{v:1,d:{}}};}
+  games:{},gx:{date:null,xp:0},jx:{date:null,xp:0},read:{},quizOk:{},cycles:{},cyclesDone:{},stamps:{},cards:{},badges:{},packsOpened:0,bonusPacks:0,prefs:{services:[],public:true},dayBonus:null,biblio:{v:1,d:{}},wish:{v:1,d:{},fav:{}}};}
 const OBJ_KEYS=["done","seen","courts","games","read","quizOk","cycles","cyclesDone","stamps","cards","badges","prefs"];
 function normalize(s){
   const d=defaultState();
@@ -108,6 +108,9 @@ function normalize(s){
   out.wrong=Array.isArray(s.wrong)?s.wrong.slice(0,300):[];
   if(!Array.isArray(out.prefs.services))out.prefs.services=[];
   if(!out.biblio||typeof out.biblio!=="object"||!out.biblio.d||typeof out.biblio.d!=="object"||Array.isArray(out.biblio.d))out.biblio={v:1,d:{}};
+  /* v112 : souhaits de cartes et classeurs favoris : {d:{idCarte:{on:0|1,u:horodatage}}, fav:{idClasseur:{on,u}}} ; date d'obtention : cdate */
+  {const w=s.wish&&typeof s.wish==="object"&&!Array.isArray(s.wish)?s.wish:{},ok=o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{};out.wish={v:1,d:ok(w.d),fav:ok(w.fav)};}
+  if(out.cdate&&(typeof out.cdate!=="object"||Array.isArray(out.cdate)))delete out.cdate;
   out.xp=+out.xp||0;out.packsOpened=+out.packsOpened||0;out.bonusPacks=+out.bonusPacks||0;
   return out;
 }
@@ -134,6 +137,9 @@ function merge(a,b){
   if(b.amis&&typeof b.amis==="object"){m.amis=Object.assign({},m.amis||{});Object.keys(b.amis).forEach(u=>{const x=m.amis[u],y=b.amis[u];if(y&&(!x||(+y.at||0)>(+x.at||0)))m.amis[u]=y;});}
   {const d={},x=(m.biblio&&m.biblio.d)||{},y=(b.biblio&&b.biblio.d)||{};Object.keys(x).forEach(k=>{d[k]=x[k];});Object.keys(y).forEach(k=>{const p=d[k],q=y[k];if(q&&typeof q==="object"&&(!p||(+q.u||0)>(+p.u||0)))d[k]=q;});m.biblio={v:1,d:d};}
   if(b.trades&&typeof b.trades==="object"){m.trades=Object.assign({},m.trades||{});Object.keys(b.trades).forEach(k=>{const x=m.trades[k],y=b.trades[k];if(y&&(!x||(x.st==="wait"&&y.st!=="wait")))m.trades[k]=y;});}
+  /* v112 : souhaits et favoris = union ; pour chaque clé, l'entrée la plus récente gagne (un retrait {on:0} se propage comme une suppression) */
+  {const w={v:1,d:{},fav:{}},A=normalize(a).wish,B=b.wish;["d","fav"].forEach(k=>{const o=w[k];Object.keys(A[k]).forEach(i=>{o[i]=A[k][i];});Object.keys(B[k]).forEach(i=>{const p=o[i],q=B[k][i];if(q&&typeof q==="object"&&(!p||(+q.u||0)>(+p.u||0)))o[i]=q;});});m.wish=w;}
+  if(b.cdate||(a&&a.cdate)){const c=Object.assign({},(a&&a.cdate)||{});Object.keys(b.cdate||{}).forEach(k=>{const v=b.cdate[k];if(typeof v!=="string")return;if(!(k in c))c[k]=v;else if(v&&(!c[k]||v<c[k]))c[k]=v;});m.cdate=c;}
   return m;
 }
 

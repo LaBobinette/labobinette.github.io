@@ -13,7 +13,12 @@ const LEGAL={
 };
 /* Copie publique (outils-github.js) : LEGAL_OVR et PUBLIC_COPY sont définis dans blobs.js */
 if(typeof LEGAL_OVR!=="undefined")Object.assign(LEGAL,LEGAL_OVR);
-const LG_PUB=typeof PUBLIC_COPY!=="undefined"&&PUBLIC_COPY;
+const LG_FB=typeof BACKEND!=="undefined"&&BACKEND.mode==="firebase"; /* v112 : copie publique avec comptes Google (Firebase) */
+const LG_PUB=typeof PUBLIC_COPY!=="undefined"&&PUBLIC_COPY&&!LG_FB;
+/* v112 : services tiers (copie publique) */
+const LG_TIERS='<p><b>Services tiers :</b> les vidéos YouTube ne se chargent que si vous les lancez (youtube-nocookie.com) ; les extraits musicaux des bandes originales viennent de Deezer et ne se chargent que si vous les écoutez ; certaines affiches viennent directement des serveurs d’images de TMDB ; l’import d’un fichier Letterboxd charge un outil de décompression depuis cdnjs.cloudflare.com. '+
+  'Le relais du site, hébergé par Cloudflare (Workers), transmet vos questions au Projectionniste à un modèle d’IA (Cloudflare Workers AI ou Google Gemini), sans votre nom ni votre compte ; il compte les questions du jour avec votre adresse IP hachée, effacée sous deux jours. N’y écrivez rien de personnel. '+
+  'Si vous inscrivez votre pseudo Letterboxd au relais quotidien, ce pseudo et vos dernières entrées publiques deviennent visibles dans un fichier public ; vous pouvez vous désinscrire à tout moment.</p>';
 function lg(v,txt){return v?esc(v):'<span class="tag spe">'+esc(txt||"à compléter")+'</span>';}
 function viewLegal(){
   const H=LEGAL.heberg||{};
@@ -29,15 +34,17 @@ function viewLegal(){
     '<li><b>Presse :</b> notes et liens vers les critiques d’<a href="https://www.allocine.fr/" target="_blank" rel="noopener">AlloCiné</a> ; les textes des critiques ne sont jamais reproduits. Les avis écrits sont ceux de la Bobine.</li>'+
     '<li><b>Vidéos :</b> lecteur intégré de YouTube ; les vidéos restent la propriété de leurs auteurs et chaînes.</li>'+
     '<li><b>Séances :</b> programmes relevés sur les sites des cinémas ; vérifiez les horaires auprès du cinéma.</li>'+
+    '<li><b>Bandes originales :</b> pochettes, listes de pistes et extraits de 30 secondes fournis par l’API publique de <a href="https://www.deezer.com/" target="_blank" rel="noopener">Deezer</a>.</li>'+
     '<li><b>Letterboxd :</b> import des données de votre propre compte ; site non affilié à Letterboxd.</li>'+
     '<li><b>Dessins et jeux :</b> créations originales de la Bobine. Les titres, noms et œuvres cités appartiennent à leurs ayants droit.</li></ul>'+
     '<p class="note">Un contenu vous semble mal crédité ou doit être retiré ? Écrivez à l’adresse de contact : il sera corrigé ou retiré rapidement.</p></section>'+
   '<section class="card"><h3>Données personnelles (RGPD)</h3>'+
     (LG_PUB?'<p><b>Ce qui est enregistré :</b> votre progression, votre journal de films, vos préférences et vos scores sont gardés uniquement dans votre navigateur (stockage local), sur votre appareil. Le site n’a ni compte, ni base de données : l’éditeur ne reçoit aucune de ces informations. Les fichiers que vous importez (export Letterboxd) sont lus dans votre navigateur et ne sont envoyés nulle part.</p>'+
     '<p><b>Pourquoi :</b> faire fonctionner le site. Aucune donnée n’est vendue, ni utilisée pour de la publicité ou du suivi. L’hébergeur peut enregistrer des journaux techniques (adresse IP) pour la sécurité du service.</p>'+
-    '<p><b>Services tiers :</b> les vidéos YouTube ne se chargent que si vous les lancez (youtube-nocookie.com) ; l’import d’un fichier Letterboxd charge un outil de décompression depuis cdnjs.cloudflare.com.</p>'
+    LG_TIERS
     :'<p><b>Ce qui est enregistré :</b> votre progression, votre journal de films, vos préférences et vos scores sont gardés dans votre navigateur (stockage local) et, si vous êtes connecté, dans la base du site, sous votre compte. Si vous rendez votre profil visible : votre nom, votre photo de profil, votre niveau et votre classement apparaissent aux autres. Les messages envoyés à un ami sont stockés pour le destinataire.</p>'+
-    '<p><b>Pourquoi :</b> faire fonctionner le site (sauvegarde entre appareils, classement, messages). Aucune donnée n’est vendue, ni utilisée pour de la publicité ou du suivi.</p>')+
+    (LG_FB?'<p><b>Compte :</b> la connexion est facultative et passe par votre compte Google (Firebase Authentication, Google). Le site reçoit votre identifiant technique, votre nom et votre photo de profil Google, jamais votre mot de passe. Vos données de compte sont stockées dans Google Cloud Firestore, en Europe. Sans connexion, tout reste dans votre navigateur.</p>':'')+
+    '<p><b>Pourquoi :</b> faire fonctionner le site (sauvegarde entre appareils, classement, messages). Aucune donnée n’est vendue, ni utilisée pour de la publicité ou du suivi.</p>'+(LG_FB?LG_TIERS:''))+
     '<p><b>Cookies :</b> le site n’utilise aucun cookie de mesure d’audience ni de publicité, seulement le stockage local nécessaire à son fonctionnement (pas de consentement requis). Les vidéos YouTube intégrées peuvent déposer leurs propres cookies lorsque vous les lancez.</p>'+
     '<p><b>Vos droits :</b> accès, rectification, effacement, limitation, opposition et portabilité de vos données, en écrivant à '+(LEGAL.contact?esc(LEGAL.contact):lg("","adresse de contact à compléter"))+'. Vous pouvez aussi effacer vos données locales depuis les Réglages (« Tout effacer »)'+(LG_PUB?'':', et masquer votre profil')+'. En cas de désaccord, vous pouvez saisir la CNIL (<a href="https://www.cnil.fr/" target="_blank" rel="noopener">cnil.fr</a>).</p>'+
     '<p><b>Durée de conservation :</b> '+(LG_PUB?'tant que vous ne les effacez pas de votre navigateur.':'tant que votre compte existe ; suppression sur simple demande.')+'</p>'+

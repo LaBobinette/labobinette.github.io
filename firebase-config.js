@@ -7,5 +7,5 @@ window.FIREBASE_CONFIG={
   storageBucket:"la-bobine.firebasestorage.app",
   messagingSenderId:"609590561843",
   appId:"1:609590561843:web:5bcb5fa9282dbb55c12746",
-  admins:[] // UID de l'administrateur, à remplir après la première connexion Google
+  admins:["qn7QacU1VmO9lpo7w8McYrGZnTN2"] // UID de l'administrateur, à remplir après la première connexion Google
 };

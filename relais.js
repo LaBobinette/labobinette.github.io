@@ -3,7 +3,7 @@
      on retombe sur pjLocal (fiches du site), comme avant.
    - Letterboxd : inscription / désinscription du pseudo depuis le site (S25) ; le relais quotidien de bobine-releve lit la liste.
    Sur claude.ai : rien ne change. */
-const RELAIS_ACTIF=false; /* passer à true une fois le Worker déployé (npx wrangler deploy dans cloudflare/) */
+const RELAIS_ACTIF=true; /* passer à true une fois le Worker déployé (npx wrangler deploy dans cloudflare/) */
 const RELAIS_URL=RELAIS_ACTIF&&typeof PUBLIC_COPY!=="undefined"&&PUBLIC_COPY?"https://bobine.labobinette.workers.dev":null;
 /* le relais n'est utilisé que s'il répond (déployé) : sinon le site garde son comportement d'avant */
 let RELAIS_OK=null;

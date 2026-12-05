@@ -286,7 +286,7 @@ async function viewAmis(){
   setTab("journal");
   let h=jTabs("amis")+pageHead("Journal","Le fil de tes amis","Les derniers films notés par tes amis. Un cœur leur envoie un petit mot dans leurs messages.");
   if(!DB||!UID){app().innerHTML=h+emptyBlock("social");return;}
-  app().innerHTML=h+'<div id="feed"><p class="muted">Chargement…</p></div>';
+  app().innerHTML=h+(typeof amiAddHTML==="function"?amiAddHTML():"")+'<div id="feed"><p class="muted">Chargement…</p></div>';
   try{
     const snap=await DB.collection("profils").limit(80).get(),items=[],uids=[];
     snap.docs.forEach(d=>{if(d.id===UID)return;const p=d.data()||{};uids.push(d.id);(Array.isArray(p.rec)?p.rec:[]).forEach(x=>{if(Array.isArray(x)&&x[0])items.push({uid:d.id,t:String(x[0]),a:+x[1]||null,r:+x[2]||0,like:!!x[3],date:String(x[4]||"")});});});
@@ -298,7 +298,7 @@ async function viewAmis(){
 }
 function feedDraw(){
   const box=document.getElementById("feed");if(!box||!FEED)return;
-  if(!FEED.length){box.innerHTML='<div class="card"><p>Rien pour l’instant. Partage le site avec tes amis (bouton Partager, niveau Contributeur) : leurs films notés apparaîtront ici.</p></div>';return;}
+  if(!FEED.length){box.innerHTML='<div class="card"><p>Rien pour l’instant. Invite tes amis avec le bouton ci-dessus : leurs films notés apparaîtront ici.</p></div>';return;}
   const R=reacGet();
   box.innerHTML='<ul class="feed">'+FEED.map((x,i)=>{const k=x.uid+"|"+x.t+"|"+x.date,done=!!R[k];
     return '<li>'+jPosterOf(x.t,x.a)+'<div class="fd-tx"><p class="fd-who"><a href="#profil-'+esc(x.uid)+'">'+avHTML(null,MSG.urls[x.uid],"av-s",msgName(x.uid))+'<b>'+esc(msgName(x.uid))+'</b></a> <span class="muted">'+(x.date?shortDate(x.date):"")+'</span></p>'+

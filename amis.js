@@ -57,7 +57,7 @@ async function amiAnswer(el,yes){
 }
 ACTS["ami-ok"]=el=>amiAnswer(el,true);
 ACTS["ami-non"]=el=>amiAnswer(el,false);
-function amiRefresh(){const h=location.hash;if(/^#messages-/.test(h))viewThread(h.slice(10));else if(/^#profil/.test(h))route();}
+function amiRefresh(){const h=location.hash;if(/^#messages-/.test(h))viewThread(h.slice(10));else if(/^#profil/.test(h))route();else if(h==="#amis"){const q=document.getElementById("ami-q");if(q)q.dispatchEvent(new Event("input",{bubbles:true}));} /* v114 : bouton à jour dans la recherche de la page Amis */}
 function amiBtn(u){
   const a=amis()[u]||{};
   if(a.st==="ok")return '<span class="pill ok">Ami ✓</span><a class="btn ghost" href="#messages-'+esc(u)+'">Écrire</a>';

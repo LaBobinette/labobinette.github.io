@@ -91,7 +91,7 @@ ACTS["theme-cycle"]=el=>{
 /* ---------- menu téléphone (feuille qui monte du bas) ---------- */
 function mnavHTML(){
   const cur=location.hash||"#",th=(S.prefs&&S.prefs.ui&&S.prefs.ui.theme)||"auto";
-  const acc=[["Profil","#profil"],["Mon journal","#journal"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Badges","#badges"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"]];
+  const acc=[["Projectionniste","#projectionniste"],["Profil","#profil"],["Mon journal","#journal"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Badges","#badges"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"]];
   return '<div class="mnav-top"><b>Menu</b><button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
     '<nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(m=>'<a href="'+m[1]+'"'+(cur===m[1]||(m[1]!=="#"&&cur.startsWith(m[1]))?' aria-current="page"':'')+'>'+m[0]+'</a>').join("")+'</nav>'+
@@ -355,6 +355,7 @@ function pubNoAcc(){return !!(window.BOBINE_PUBLIC&&!(typeof BACKEND!=="undefine
 const PUB_NOACC="Les comptes arrivent bientôt : tes données restent sur cet appareil.";
 function emptyBlock(k,extra){
   let e=EMPTY[k]||EMPTY.journal;
+  if(k==="social"&&window.BOBINE_PUBLIC&&typeof cxOut==="function"&&cxOut())return '<div class="empty-b"><p class="empty-t">Une salle encore vide.</p><p class="empty-s">Connecte-toi pour retrouver tes amis, tes messages et le classement, et garder ta progression sur tous tes appareils.</p>'+cxButtons("cxe")+'</div>';
   if(k==="social"&&pubNoAcc())e=["Une salle encore vide.","Les amis, messages et classements arriveront avec les comptes, bientôt. Pour l’instant, tes données restent sur cet appareil. Ici, tout le reste marche normalement.",e[2]];
   const sel=typeof homeSelection==="function"?homeSelection().slice(0,6):[];
   return '<div class="empty-b"><svg class="empty-i" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="5" fill="currentColor"/><circle cx="32" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="48" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="48" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'+

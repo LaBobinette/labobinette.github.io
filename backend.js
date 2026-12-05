@@ -52,12 +52,30 @@ const BACKEND=(function(){
      qu'utilise déjà le site : les chemins actuels (data/users/<uid>/progress, profils/<uid>, inbox/<uid>/m/<id>…) sont valides. */
   const FBV="10.12.2";
   function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(err("load","Chargement impossible : "+src));document.head.appendChild(s);});}
-  let fbApp=null;
+  let fbApp=null,AUTH_ERR=null,JUST_IN="";
+  const EM_KEY="bobine-email-lien";
+  /* téléphone ou appli installée : la fenêtre Google y est souvent bloquée */
+  const mobile=()=>{try{return matchMedia("(pointer:coarse)").matches||matchMedia("(display-mode:standalone)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);}catch(e){return false;}};
+  /* redirection fiable seulement si le site sert lui-même /__/auth/ (authDomain = domaine du site, voir firebase/LISEZMOI.md) */
+  const sameDomain=()=>!!(FBC&&FBC.authDomain===location.host);
+  const POPUP_KO=new Set(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported","auth/internal-error"]);
   async function firebaseInit(){
     if(fbApp)return fbApp;
     for(const m of ["app","auth","firestore"])await loadScript("https://www.gstatic.com/firebasejs/"+FBV+"/firebase-"+m+"-compat.js");
     const fb=window.firebase;fb.initializeApp(FBC);
     const auth=fb.auth(),fs=fb.firestore();
+    /* v114 : retour d'une connexion Google par redirection (repli quand la fenêtre est bloquée) : erreur gardée pour l'afficher */
+    try{await auth.getRedirectResult();}catch(e){AUTH_ERR=e;console.warn("Connexion (redirection)",e);}
+    /* v114 : lien magique reçu par e-mail (sendSignInLinkToEmail) : l'adresse a été gardée sur cet appareil ; sinon on la redemande */
+    try{
+      if(auth.isSignInWithEmailLink(location.href)){
+        let em="";try{em=localStorage.getItem(EM_KEY)||"";}catch(e){}
+        if(!em)em=(prompt("Pour terminer la connexion, confirme ton adresse e-mail :")||"").trim();
+        const clean=()=>history.replaceState(null,"",location.pathname+location.hash);
+        if(em){try{await auth.signInWithEmailLink(em,location.href);try{localStorage.removeItem(EM_KEY);}catch(e){}JUST_IN="email";}catch(e){AUTH_ERR=e;console.warn("Connexion (lien e-mail)",e);}}
+        clean();
+      }
+    }catch(e){console.warn(e);}
     // l'utilisateur déjà connecté revient tout seul ; sinon on attend qu'il clique « Se connecter » (BACKEND.signIn)
     const u=await new Promise(ok=>{const off=auth.onAuthStateChanged(x=>{off();ok(x);});});
     fbApp={fb,auth,fs,user:u};return fbApp;
@@ -75,8 +93,10 @@ const BACKEND=(function(){
   }
 
   /* ---------- connexion ---------- */
-  let CONN=null;
-  async function connect(){
+  let CONN=null,CONNP=null;
+  /* v114 : une seule connexion même si plusieurs scripts la demandent en même temps */
+  function connect(){return CONNP||(CONNP=connect0());}
+  async function connect0(){
     if(CONN)return CONN;
     if(MODE==="claude"){
       // exactement l'appel d'avant v107
@@ -101,8 +121,34 @@ const BACKEND=(function(){
     has:name=>MODE==="claude"&&!!name,
     shared:()=>!!(CONN&&CONN.shared),
     canSignIn:()=>MODE==="firebase",
-    signIn:async()=>{if(MODE!=="firebase")return false;const a=await firebaseInit();await a.auth.signInWithPopup(new a.fb.auth.GoogleAuthProvider());location.reload();return true;},
+    /* v114 : Google. Fenêtre d'abord ; redirection si la fenêtre est bloquée (ou d'emblée sur téléphone quand le site sert /__/auth/).
+       « prompt: select_account » : Google demande toujours quel compte utiliser (utile quand on en a plusieurs). */
+    signIn:async()=>{
+      if(MODE!=="firebase")return false;const a=await firebaseInit();
+      const p=new a.fb.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+      if(mobile()&&sameDomain()){await a.auth.signInWithRedirect(p);return true;}
+      try{await a.auth.signInWithPopup(p);}
+      catch(e){
+        if(e&&(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request"))return false;
+        if(e&&POPUP_KO.has(e.code)){await a.auth.signInWithRedirect(p);return true;}
+        throw e;
+      }
+      location.reload();return true;
+    },
+    /* v114 : lien magique par e-mail (méthode « Lien envoyé par e-mail » à activer dans la console Firebase) */
+    sendEmailLink:async email=>{
+      if(MODE!=="firebase")return false;const a=await firebaseInit();
+      email=String(email||"").trim();
+      await a.auth.sendSignInLinkToEmail(email,{url:location.origin+location.pathname,handleCodeInApp:true});
+      try{localStorage.setItem(EM_KEY,email);}catch(e){}
+      return true;
+    },
     signOut:async()=>{if(MODE!=="firebase")return;const a=await firebaseInit();await a.auth.signOut();location.reload();},
+    /* v114 : compte connecté (affiché seulement à son propriétaire, jamais écrit dans le profil public) */
+    account:()=>{if(MODE!=="firebase"||!fbApp||!fbApp.auth.currentUser)return null;const u=fbApp.auth.currentUser,pr=(u.providerData||[]).map(x=>x&&x.providerId).filter(Boolean);
+      return {email:u.email||"",name:u.displayName||"",google:pr.includes("google.com"),lien:pr.includes("password")||pr.includes("emailLink")||(!pr.includes("google.com")&&!!u.email)};},
+    authError:()=>{const e=AUTH_ERR;AUTH_ERR=null;return e;},
+    justIn:()=>{const j=JUST_IN;JUST_IN="";return j;},
     // champs publics ajoutés au profil en mode Firebase (sur claude.ai, le nom vient de USER.profiles)
     profileExtra:()=>{if(MODE!=="firebase"||!fbApp||!fbApp.auth.currentUser)return {};const u=fbApp.auth.currentUser;return {nom:(u.displayName||"").slice(0,60)};},
     local:LOCALDB,

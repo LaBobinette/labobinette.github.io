@@ -194,7 +194,7 @@ function acctName(){
 function avChip(){
   const nm=acctName(),L=(h,l)=>'<a href="#'+h+'">'+l+'</a>';
   return '<details class="me-menu"><summary class="me-chip" aria-label="Menu du compte : '+esc(nm)+'">'+avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name)+'<span class="me-l">'+(typeof nameHTML==="function"?nameHTML(nm,colsDone()):esc(nm))+'</span><span class="me-car" aria-hidden="true">▾</span></summary>'+
-    '<nav class="me-drop" aria-label="'+esc(nm)+'">'+(typeof pubNoAcc==="function"&&pubNoAcc()?'<p class="note" style="margin:0;padding:8px 12px;max-width:240px;text-transform:none;letter-spacing:0">'+PUB_NOACC+'</p><hr>':"")+(typeof BACKEND!=="undefined"&&BACKEND.canSignIn()&&!BACKEND.shared()?'<button type="button" class="btn primary" style="margin:8px 12px" data-act="be-signin">Se connecter avec Google</button><hr>':"")+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
+    '<nav class="me-drop" aria-label="'+esc(nm)+'">'+(typeof pubNoAcc==="function"&&pubNoAcc()?'<p class="note" style="margin:0;padding:8px 12px;max-width:240px;text-transform:none;letter-spacing:0">'+PUB_NOACC+'</p><hr>':"")+(typeof cxOut==="function"&&cxOut()?'<div class="cx-menu">'+cxButtons("cxm")+'</div><hr>':typeof BACKEND!=="undefined"&&BACKEND.account&&BACKEND.account()?'<p class="cx-who">Connecté : <b>'+esc(BACKEND.account().email||"compte")+'</b><a href="#reglages">Voir le compte</a></p><hr>':"")+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
     '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("bibliotheque","Ma bibliothèque")+L("bo","Bandes originales")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+'</nav></details>';
 }
 document.addEventListener("click",e=>{document.querySelectorAll("details.me-menu[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".me-drop a"))d.removeAttribute("open");});});
@@ -419,7 +419,7 @@ function pfFold(key,title,inner,cls){
 }
 function shareSection(){
   return '<section class="card"><p class="eyebrow">Partage</p><label class="seen"><input type="checkbox" id="pub"'+(S.prefs.public!==false?" checked":"")+'> Rendre mon profil visible par les personnes qui ont accès au site</label>'+
-    '<p class="note">Visibles : ton avatar, ton grade, tes chiffres, tes coups de cœur et tes 8 derniers films notés (titre, note, date). Tes critiques restent privées.</p><p class="note">Pour inviter des amis : bouton Partager du site, avec le niveau Contributeur pour qu’ils puissent enregistrer leur progression et jouer en duel. Chacun garde sa propre progression.</p>'+
+    '<p class="note">Visibles : ton avatar, ton grade, tes chiffres, tes coups de cœur et tes 8 derniers films notés (titre, note, date). Tes critiques restent privées.</p><p class="note">Pour inviter des amis : page <a href="#amis">Amis</a>, bouton « Inviter un ami ». Il crée un lien valable 14 jours ; dès que ton ami l’ouvre et se connecte, vous êtes amis. Tu peux aussi chercher un cinéphile par son nom. Chacun garde sa propre progression.</p>'+
     '<div class="row"><a class="btn" href="#classement">Voir le classement</a></div></section>';
 }
 function pfEditWire(){
@@ -603,7 +603,7 @@ async function viewClassement(){
     if(!rows.length){box.innerHTML='<div class="card"><p>Personne pour l’instant. Ton profil apparaîtra dans quelques secondes.</p></div>';return;}
     box.innerHTML='<div class="tablewrap"><table class="xpt lbt"><thead><tr><th>#</th><th>Cinéphile</th><th>Grade</th><th>XP</th><th>Séances</th><th>Pays</th><th>Badges</th></tr></thead><tbody>'+
       rows.map((r,i)=>'<tr class="'+(r.id===UID?"me":"")+'"><td class="mono">'+(i+1)+'</td><td><a class="lb-n" href="#profil-'+esc(r.id)+'">'+avHTML(r.av,urls[r.id],"av-s")+nameHTML(names[r.id]||(r.id===UID?"Toi":"Un cinéphile"),r.col)+'</a>'+(r.id===UID?' <span class="pill now">toi</span>':'')+'</td><td>'+esc(r.niveau||"")+'</td><td class="mono">'+(r.xp||0)+'</td><td class="mono">'+(r.seances||0)+'</td><td class="mono">'+(r.pays||0)+'</td><td class="mono">'+(r.nbBadges||0)+'</td></tr>').join("")+'</tbody></table></div>'+
-      (rows.length<2?'<p class="note">Partage le site avec tes amis (bouton Partager, niveau Contributeur) pour les voir apparaître ici.</p>':'');
+      (rows.length<2?'<p class="note">Invite tes amis depuis la page <a href="#amis">Amis</a> (lien valable 14 jours) pour les voir apparaître ici.</p>':'');
   }catch(e){console.warn(e);box.innerHTML='<div class="card"><p>Le classement n’a pas pu être chargé. Réessaie dans un instant.</p></div>';}
 }
 ROUTES.badges=viewBadges;ROUTES.profil=()=>viewProfil();ROUTES.classement=viewClassement;

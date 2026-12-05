@@ -91,7 +91,7 @@ ACTS["theme-cycle"]=el=>{
 /* ---------- menu téléphone (feuille qui monte du bas) ---------- */
 function mnavHTML(){
   const cur=location.hash||"#",th=(S.prefs&&S.prefs.ui&&S.prefs.ui.theme)||"auto";
-  const acc=[["Profil","#profil"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Badges","#badges"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"],["Projectionniste","#projectionniste"]];
+  const acc=[["Profil","#profil"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Ma bibliothèque","#bibliotheque"],["Bandes originales","#bo"],["Badges","#badges"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"],["Projectionniste","#projectionniste"]];
   return '<div class="mnav-top"><b>Menu</b><button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
     '<nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(m=>'<a href="'+m[1]+'"'+(cur===m[1]||(m[1]!=="#"&&cur.startsWith(m[1]))?' aria-current="page"':'')+'>'+m[0]+'</a>').join("")+'</nav>'+

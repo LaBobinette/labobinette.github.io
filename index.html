@@ -3638,7 +3638,7 @@ body.cx-app.cx-code .cx-g{display:none}
   .pf-nav button,.pf-nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
   .pf-nav a{padding:0 14px;font-size:.82rem}
   /* ordre : favoris, À voir, Journal, puis le reste */
-  .pf-grid{display:flex;flex-direction:column;gap:0}
+  .pf-grid{display:flex;flex-direction:column;align-items:stretch;gap:0} /* v121d : stretch, sinon les blocs se rétrécissent */
   .pf-main,.pf-side{display:contents}
   .pf-grid .lb-sec{order:10;margin-top:22px}
   .pf-grid .pf-s-fav{order:1;margin-top:14px}

@@ -88,17 +88,9 @@ function viewHome(){
   const mysF=typeof GAME_FILM!=="undefined"?filmById(GAME_FILM["jeu-devine-jour"]):null;
   const bd=f=>f&&TMDB[f.id]&&TMDB[f.id].b?TMDB[f.id].b:"";
   const mid=[hmMid("#jeu-devine-jour","Jouer","Le film mystère du jour",dvDone?(dv.dailyWon?"Trouvé ✓ · série de "+(dv.dailyStreak||0)+" j":"Pas trouvé : revanche demain"):"Cinq indices, une seule chance · 10 XP",bd(mysF))];
-  const svc=(S.prefs.services||[]).filter(k=>typeof SERVICES!=="undefined"&&SERVICES.some(s=>s.k===k));
-  let soir=null;
-  if(svc.length&&typeof dispoSrc==="function"&&dispoSrc()){
-    const seenT=new Set(J.entries.map(e=>norm(e.t)));
-    const av=FILMS.filter(f=>!seenT.has(norm(f.t))&&TMDB[f.id]&&TMDB[f.id].b).map(f=>[f,dispoList(dispoFilm(f),svc)]).filter(x=>x[1].length);
-    if(av.length)soir=seedShuffle(av,dayNum()*7+3)[0];
-  }
-  mid.push(soir?hmMid("#film-"+soir[0].id,"Ce soir sur tes plateformes",esc(soir[0].t),esc(soir[0].r)+" · "+esc(soir[1][0].l.replace(" (location)","")),bd(soir[0]))
-    :hmMid("#filmdusoir","Film du soir","Que regarder ce soir ?","Ton humeur, ta durée, tes plateformes",bd(bdAt(7))));
-  mid.push(wk&&(wk.films||[]).length?hmMid("#sorties","Au cinéma cette semaine",wk.films.length+" sortie"+(wk.films.length>1?"s":""),wk.films.slice(0,3).map(f=>esc(f.t)).join(" · "),"")
-    :hmMid("#cinemas","Séances","Les programmes de tes cinémas","Lille et Aix, relevés chaque matin",""));
+  /* v116 : « Ce soir sur tes plateformes » et « Au cinéma cette semaine » deviennent des rangées plus bas */
+  mid.push(hmMid("#filmdusoir","Film du soir","Que regarder ce soir ?","Ton humeur, ta durée, tes plateformes",bd(bdAt(7))));
+  mid.push(hmMid("#cinemas","Séances","Les programmes de tes cinémas","Lille et Aix, relevés chaque matin",""));
   // petites cartes
   const img=e=>{if(!e)return "";if(e.fid){const u=posterImg(e.fid);if(u)return u;}const f=e.fid?null:findFilmByTitle(e.t,e.a);if(f){const u=posterImg(f.id);if(u)return u;}try{return typeof affP==="function"?affP(jslug(e.t,e.a))||"":"";}catch(_){return "";}};
   const legP=seedShuffle(FILMS.filter(f=>f.leg&&TMDB[f.id]&&TMDB[f.id].p),weekNum()*131).map(f=>TMDB[f.id].p);
@@ -120,13 +112,70 @@ function viewHome(){
     (hmPhone()?'<details class="lb-fold" id="lb-fold"'+(hmFoldOpen()?" open":"")+'><summary>Parcourir / chercher un film</summary>'+browse+'</details>':browse)+
     '<section class="lb-sec hm-une">'+lbHead("À la une","#films","Plus",' data-act="films-go" data-vu="nonvus"')+lbRow("sel",sel,true)+'<p class="note">Douze films renouvelés chaque lundi, ceux que tu n’as pas vus d’abord.</p></section>'+
     '<section class="lb-sec hm-today">'+lbHead("Pour aujourd’hui")+big+'<div class="hm-mid">'+mid.join("")+'</div></section>'+
-    '<section class="lb-sec hm-espace">'+lbHead("Ton espace")+'<div class="hm-small">'+small.join("")+'</div></section>';
+    '<section class="lb-sec hm-espace">'+lbHead("Ton espace")+'<div class="hm-small">'+small.join("")+'</div></section>'+hmRowsHTML();
   const q=document.getElementById("lb-q");
   q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();homeFind(q.value);}});
   q.addEventListener("change",()=>{const f=findFilmByTitle(q.value);if(f)location.hash="film-"+f.id;});
   document.querySelectorAll(".lb-track").forEach(lbArrows);
   homeFriends();
   document.querySelectorAll(".lb-track").forEach(tr=>tr.addEventListener("scroll",()=>lbArrows(tr),{passive:true}));
+  hmRowsFill();
+}
+/* ---------- v116 : rangées d'affiches sous les blocs du haut
+   ordre : amis, pour toi, au cinéma, ce soir sur tes plateformes, activité récente ---------- */
+function hmSec(id,title,href,label,act){return '<section class="lb-sec hm-r" id="hm-r-'+id+'" hidden>'+lbHead(title,href,label,act)+'<div class="hm-r-b"></div></section>';}
+function hmRowsHTML(){
+  return hmSec("amis","Nouveautés de tes amis","#amis","Tes amis")+hmSec("toi","Pour toi","#films","Plus",' data-act="films-go" data-vu="nonvus"')+
+    hmSec("cine","Au cinéma cette semaine","#sorties","Toutes les sorties")+hmSec("soir","Ce soir sur tes plateformes","#filmdusoir","Film du soir")+hmSec("act","Ton activité récente","#journal","Ton journal");
+}
+function hmCap(t){return '<div class="lb-st small"><span class="hm-cap">'+t+'</span></div>';}
+function hmPut(id,cells,note){
+  const s=document.getElementById("hm-r-"+id);if(!s)return false;
+  const b=s.querySelector(".hm-r-b");
+  if(!cells||!cells.length){if(!note){s.hidden=true;return false;}b.innerHTML='<p class="note">'+note+'</p>';s.hidden=false;return true;}
+  b.innerHTML=lbRow("r-"+id,cells);s.hidden=false;
+  const tr=document.getElementById("lbt-r-"+id);if(tr){lbArrows(tr);tr.addEventListener("scroll",()=>lbArrows(tr),{passive:true});}
+  return true;
+}
+/* réessaie quand les données arrivent (critiques.json, dispo.json chargés à part) */
+function hmLater(ready,fill,n){if(!document.getElementById("hm-r-cine"))return;if(ready()){fill();return;}if((n||0)<25)setTimeout(()=>hmLater(ready,fill,(n||0)+1),400);else fill();}
+function hmPourToi(J){
+  const W={r:{},g:{},p:{},d:{}},add=(o,k,v)=>{if(k)o[k]=(o[k]||0)+v;};
+  let n=0;
+  J.entries.forEach(e=>{const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a);if(!f)return;const w=(e.r?e.r-2.5:0)+(e.like?1.5:0);if(w<=0)return;n++;
+    add(W.r,f.r,w);String(f.g||"").split(/,\s*/).forEach(g=>add(W.g,g,w));add(W.p,f.p,w);add(W.d,Math.floor(f.a/10),w);});
+  if(n<3)return [];
+  const seen=new Set(J.entries.map(e=>e.fid||norm(e.t)));
+  const sc=FILMS.filter(f=>TMDB[f.id]&&TMDB[f.id].p&&!seen.has(f.id)&&!seen.has(norm(f.t))).map(f=>{
+    let s=3*(W.r[f.r]||0)+0.7*(W.p[f.p]||0)+0.5*(W.d[Math.floor(f.a/10)]||0);String(f.g||"").split(/,\s*/).forEach(g=>s+=W.g[g]||0);
+    return [f,s];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  return seedShuffle(sc.slice(0,30),dayNum()*17).slice(0,14).map(x=>x[0]);
+}
+function hmRowsFill(){
+  const J=typeof JOURNAL!=="undefined"?JOURNAL:{entries:[],watch:[]};
+  // 3. pour toi
+  hmPut("toi",hmPourToi(J).map(f=>'<div class="lb-cell">'+poster(f)+hmCap(esc(f.r||""))+'</div>'));
+  // 5. activité récente : les 6 derniers films notés
+  hmPut("act",J.entries.filter(e=>e.r||e.like).slice(0,6).map(e=>'<div class="lb-cell">'+entryPoster(e)+'<div class="lb-st small">'+(e.r?stars(e.r):'')+(e.like?'<span class="s-heart on">'+IC.heart+'</span>':'')+'</div></div>'),
+    J.entries.length?"":'Note tes premiers films : ils s’afficheront ici. <a href="#journal" data-act="lb-log">Noter un film</a>');
+  // 4. au cinéma cette semaine (semaines de critiques.json)
+  if(typeof critLoad==="function")critLoad();
+  hmLater(()=>typeof CRIT!=="undefined"&&CRIT.d,()=>{
+    const t=todayStr(),ws=typeof critWeeks==="function"?critWeeks():[];
+    const w=ws.filter(x=>x.d&&x.d<=t&&addDays(x.d,6)>=t)[0]||ws.filter(x=>x.d&&x.d>t)[0];
+    const f=w?(w.f||[]):[],nw=f.filter(x=>!x.rep);
+    hmPut("cine",(nw.length?nw:f).slice(0,16).map(x=>'<div class="lb-cell">'+cPoster({key:String(x.a),x:x})+hmCap(esc(x.r||String(x.g||"").split(",")[0]||""))+'</div>'));
+  });
+  // 1. ce soir sur tes plateformes
+  const svc=(S.prefs.services||[]).filter(k=>typeof SERVICES!=="undefined"&&SERVICES.some(s=>s.k===k));
+  if(!svc.length){hmPut("soir",null,'Choisis tes plateformes (Netflix, Canal+, Prime Video…) pour voir ici ce que tu peux regarder ce soir. <a href="#filmdusoir">Choisir mes plateformes</a>');}
+  else hmLater(()=>typeof dispoSrc==="function"&&dispoSrc(),()=>{
+    if(typeof dispoSrc!=="function"||!dispoSrc()){hmPut("soir",null);return;}
+    const seenT=new Set(J.entries.map(e=>norm(e.t)));
+    const av=FILMS.filter(f=>!seenT.has(norm(f.t))&&TMDB[f.id]&&TMDB[f.id].p).map(f=>[f,dispoList(dispoFilm(f),svc)]).filter(x=>x[1].length);
+    hmPut("soir",seedShuffle(av,dayNum()*7+3).slice(0,16).map(x=>'<div class="lb-cell">'+poster(x[0])+hmCap(esc(x[1][0].l.replace(" (location)","")))+'</div>'),
+      av.length?"":"Aucun film du catalogue n’est disponible sur tes plateformes en ce moment.");
+  });
 }
 async function homeFriends(){
   if(typeof DB==="undefined"||!DB||!document.getElementById("home-amis"))return;
@@ -140,6 +189,7 @@ async function homeFriends(){
     const cells=items.slice(0,14).map(it=>{const q=ps[it.id]||{},nm=q.name||"Un ami";
       return '<div class="lb-cell fr-cell">'+recPoster(it.r)+'<a class="fr-av" href="#profil-'+esc(it.id)+'" title="'+esc(nm)+'">'+avHTML(it.p.av,q.avatarUrl,"",nm)+'</a>'+
         '<div class="lb-st small"><span class="fr-n">'+esc(String(nm).split(/\s+/)[0])+'</span>'+(it.r[2]?stars(it.r[2]):'')+(it.r[3]?'<span class="s-heart on">'+IC.heart+'</span>':'')+'</div></div>';});
+    if(cells.length)hmPut("amis",cells); /* v116 : rangée « Nouveautés de tes amis » */
     const box=document.getElementById("home-amis");if(!box||!cells.length)return;
     const who=[...new Set(items.slice(0,14).map(it=>(ps[it.id]||{}).name||"Un ami"))].map(n=>String(n).split(/\s+/)[0]);
     box.outerHTML=hmSmall("#classement","Amis","Nouveautés de tes amis",esc(who.slice(0,3).join(", "))+(who.length>3?" et "+(who.length-3)+" autre"+(who.length>4?"s":""):""),items.slice(0,3).map(it=>{const r=it.r;const f=findFilmByTitle(r[0],r[1]);return f?posterImg(f.id):(typeof affP==="function"?affP(jslug(r[0],r[1])):"");}));

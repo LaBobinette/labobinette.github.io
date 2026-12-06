@@ -78,6 +78,7 @@ function applyTheme(t){
   try{if(t==="auto")localStorage.removeItem("bobine-theme");else localStorage.setItem("bobine-theme",t);}catch(e){}
   try{if(typeof themeMeta==="function")themeMeta();}catch(e){}
   const b=document.querySelector(".mnav-theme");if(b){b.textContent="Thème : "+THEME_LBL[t];b.dataset.v=t;}
+  if(typeof mnavThemeSync==="function")mnavThemeSync();
 }
 window.applyTheme=applyTheme;
 ACTS["theme-cycle"]=el=>{
@@ -89,15 +90,33 @@ ACTS["theme-cycle"]=el=>{
 };
 
 /* ---------- menu téléphone (feuille qui monte du bas) ---------- */
+/* v116 : bandeau du profil avec barre d'XP, titres en petites capitales, compteurs, liseré sur la rubrique ouverte,
+   thème en sélecteur Sombre / Clair (« Automatique » reste dans les Réglages) */
+function mnavDark(){const th=(S.prefs&&S.prefs.ui&&S.prefs.ui.theme)||"auto";return th==="dark"||(th!=="light"&&(()=>{try{return matchMedia("(prefers-color-scheme: dark)").matches;}catch(_){return true;}})());}
+function mnavThemeSync(){const dk=mnavDark();document.querySelectorAll(".mnav-th button").forEach(b=>{const on=(b.dataset.v==="dark")===dk;b.setAttribute("aria-pressed",on?"true":"false");});}
 function mnavHTML(){
-  const cur=location.hash||"#",th=(S.prefs&&S.prefs.ui&&S.prefs.ui.theme)||"auto";
+  const cur=location.hash||"#",isCur=h=>cur===h||(h!=="#"&&cur.startsWith(h));
+  const J=typeof JOURNAL!=="undefined"?JOURNAL:{entries:[],watch:[]};
+  const unread=typeof msgUnread==="function"&&typeof DB!=="undefined"&&DB&&UID?msgUnread():0;
+  const cnt={"#journal":J.entries.length,"#journal-avoir":J.watch.length,"#collection":Object.keys(S.cards||{}).length};
+  const nTag=(h)=>h==="#messages"?(unread?'<span class="mnav-n hot" aria-label="'+unread+' non lu'+(unread>1?"s":"")+'">'+unread+'</span>':''):(cnt[h]?'<span class="mnav-n">'+cnt[h].toLocaleString("fr-FR")+'</span>':'');
   const acc=[["Profil","#profil"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Ma bibliothèque","#bibliotheque"],["Bandes originales","#bo"],["Badges","#badges"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"],["Projectionniste","#projectionniste"]];
-  return '<div class="mnav-top"><b>Menu</b><button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
+  const nm=typeof acctName==="function"?acctName():"Mon compte",X=xpLvl(S.xp),lv=level(S.xp);
+  const link=(m)=>'<a href="'+m[1]+'"'+(isCur(m[1])?' aria-current="page"':'')+'><span>'+m[0]+'</span>'+nTag(m[1])+'</a>';
+  const dk=mnavDark();
+  return '<div class="mnav-top"><a class="mnav-me" href="#profil">'+(typeof avHTML==="function"?avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name):'')+
+      '<span class="mnav-mt"><b>'+esc(nm)+'</b><small>Niveau '+X.L+' · '+esc(lv.name)+'</small>'+
+      '<span class="mnav-xp" role="progressbar" aria-label="Progression vers le niveau '+(X.L+1)+'" aria-valuemin="0" aria-valuemax="'+X.need+'" aria-valuenow="'+X.cur+'"><i style="width:'+X.pct+'%"></i></span>'+
+      '<small class="mnav-xpt">'+X.cur+' / '+X.need+' XP</small></span></a>'+
+      '<button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
-    '<nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(m=>'<a href="'+m[1]+'"'+(cur===m[1]||(m[1]!=="#"&&cur.startsWith(m[1]))?' aria-current="page"':'')+'>'+m[0]+'</a>').join("")+'</nav>'+
-    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(a=>{const n=a[1]==="#messages"&&typeof msgUnread==="function"&&DB&&UID?msgUnread():0;return '<a href="'+a[1]+'">'+a[0]+(n?' <span class="pill now">'+n+'</span>':"")+'</a>';}).join("")+'</nav>'+
-    '<button type="button" class="mnav-theme" data-act="theme-cycle" data-v="'+th+'" style="display:block;width:100%;min-height:44px;margin-top:8px;text-align:left;padding:10px 14px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer">Thème : '+THEME_LBL[th]+'</button>';
+    '<p class="mnav-g">Rubriques</p><nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(link).join("")+'</nav>'+
+    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(link).join("")+'</nav>'+
+    '<p class="mnav-g">Affichage</p><div class="mnav-th" role="group" aria-label="Thème">'+
+      '<button type="button" data-act="theme-set" data-v="dark" aria-pressed="'+(dk?"true":"false")+'">Sombre</button>'+
+      '<button type="button" data-act="theme-set" data-v="light" aria-pressed="'+(dk?"false":"true")+'">Clair</button></div>';
 }
+ACTS["theme-set"]=el=>{const v=el.dataset.v==="light"?"light":"dark";if(typeof uiSet==="function")uiSet("theme",v);else applyTheme(v);mnavThemeSync();};
 function mnavOpen(){
   let s=document.getElementById("mnav");
   if(!s){s=document.createElement("div");s.id="mnav";s.className="mnav";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.setAttribute("aria-label","Menu");document.body.appendChild(s);
@@ -106,7 +125,7 @@ function mnavOpen(){
   document.body.classList.add("mnav-on");s.hidden=false;requestAnimationFrame(()=>s.classList.add("open"));
   const q=document.getElementById("mnav-q");q.addEventListener("input",()=>{if(q.value.trim())navCatLoad();document.getElementById("mnav-res").innerHTML=q.value.trim()?navResHTML(q.value):"";});
   const b=document.getElementById("mnav-btn");if(b)b.setAttribute("aria-expanded","true");
-  setTimeout(()=>{const f=s.querySelector(".mnav-main a");if(f)f.focus();},60);
+  setTimeout(()=>{const f=s.querySelector(".mnav-main a");if(f)f.focus({preventScroll:true});},60);
 }
 function mnavClose(){
   const s=document.getElementById("mnav");if(!s||s.hidden)return;

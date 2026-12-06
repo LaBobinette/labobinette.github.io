@@ -3404,6 +3404,11 @@ body.cx-app.cx-code .cx-g{display:none}
 .mnav-xp{display:block;height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:2px}
 .mnav-xp i{display:block;height:100%;border-radius:6px;background:var(--accent)}
 .mnav-xpt{font-family:var(--f-mono);font-size:.72rem!important}
+/* v120b : icône Messages en haut du menu téléphone, pastille orange = non lus */
+.mnav-msg{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--sunk);color:var(--ink);text-decoration:none}
+.mnav-msg svg.fab-env{width:24px;height:24px;color:currentColor;filter:none}
+.mnav-msg .mnav-mn{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:var(--accent);color:#1b1206;font-family:var(--f-mono);font-size:.7rem;font-weight:700;line-height:1}
+.mnav-msg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mnav-g{margin:14px 0 6px;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .mnav-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
 .mnav-main a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:0 14px;border-radius:10px;background:var(--sunk);text-decoration:none;color:var(--ink);font-weight:600;font-size:1.02rem;text-align:left}

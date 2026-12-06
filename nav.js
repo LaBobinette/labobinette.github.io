@@ -108,6 +108,7 @@ function mnavHTML(){
       '<span class="mnav-mt"><b>'+esc(nm)+'</b><small>Niveau '+X.L+' · '+esc(lv.name)+'</small>'+
       '<span class="mnav-xp" role="progressbar" aria-label="Progression vers le niveau '+(X.L+1)+'" aria-valuemin="0" aria-valuemax="'+X.need+'" aria-valuenow="'+X.cur+'"><i style="width:'+X.pct+'%"></i></span>'+
       '<small class="mnav-xpt">'+X.cur+' / '+X.need+' XP</small></span></a>'+
+      (typeof DB!=="undefined"&&DB&&UID&&typeof FAB_MSG!=="undefined"?'<a class="mnav-msg" href="#messages" aria-label="Messages'+(unread?" : "+unread+" non lu"+(unread>1?"s":""):"")+'">'+FAB_MSG+(unread?'<span class="mnav-mn" aria-hidden="true">'+(unread>9?"9+":unread)+'</span>':'')+'</a>':'')+ /* v120b : Messages dans l'en-tête du menu */
       '<button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
     '<p class="mnav-g">Rubriques</p><nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(link).join("")+'</nav>'+
@@ -154,7 +155,7 @@ function navInit(){
   if(fab&&fab.dataset.v!=="3"){fab.dataset.v="3";fab.hidden=false;fab.setAttribute("aria-label","Demander au Projectionniste");fab.title="Demander au Projectionniste";fab.innerHTML=FAB_PJ+'<span class="fab-l">Projectionniste</span>';
     new MutationObserver(()=>{if(fab.hidden)fab.hidden=false;}).observe(fab,{attributes:true,attributeFilter:["hidden"]});}
   /* v120 : bouton Messages flottant (téléphone seulement, au-dessus du Projectionniste) */
-  if(!document.getElementById("fab-msg")){const m=document.createElement("a");m.id="fab-msg";m.className="fab fab-msg";m.href="#messages";m.hidden=true;document.body.appendChild(m);}
+  /* v120b : bouton flottant retiré, Messages est en haut du menu téléphone (icône + pastille) */
   fabMsgSync();window.addEventListener("hashchange",fabMsgSync);
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"){navSearchClose();mnavClose();}

@@ -116,6 +116,7 @@ function avPublic(){const a=myAv();return a.k==="asset"&&okId(a.id)?{k:"asset",i
 /* v107 : libellé du compte = pseudo Letterboxd, sinon prénom claude.ai, sinon « Mon compte » */
 function acctName(){
   const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";
+  const ps=typeof myPseudo==="function"?myPseudo():"";if(ps)return ps;
   return p||(ME&&ME.name?String(ME.name).split(/\s+/)[0]:"")||"Mon compte";
 }
 function avChip(){
@@ -283,7 +284,8 @@ function myProfileData(){
     listes:typeof lstPublic==="function"?lstPublic():[],
     rk:typeof rkPublic==="function"?rkPublic():[],
     maj:todayStr(),
-    ...(typeof BACKEND!=="undefined"?BACKEND.profileExtra():{})
+    ...(typeof BACKEND!=="undefined"?BACKEND.profileExtra():{}),
+    ...((n=>n?{nom:n}:{})(typeof myPseudo==="function"&&myPseudo()||(typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):""))) /* v121 : pseudo choisi, sinon pseudo Letterboxd */
   };
 }
 function syncProfile(){
@@ -494,6 +496,7 @@ async function viewProfil(id){
     let name="Toi";
     if(typeof USER!=="undefined"&&USER){try{const m=await USER.me();name=m.name||"Toi";}catch(e){}}
     {const lp=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";if(lp)name=lp;} /* v107 : pseudo Letterboxd en priorité */
+    if(typeof myPseudo==="function"&&myPseudo())name=myPseudo(); /* v121 : pseudo choisi avant tout */
     if(!/^#profil/.test(location.hash))return;
     const ph=pfPh();
     app().innerHTML=jTabs("p")+profileCard(myProfileData(),name,true,ME&&ME.avatarUrl)+(ph?

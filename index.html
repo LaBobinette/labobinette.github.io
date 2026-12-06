@@ -1180,6 +1180,26 @@ body.filmmode footer{border-top-color:rgba(255,255,255,.08)}
 .th-r{display:grid;justify-items:end;gap:4px}
 .th-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-family:var(--f-mono);font-size:.75rem;display:grid;place-items:center}
 .msg-thread .chat{max-height:62vh;min-height:120px}
+/* v121 : page Amis et messages, « Vu », pseudo */
+.amis-tabs{margin-bottom:14px}
+.amis-acts{margin-bottom:14px;display:flex;flex-wrap:nowrap;gap:8px;max-width:520px}
+.amis-acts .btn{flex:1 1 0;min-width:0;width:auto;margin:0;white-space:nowrap;padding-inline:10px}
+.amis-acts .btn.on{border-color:var(--accent);color:var(--accent)}
+.amis-list{margin-top:4px}
+.amis-list .th-tx b a{color:inherit;text-decoration:none}
+.ami-dem{border-color:var(--accent)}
+.ami-dem{grid-template-columns:auto minmax(0,1fr)}
+.ami-dem-b{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;justify-items:start}
+.mini.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ami-att-r{opacity:.72}
+.th-vu{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.04em;color:var(--muted)}
+.msg-vu{justify-self:end;margin:-4px 4px 0;font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.pseudo-f{display:grid;gap:6px}
+.pseudo-f .note{margin:0}
+.pseudo-f .row{flex-wrap:nowrap}
+.pseudo-f .inp{flex:1;min-width:0}
+.amis-pseudo{margin-bottom:14px}
+#amis-add .ami-add{margin-bottom:14px}
 .msgx{display:grid;gap:8px}
 .msg-t{font-family:var(--f-mono);font-size:.74rem;opacity:.7;justify-self:end}
 .msg-att{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;padding:8px;border-radius:10px;background:rgba(0,0,0,.12);min-width:0}
@@ -4186,6 +4206,7 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
 <script src="affiches.js"></script>
 <script src="messages.js"></script><script src="amis.js"></script><script src="invite.js"></script>
 <script src="journal2.js"></script>
+<script src="amis2.js"></script>
 <script src="classement.js"></script>
 <script src="classement2.js"></script>
 <script src="partage.js"></script>

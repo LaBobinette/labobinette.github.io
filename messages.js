@@ -23,7 +23,7 @@ DBREADY.push(db=>{
     const list=snap.docs.map(d=>msgClean(d.id,d.data(),box)).filter(Boolean);
     if(box==="m"&&MSG.ready&&!MSG.first){const old=new Set(MSG.inbox.map(m=>m.id));const nw=list.filter(m=>!old.has(m.id)&&!m.lu);if(nw.length)msgNames(nw.map(m=>m.from)).then(()=>toast("✉ Nouveau message de "+(MSG.names[nw[0].from]||"un ami")));}
     MSG[key]=list;if(box==="m"){MSG.first=false;if(typeof trSync==="function")try{trSync();}catch(e){console.warn(e);}}MSG.ready=true;
-    msgNames(list.map(m=>box==="m"?m.from:m.to)).then(()=>{renderStats();if(typeof fabMsgSync==="function")fabMsgSync();if(/^#messages/.test(location.hash))msgRefresh();});
+    msgNames(list.map(m=>box==="m"?m.from:m.to)).then(()=>{renderStats();if(typeof fabMsgSync==="function")fabMsgSync();if(/^#(messages|amis$)/.test(location.hash))msgRefresh();});
   },e=>console.warn("Messages",e));}catch(e){console.warn(e);}};
   sub("m","inbox");sub("sent","sent");
 });
@@ -80,7 +80,7 @@ function msgCard(m){
 function viewThread(id){
   setTab("journal");
   if(!okId(id)){location.hash="messages";return;}
-  let h=jTabs("msg")+back("#messages","Messages");
+  let h=back("#amis","Amis");
   if(!DB||!UID){app().innerHTML=h+msgNeedDb();return;}
   const t=msgThreads().find(x=>x.id===id),list=t?t.list:[];
   h+='<section class="card msg-thread"><div class="row">'+avHTML(null,MSG.urls[id],"av-m",msgName(id))+'<h2>'+esc(msgName(id))+'</h2></div>'+
@@ -94,7 +94,7 @@ function viewThread(id){
 }
 function msgRefresh(){
   const h=location.hash.replace(/^#/,"");
-  if(h==="messages")viewMessages();
+  if(h==="messages"||h==="amis"){if(document.getElementById("amis-list")&&typeof amisListDraw==="function")amisListDraw();else viewMessages();} /* v121 : page Amis réunie */
   else if(h.startsWith("messages-")){
     const ta=document.getElementById("msg-txt"),draft=ta?ta.value:"",foc=document.activeElement===ta;
     viewThread(h.slice(9));

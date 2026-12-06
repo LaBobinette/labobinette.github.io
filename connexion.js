@@ -127,6 +127,7 @@ function cxAccountHTML(){
   return '<section class="card rg-sec cx-acc" id="rg-compte"><p class="eyebrow">Mon compte</p>'+
     '<div class="rg-row"><div><b>Connecté avec '+how+'</b><p class="cx-mail-a">'+esc(a.email||"adresse inconnue")+'</p>'+(a.name?'<p class="note">'+esc(a.name)+'</p>':'')+
     '<p class="note">Cette adresse n’est visible que par toi. Sur ton autre appareil, ouvre Réglages : si l’adresse n’est pas la même, c’est un autre compte.</p></div></div>'+
+    (typeof pseudoFormHTML==="function"?'<div class="rg-row"><div style="flex:1">'+pseudoFormHTML()+'</div></div>':'')+
     '<div class="rg-row"><div><b>Réunir deux comptes</b><p class="note">Sur l’appareil relié au mauvais compte : « Changer de compte », puis choisis le bon. La progression de cet appareil s’ajoute à celle du bon compte, rien n’est effacé.</p></div>'+
     '<div class="row"><button class="btn" data-act="be-switch">Changer de compte</button><button class="btn ghost" data-act="be-out">Se déconnecter</button></div></div></section>';
 }

@@ -85,20 +85,28 @@ function viewThread(id){
   const t=msgThreads().find(x=>x.id===id),list=t?t.list:[];
   h+='<section class="card msg-thread"><div class="row">'+avHTML(null,MSG.urls[id],"av-m",msgName(id))+'<h2>'+esc(msgName(id))+'</h2></div>'+
     '<div class="chat" id="msg-chat">'+(list.length?list.map(msgCard).join(""):'<p class="muted">Écris-lui le premier message.</p>')+'</div>'+
-    '<form class="msg-form" id="msg-form" data-to="'+id+'" autocomplete="off"><label for="msg-txt" class="sr">Message</label><textarea id="msg-txt" rows="2" maxlength="'+MSG_MAX+'" placeholder="Ton message…"></textarea>'+
-    '<div class="row"><button class="btn primary" type="submit">Envoyer</button><button class="btn ghost" type="button" data-act="msg-film" data-to="'+id+'">Partager un film</button></div></form></section>';
+    '<form class="msg-form msg-ios" id="msg-form" data-to="'+id+'" autocomplete="off">'+ /* v121c : saisie façon Messages (iPhone) */
+    '<button class="msg-plus" type="button" data-act="msg-film" data-to="'+id+'" aria-label="Partager un film" title="Partager un film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'+
+    '<span class="msg-pill"><label for="msg-txt" class="sr">Message</label><textarea id="msg-txt" rows="1" maxlength="'+MSG_MAX+'" placeholder="Message" enterkeyhint="send"></textarea>'+
+    '<button class="msg-go" type="submit" aria-label="Envoyer" title="Envoyer" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></form></section>';
   app().innerHTML=h;
   const c=document.getElementById("msg-chat");if(c)c.scrollTop=c.scrollHeight;
   msgMarkRead(id);
-  document.getElementById("msg-form").addEventListener("submit",ev=>{ev.preventDefault();const ta=document.getElementById("msg-txt"),v=ta.value.trim();if(!v)return;ta.value="";msgSend(id,{k:"texte",txt:v});});
+  document.getElementById("msg-form").addEventListener("submit",ev=>{ev.preventDefault();const ta=document.getElementById("msg-txt"),v=ta.value.trim();if(!v)return;ta.value="";msgGrow(ta);msgSend(id,{k:"texte",txt:v});});
+  const ta0=document.getElementById("msg-txt");
+  ta0.addEventListener("input",()=>msgGrow(ta0));
+  /* sur ordinateur, Entrée envoie et Maj+Entrée va à la ligne ; sur téléphone, Entrée va à la ligne */
+  ta0.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing&&matchMedia("(hover:hover) and (pointer:fine)").matches){ev.preventDefault();ta0.form.requestSubmit();}});
 }
+/* v121c : la bulle de saisie grandit avec le texte (5 lignes environ), le bouton s'allume quand il y a du texte */
+function msgGrow(ta){if(!ta)return;ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,140)+"px";const b=ta.form&&ta.form.querySelector(".msg-go");if(b)b.disabled=!ta.value.trim();}
 function msgRefresh(){
   const h=location.hash.replace(/^#/,"");
   if(h==="messages"||h==="amis"){if(document.getElementById("amis-list")&&typeof amisListDraw==="function")amisListDraw();else viewMessages();} /* v121 : page Amis réunie */
   else if(h.startsWith("messages-")){
     const ta=document.getElementById("msg-txt"),draft=ta?ta.value:"",foc=document.activeElement===ta;
     viewThread(h.slice(9));
-    const t2=document.getElementById("msg-txt");if(t2){t2.value=draft;if(foc)t2.focus();}
+    const t2=document.getElementById("msg-txt");if(t2){t2.value=draft;msgGrow(t2);if(foc)t2.focus();}
   }
 }
 function msgMarkRead(id){

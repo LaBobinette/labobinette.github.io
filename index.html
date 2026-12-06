@@ -1211,6 +1211,18 @@ body.filmmode footer{border-top-color:rgba(255,255,255,.08)}
 .msg-ph img{width:100%;max-width:340px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
 .msg-ph span{font-family:var(--f-mono);font-size:.78rem;opacity:.85}
 .msg-form{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+/* v121c : saisie façon Messages (iPhone) : + à gauche, bulle arrondie, flèche d'envoi ronde à droite */
+.msg-form.msg-ios{display:flex;align-items:flex-end;gap:8px}
+.msg-plus{flex:none;width:36px;height:36px;margin-bottom:2px;border-radius:50%;border:1px solid var(--line);background:var(--sunk);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.msg-plus:hover{color:var(--ink);border-color:var(--accent)}
+.msg-plus svg{width:20px;height:20px}
+.msg-pill{position:relative;flex:1;min-width:0;display:block}
+.msg-ios textarea{display:block;width:100%;box-sizing:border-box;resize:none;overflow-y:auto;min-height:40px;max-height:140px;margin:0;padding:9px 46px 9px 15px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.35}
+.msg-ios textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.msg-go{position:absolute;right:5px;bottom:5px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;cursor:pointer;transition:opacity .15s,transform .15s}
+.msg-go svg{width:18px;height:18px}
+.msg-go:disabled{opacity:.35;cursor:default}
+.msg-go:not(:disabled):active{transform:scale(.92)}
 .share-box{width:min(100%,440px)}
 .share-box .msg-att{background:var(--sunk)}
 .sh-list{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow-y:auto}

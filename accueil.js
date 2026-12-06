@@ -151,13 +151,22 @@ function hmPourToi(J){
     return [f,s];}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   return seedShuffle(sc.slice(0,30),dayNum()*17).slice(0,14).map(x=>x[0]);
 }
+/* v116b : « Ton activité récente » : les films hors base prennent leur affiche dans le grand catalogue, que l’accueil ne charge pas
+   à l’ouverture (v113) ; s’il manque des affiches, on le charge 1 s après et on ne redessine que cette rangée */
+function hmActFill(){
+  const J=typeof JOURNAL!=="undefined"?JOURNAL:{entries:[],watch:[]};
+  const L=J.entries.filter(e=>e.r||e.like).slice(0,6),cells=L.map(e=>'<div class="lb-cell">'+entryPoster(e)+'<div class="lb-st small">'+(e.r?stars(e.r):'')+(e.like?'<span class="s-heart on">'+IC.heart+'</span>':'')+'</div></div>');
+  hmPut("act",cells,J.entries.length?"":'Note tes premiers films : ils s’afficheront ici. <a href="#journal" data-act="lb-log">Noter un film</a>');
+  const manque=cells.some(c=>!/<img /.test(c));
+  if(manque&&typeof CAT!=="undefined"&&!CAT.ti&&typeof catLoad==="function"&&!HOME.catAsk){HOME.catAsk=true;
+    setTimeout(()=>catLoad(()=>{if(document.getElementById("hm-r-act"))hmActFill();}),1000);}
+}
 function hmRowsFill(){
   const J=typeof JOURNAL!=="undefined"?JOURNAL:{entries:[],watch:[]};
   // 3. pour toi
   hmPut("toi",hmPourToi(J).map(f=>'<div class="lb-cell">'+poster(f)+hmCap(esc(f.r||""))+'</div>'));
   // 5. activité récente : les 6 derniers films notés
-  hmPut("act",J.entries.filter(e=>e.r||e.like).slice(0,6).map(e=>'<div class="lb-cell">'+entryPoster(e)+'<div class="lb-st small">'+(e.r?stars(e.r):'')+(e.like?'<span class="s-heart on">'+IC.heart+'</span>':'')+'</div></div>'),
-    J.entries.length?"":'Note tes premiers films : ils s’afficheront ici. <a href="#journal" data-act="lb-log">Noter un film</a>');
+  hmActFill();
   // 4. au cinéma cette semaine (semaines de critiques.json)
   if(typeof critLoad==="function")critLoad();
   hmLater(()=>typeof CRIT!=="undefined"&&CRIT.d,()=>{

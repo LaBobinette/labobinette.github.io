@@ -18,6 +18,7 @@ DBREADY.push(db=>{
     // v106 : on ne redessine que si les affiches ont changé, et sans revenir en haut de la page
     const sig=JSON.stringify(AFF);if(sig===affSig)return;affSig=sig;
     if(/^#(films|jfilm-|journal-avoir|profil)/.test(location.hash))softRoute();
+    else if(document.getElementById("hm-r-act")&&typeof hmActFill==="function")hmActFill(); /* v116b : affiches de « Ton activité récente » */
   },e=>console.warn("Affiches",e));}catch(e){console.warn(e);}
   setTimeout(affSync,8000);
 });

@@ -168,10 +168,10 @@ function jForm(){
 }
 function jBack(e){
   const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a),slug=jslug(e.t,e.a);
-  let img=null;
-  if(f){const t=TMDB[f.id],u=userImg(f.id);img=(t&&t.b)||(t&&t.p)||u||null;}
-  else img=userImg("j-"+slug)||(typeof affB==="function"?affB(slug):null);
-  return {img,st:grad(f?f.p:hashKey(slug))};
+  let img=null,tall=false;
+  if(f){const t=TMDB[f.id],u=userImg(f.id);img=(t&&t.b)||(t&&t.p)||u||null;tall=!!img&&!(t&&t.b);}
+  else{const u=userImg("j-"+slug),A=typeof AFF!=="undefined"?AFF[slug]:null;img=u||(typeof affB==="function"?affB(slug):null);tall=!!img&&(!!u||!(A&&typeof affOk==="function"&&affOk(A.b)));} /* v118 : affiche verticale (photo, ou pas d’image large) */
+  return {img,tall,st:grad(f?f.p:hashKey(slug))};
 }
 /* v108 téléphone : état des <details> repliables (survit aux redessins) */
 const JK={};
@@ -191,7 +191,7 @@ function viewJournal(){
   const months=Object.keys(byMonth).sort().reverse(),ph=false/* v115 : même présentation que le PC partout (mois non repliables, pas de carte à affiche, pas de menu ⋯) */;
   const list=months.map(m=>{
     const label=m.includes("?")?"Date inconnue":new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-    return (ph?'<details class="jmonth" data-jk="jm-'+m+'"'+jkAttr("jm-"+m,m===months[0])+'><summary><h3>'+esc(label)+'</h3><span class="jcount">'+byMonth[m].length+'</span></summary>':'<section class="jmonth"><h3 class="jmsep"><span class="jml">'+esc(label)+'</span><span class="jcount">'+byMonth[m].length+'</span></h3>')/* v115 : séparateur de mois discret (nom + nombre) */+'<ul class="jlist">'+byMonth[m].map(e=>{const jb=jBack(e),jp=ph?jRowPoster(e):null;return '<li class="jbg'+(ph?' jph':'')+'" style="'+jb.st+'">'+(ph?(jp?'<img loading="lazy" decoding="async" class="jpost" src="'+jp+'" alt="" loading="lazy">':'<span class="jpost jnopost" aria-hidden="true">'+esc((e.t||"?").charAt(0))+'</span>'):'')+(jb.img?'<span class="jimg" style="background-image:url('+jb.img+')"></span>':'')+'<span class="jd">'+(e.date?+e.date.slice(8,10):"–")+'</span><div class="jm">'+(e.fid?'<a href="#film-'+e.fid+'"><b><em>'+esc(e.t)+'</em></b></a>':'<a href="#jfilm-'+jslug(e.t,e.a)+'"><b><em>'+esc(e.t)+'</em></b></a>')+(e.a?' <span class="muted">'+e.a+'</span>':'')+'<div class="jx">'+stars(e.r)+(e.like?' <span class="heart" aria-label="Coup de cœur">♥</span>':'')+(typeof jRwTag==="function"?jRwTag(e):(e.rw?' <span class="mono muted">revu</span>':''))+(e.salle?' <span class="tag">en salle</span>':'')+'</div>'+
+    return (ph?'<details class="jmonth" data-jk="jm-'+m+'"'+jkAttr("jm-"+m,m===months[0])+'><summary><h3>'+esc(label)+'</h3><span class="jcount">'+byMonth[m].length+'</span></summary>':'<section class="jmonth"><h3 class="jmsep"><span class="jml">'+esc(label)+'</span><span class="jcount">'+byMonth[m].length+'</span></h3>')/* v115 : séparateur de mois discret (nom + nombre) */+'<ul class="jlist">'+byMonth[m].map(e=>{const jb=jBack(e),jp=ph?jRowPoster(e):null;return '<li class="jbg'+(ph?' jph':'')+'" style="'+jb.st+'">'+(ph?(jp?'<img loading="lazy" decoding="async" class="jpost" src="'+jp+'" alt="" loading="lazy">':'<span class="jpost jnopost" aria-hidden="true">'+esc((e.t||"?").charAt(0))+'</span>'):'')+(jb.img?'<span class="jimg'+(jb.tall?' jimg-p':'')+'" style="background-image:url('+jb.img+')"></span>':'')+'<span class="jd">'+(e.date?+e.date.slice(8,10):"–")+'</span><div class="jm">'+(e.fid?'<a href="#film-'+e.fid+'"><b><em>'+esc(e.t)+'</em></b></a>':'<a href="#jfilm-'+jslug(e.t,e.a)+'"><b><em>'+esc(e.t)+'</em></b></a>')+(e.a?' <span class="muted">'+e.a+'</span>':'')+'<div class="jx">'+stars(e.r)+(e.like?' <span class="heart" aria-label="Coup de cœur">♥</span>':'')+(typeof jRwTag==="function"?jRwTag(e):(e.rw?' <span class="mono muted">revu</span>':''))+(e.salle?' <span class="tag">en salle</span>':'')+'</div>'+
       (e.c?'<details class="jc"><summary>Critique</summary><p>'+esc(e.c)+'</p></details>':'')+'</div>'+
       (ph?'<details class="jmore"'+(jConfirmDel===e.id?" open":"")+'><summary aria-label="Actions pour '+esc(e.t)+'">⋯</summary>':'')+'<div class="jb"><button class="mini" data-act="j-edit" data-id="'+e.id+'">Modifier</button><button class="mini'+(jConfirmDel===e.id?" danger":"")+'" data-act="j-del" data-id="'+e.id+'">'+(jConfirmDel===e.id?"Confirmer ?":"Supprimer")+'</button></div>'+(ph?'</details>':'')+'</li>';}).join("")+'</ul>'+(ph?'</details>':'</section>');
   }).join("");
@@ -469,7 +469,7 @@ function parseCSV(text){
 function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function viewLetterboxd(){
   setTab("journal");
-  app().innerHTML=jTabs("lb")+pageHead("Journal","Relier Letterboxd","Letterboxd n’a pas de synchro automatique : on passe par son fichier d’export, dans les deux sens.")+
+  app().innerHTML=jTabs("lb")+pageHead("Journal","Relier Letterboxd","Deux façons : la synchronisation automatique avec ton pseudo (juste en dessous), ou l’import et l’export par fichier.")+lbxCard()+ /* v118 : synchro en tête de page */
     '<div class="grid2"><section class="card"><p class="eyebrow">Importer depuis Letterboxd</p>'+
     '<ol class="clean num"><li>Ouvre <b>letterboxd.com</b> dans ton <b>navigateur</b> (Chrome, Safari), pas dans l’appli Letterboxd.</li><li>Connecte-toi à ton compte.</li><li>Va dans <b>Settings</b>, puis l’onglet <b>Data</b>.</li><li>Touche <b>“Export your data”</b>.</li><li>Un fichier <span class="mono">letterboxd-pseudo-date.zip</span> se télécharge. Ne le décompresse pas.</li><li>Reviens ici et touche <b>Choisir le fichier</b>, puis <b>Parcourir</b> (ou <b>Fichiers</b>) et choisis ce <span class="mono">.zip</span>.</li></ol>'+
     '<details class="how"><summary style="min-height:44px;display:flex;align-items:center">Sur Android</summary><ol class="clean num"><li>Après l’export, le fichier est dans <b>Téléchargements</b>.</li><li>Tu le retrouves aussi dans l’appli <b>Fichiers</b> (Files).</li><li>Ici, touche <b>Choisir le fichier</b>, puis <b>Téléchargements</b>, puis le <span class="mono">.zip</span>.</li></ol></details>'+
@@ -480,7 +480,7 @@ function viewLetterboxd(){
     '<details class="how"><summary>Le bouton ne fait rien ? Colle le contenu à la place</summary><p class="note">Décompresse le fichier, ouvre <span class="mono">diary.csv</span> avec le Bloc-notes, sélectionne tout, copie et colle ici.</p><label for="lb-paste" class="sr">Contenu du fichier CSV</label><textarea id="lb-paste" rows="5" placeholder="Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date"></textarea><button class="btn" type="button" data-act="lb-paste">Importer le texte collé</button></details>'+
     '<a class="mini" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Ouvrir la page d’export de Letterboxd</a></section>'+
     '<section class="card"><p class="eyebrow">Exporter vers Letterboxd</p><p>Crée un fichier au format d’import de Letterboxd avec tous les films de ton journal ('+JOURNAL.entries.length+'), puis donne-le à leur page d’import.</p>'+
-    '<div class="row"><button class="btn primary" data-act="lb-export"'+(JOURNAL.entries.length?"":" disabled")+'>Exporter mon journal</button><a class="mini" href="https://letterboxd.com/import/" target="_blank" rel="noopener">Page d’import de Letterboxd</a></div><div id="lb-out"></div></section></div>'+lbxCard()+(typeof jDupCard==="function"?jDupCard():"");
+    '<div class="row"><button class="btn primary" data-act="lb-export"'+(JOURNAL.entries.length?"":" disabled")+'>Exporter mon journal</button><a class="mini" href="https://letterboxd.com/import/" target="_blank" rel="noopener">Page d’import de Letterboxd</a></div><div id="lb-out"></div></section></div>'+(typeof jDupCard==="function"?jDupCard():"");
   const inp=document.getElementById("lb-file"),drop=document.getElementById("lb-drop");
   document.getElementById("lb-pick").addEventListener("click",()=>{inp.value="";inp.click();});
   inp.addEventListener("change",()=>handleLbFile(inp.files[0]));
@@ -1212,9 +1212,9 @@ function lbxCard(){
   const p=lbxNorm(S.prefs.lbx),d=lbxDoc(),L=p&&d?d.u[p.toLowerCase()]:null;
   const st=!p?"Pas encore relié.":!d?"En attente du premier passage (chaque matin vers 7 h 30).":Array.isArray(L)?"Relié à "+esc(p)+" · flux lu le "+frDate(d.maj)+" ("+L.length+" entrées récentes).":"Relié à "+esc(p)+" : le flux sera lu au prochain passage du matin.";
   const pubTx=typeof PUBLIC_COPY!=="undefined"&&PUBLIC_COPY?'<p class="note">Sur ce site public : la lecture se fait une fois par jour (vers 6 h 45), pas en temps réel, et seulement pour les pseudos inscrits au relais ('+(typeof RELAIS_PRET!=="undefined"&&RELAIS_PRET?"bouton ci-dessous":"pour l’instant, demande l’inscription à labobinettedujour@gmail.com")+'). Le pseudo et les dernières entrées du flux public (titre, année, date, note, cœur) sont alors visibles dans un fichier public.</p>'+(typeof lbxRelaisHTML==="function"?lbxRelaisHTML():""):'';
-  return '<section class="card" style="margin-top:16px"><p class="eyebrow">Synchronisation automatique</p>'+pubTx+
+  return '<section class="card lbx-card" style="margin:0 0 16px"><p class="eyebrow">Synchronisation automatique</p>'+pubTx+
     '<p>Chaque matin, le site lit ton flux public Letterboxd (tes ~50 dernières entrées de journal) et ajoute à ton journal les films qui n’y sont pas encore, avec la date, la note, le revisionnage et le cœur. Aucun mot de passe : seulement ton pseudo. Ton journal Letterboxd doit être public, et ton profil visible des amis sur ce site pour que la tâche trouve ton pseudo.</p>'+
     '<div class="row"><label class="sr" for="lbx-in">Pseudo Letterboxd</label><input id="lbx-in" type="text" value="'+esc(p)+'" placeholder="Pseudo Letterboxd (ex. dans letterboxd.com/pseudo/)" autocomplete="off" style="flex:1;min-width:200px"><button class="btn" data-act="lbx-save">Enregistrer</button></div>'+
-    '<p class="note">'+st+' Pour l’historique complet, garde l’import par fichier ci-dessus.</p></section>';
+    '<p class="note">'+st+' Pour l’historique complet, garde l’import par fichier ci-dessous.</p></section>';
 }
 ACTS["lbx-save"]=()=>{const el=document.getElementById("lbx-in");const raw=el?el.value:"";const p=lbxNorm(raw);if(raw.trim()&&!p){toast("Pseudo invalide : lettres, chiffres et _ seulement");return;}S.prefs.lbx=p;save();lbxTry=0;lbxSync();toast(p?"Letterboxd relié : "+p:"Synchronisation Letterboxd retirée");viewLetterboxd();};

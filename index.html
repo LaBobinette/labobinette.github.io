@@ -446,6 +446,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .jlist li.jbg{position:relative;overflow:hidden;isolation:isolate;color:#fff;border-color:rgba(255,255,255,.12);background:linear-gradient(rgba(8,10,16,.38),rgba(8,10,16,.38)),linear-gradient(100deg,var(--c1),var(--c2))}
 .jlist li.jbg>*{position:relative;z-index:1}
 .jlist li.jbg .jimg{position:absolute;z-index:0;top:0;bottom:0;left:30%;width:42%;background-size:cover;background-position:center;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent)}
+.jlist li.jbg .jimg.jimg-p{width:auto;aspect-ratio:2/3;background-position:center top} /* v118 : affiche verticale entière, pas une bande */
 .jlist li.jbg .jm a,.jlist li.jbg .jm b{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .jlist li.jbg .muted,.jlist li.jbg .mono.muted{color:rgba(255,255,255,.78)}
 .jlist li.jbg .jd{text-shadow:0 1px 6px rgba(0,0,0,.7)}
@@ -4052,7 +4053,9 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
   .jlist li.jbg .jb .mini.danger{color:#fff;border-color:var(--bad);background:var(--bad)}
   .jlist li.jbg .jc summary{display:flex;align-items:center;min-height:44px;color:rgba(255,255,255,.85)}
   /* dégradé + affiche au centre : comme le bureau (remplace la media (max-width:560px) l.439 : left:20%, width:70%, opacity:.6) */
-  .jlist li.jbg .jimg{left:25%;width:60%;opacity:.7}
+  /* v118 : image du film sur toute la ligne (moins rognée), fondue seulement côté texte, cadrée sur le haut */
+  .jlist li.jbg .jimg{left:0;right:0;width:auto;opacity:.78;background-position:center 30%;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.2),#000 55%);mask-image:linear-gradient(90deg,rgba(0,0,0,.2),#000 55%)}
+  .jlist li.jbg .jimg.jimg-p{left:auto;right:0;width:auto;aspect-ratio:2/3;background-position:center top;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
 
   /* B4. Film du soir : une seule colonne, rien ne dépasse. Complète ".fds-list" (l.503). */
   .fds-list{grid-template-columns:minmax(0,1fr)}

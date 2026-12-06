@@ -97,8 +97,9 @@ function invSheet(){
 }
 ACTS["inv-cd-copy"]=async()=>{const p=document.getElementById("inv-cd");if(!p)return;try{await navigator.clipboard.writeText(p.textContent);toast("Code copié");}catch(e){toast("Retiens ce code : "+p.textContent);}};
 /* bloc ajouté à la carte « Mes amis » du profil */
+function invTapeHTML(){return '<form class="ami-code" id="inv-tape" autocomplete="off"><label for="inv-in"><b>Tu as reçu un code d’invitation ?</b></label><div class="row"><input id="inv-in" class="inp" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="K7P2QX"><button class="btn primary" type="submit">Devenir amis</button></div></form>';}
 function invHTML(){
-  if(invOn())return '<div class="inv"><p class="note">Ton ami n’est pas encore sur la Bobine ? Envoie-lui un lien : dès qu’il se connecte, la demande d’ami est faite.</p><div id="inv-box"><button class="btn" data-act="inv-make">Inviter un ami par lien</button></div></div>';
+  if(invOn())return '<div class="inv"><p class="note">Ton ami n’est pas encore sur la Bobine ? Envoie-lui un lien : dès qu’il se connecte, la demande d’ami est faite.</p><div id="inv-box"><button class="btn" data-act="inv-make">Inviter un ami par lien</button></div>'+invTapeHTML()+'</div>';
   if(typeof BACKEND!=="undefined"&&BACKEND.canSignIn()&&!BACKEND.shared())return '<div class="inv"><p class="note">Connecte-toi pour ajouter des amis'+(invPending()?" et accepter ton invitation":"")+'.</p>'+(typeof cxButtons==="function"?cxButtons("cxi"):'<button class="btn primary" data-act="be-signin">Se connecter avec Google</button>')+'</div>';
   if(typeof BACKEND!=="undefined"&&BACKEND.public)return BACKEND.soon("Inviter un ami par lien");
   return "";
@@ -116,7 +117,7 @@ function amiAddHTML(){
     '<div id="inv-box"><button class="btn primary ami-inv" data-act="inv-make">+ Inviter un ami</button></div></div>'+
     '<div><p><b>Il est déjà sur la Bobine ?</b></p><p class="note">Cherche-le par son nom (celui de son compte), puis touche « Ajouter en ami ».</p>'+
     '<label class="sr-only" for="ami-q">Nom de ton ami</label><input id="ami-q" class="inp" type="search" autocomplete="off" placeholder="Nom de ton ami"><ul class="clean ami-res" id="ami-res" aria-live="polite"></ul></div></div>'+
-    '<form class="ami-code" id="inv-tape" autocomplete="off"><label for="inv-in"><b>Tu as reçu un code d’invitation ?</b></label><div class="row"><input id="inv-in" class="inp" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="K7P2QX"><button class="btn primary" type="submit">Devenir amis</button></div></form></section>';
+    invTapeHTML()+'</section>';
 }
 let AMI_T=null;
 document.addEventListener("input",e=>{

@@ -4,7 +4,7 @@
    v113 : salle d’écoute (étagère de tranches, carrousel, platine), tourne-disque du bas (S35), classeurs par compositeur (S36).
    Le dos de pochette réutilise les classes .bib-bk de biblio : charger bo.js APRÈS biblio.js. Routes : #bo, #bo-<clé> (clé = id du film ou « tm123 »).
    API pour les autres écrans : boCardHTML(cle) (fiche film), boSearch(n) (loupe). */
-const BOS={d:null,l:null,m:null,p:null,err:false,f:{q:"",dec:"",ar:"",pv:false},sort:"titre",sel:null,tmi:null,tmn:0};
+const BOS={d:null,l:null,m:null,p:null,err:false,f:{q:"",dec:"",reg:"",ar:"",pv:false},sort:"titre",sel:null,tmi:null,tmn:0};
 const BVP={au:null,k:null,i:-1,hash:"",prev:{},tok:0,retry:0};
 const BV_VIEW_KEY="bobine-bo-view";
 /* v115 : filtres mémorisés pour la session (sessionStorage), boutons de lecture dessinés en SVG (plus d'emoji ni de logos) */
@@ -17,15 +17,49 @@ const BV_SVG={
 };
 function bvSget(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
 function bvSset(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
-function bvFltSave(){bvSset(BV_FKEY,JSON.stringify({q:BOS.f.q,dec:BOS.f.dec,ar:BOS.f.ar,pv:!!BOS.f.pv,sort:BOS.sort}));}
+function bvFltSave(){bvSset(BV_FKEY,JSON.stringify({q:BOS.f.q,dec:BOS.f.dec,reg:BOS.f.reg,ar:BOS.f.ar,pv:!!BOS.f.pv,sort:BOS.sort}));}
 function bvFltLoad(){
   try{
     const o=JSON.parse(bvSget(BV_FKEY)||"null");if(!o||typeof o!=="object")return;
-    BOS.f.q=typeof o.q==="string"?o.q.slice(0,80):"";BOS.f.dec=/^\d{4}$/.test(o.dec||"")?o.dec:"";BOS.f.ar=typeof o.ar==="string"?o.ar.slice(0,80):"";BOS.f.pv=!!o.pv;
+    BOS.f.q=typeof o.q==="string"?o.q.slice(0,80):"";BOS.f.dec=/^\d{4}$/.test(o.dec||"")?o.dec:"";BOS.f.reg=bvRegValid(o.reg)?o.reg:"";BOS.f.ar=typeof o.ar==="string"?o.ar.slice(0,80):"";BOS.f.pv=!!o.pv;
     if(["titre","annee","compo"].includes(o.sort))BOS.sort=o.sort;
   }catch(e){}
 }
-bvFltLoad();
+/* v117 : filtre « Région » — pays du film (codes PAYS de core.js), regroupés en grandes régions */
+const BV_REG=[["fr","France et Belgique",["francais","belge"]],["uk","Royaume-Uni et Irlande",["britannique"]],["eus","Europe du Sud",["italien","espagnol"]],["eun","Europe du Nord et centrale",["allemand","scandinave"]],["est","Russie et Europe de l’Est",["russe","esteurope"]],["ase","Asie de l’Est",["japonais","coreen","chinois"]],["asd","Inde et Asie du Sud-Est",["indien","asiese"]],["mo","Moyen-Orient et Iran",["iranien","moyenorient"]],["af","Afrique",["africain"]],["amn","Amérique du Nord",["hollywood","canadien"]],["aml","Amérique latine",["mexicain","argentin","bresilien","chilien","amlatine"]],["oc","Océanie",["oceanie"]]];
+function bvRegValid(v){return typeof v==="string"&&(v==="hors"||BV_REG.some(r=>r[0]===v)||(/^p:[a-z]+$/.test(v)&&BV_REG.some(r=>r[2].includes(v.slice(2)))));}
+function bvCatOk(){return typeof CAT!=="undefined"&&!!CAT.m;}
+function bvPays(x){
+  if(x._p!==undefined)return x._p;
+  let p="";
+  if(/^tm\d+$/.test(x.k)){
+    const r=bvPlusRow(x.k.slice(2));p=r&&r[6]||"";
+    if(!p&&typeof catFilm==="function"){const o=catFilm(x.k.slice(2));p=o&&o.p||"";}
+    if(!p&&!bvCatOk())return ""; /* catalogue pas encore là : on redemandera */
+  }else{const f=typeof filmById==="function"?filmById(x.k):null;p=f&&f.p||"";}
+  x._p=p;return p;
+}
+function bvRegOk(x,v){
+  const p=bvPays(x);if(!p)return false;
+  if(v==="hors")return p!=="hollywood";
+  if(v.slice(0,2)==="p:")return p===v.slice(2);
+  const g=BV_REG.find(r=>r[0]===v);return !!g&&g[2].includes(p);
+}
+function bvRegOpts(){
+  const v=BOS.f.reg,n={};let hors=0;
+  (BOS.l||[]).forEach(x=>{const p=bvPays(x);if(!p)return;n[p]=(n[p]||0)+1;if(p!=="hollywood")hors++;});
+  const o=(val,l,c)=>'<option value="'+val+'"'+(v===val?" selected":"")+'>'+esc(l)+(c?" ("+c+")":"")+'</option>';
+  let h=o("","Toutes")+(hors?o("hors","Hors États-Unis",hors):"");
+  BV_REG.forEach(g=>{
+    const ps=g[2].filter(p=>n[p]),tot=ps.reduce((a,p)=>a+n[p],0);if(!tot)return;
+    if(ps.length<2){h+=o(g[0],g[1],tot);return;}
+    h+='<optgroup label="'+esc(g[1])+'">'+o(g[0],"Toute la région",tot)+ps.map(p=>o("p:"+p,paysNom(p),n[p])).join("")+'</optgroup>';
+  });
+  return h;
+}
+/* le catalogue arrive après coup : on recompte les régions sans redessiner la barre */
+bvFltLoad(); /* après BV_REG (const) */
+function bvRegSync(){const s=document.getElementById("bv-r");if(s&&document.activeElement!==s)s.innerHTML=bvRegOpts();}
 
 /* ---------- outils ---------- */
 function bvHash(s){let h=5381;s=String(s||"");for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h;}
@@ -78,9 +112,10 @@ function bvInfo(x){
 function bvNeedsPlus(){return !!(BOS.l&&BOS.l.some(x=>/^tm\d+$/.test(x.k)));}
 let BV_PT=0;
 function bvEnsurePlus(){
-  if(!bvNeedsPlus()||(typeof PLUS!=="undefined"&&PLUS&&PLUS.f)||(typeof CAT!=="undefined"&&CAT.m))return;
+  if(!bvNeedsPlus()||bvCatOk())return;
   /* v113 : on passe par le catalogue (un seul téléchargement de films-plus.json, partagé avec la loupe) */
-  if(typeof catLoad==="function"){catLoad(()=>{bvFill();if(bvHere()&&document.getElementById("bv-res"))bvDrawRes();});return;}
+  if(typeof catLoad==="function"){catLoad(()=>{bvFill();if(bvHere()&&document.getElementById("bv-res")){bvRegSync();bvDrawRes();}});return;}
+  if(typeof PLUS!=="undefined"&&PLUS&&PLUS.f)return;
   if(typeof rkLoadPlus==="function"){try{rkLoadPlus();}catch(e){}}
   clearTimeout(BV_PT);let n=0;
   const tick=()=>{
@@ -318,12 +353,12 @@ ACTS["bv-compo"]=el=>{BOS.f.ar=el.dataset.ar;bvFltSave();bvLSset(BV_VIEW_KEY,"et
 ACTS["bv-noar"]=()=>{BOS.f.ar="";bvFltSave();bvDrawRes();bvFltSync();const s=document.getElementById("bv-a");if(s)s.value="";};
 /* v115 : « avec extraits », réinitialisation, état des filtres */
 ACTS["bv-pv"]=()=>{BOS.f.pv=!BOS.f.pv;bvFltSave();bvDrawRes();bvFltSync();};
-ACTS["bv-reset"]=()=>{BOS.f.q="";BOS.f.dec="";BOS.f.ar="";BOS.f.pv=false;BOS.sort="titre";bvFltSave();BOS.sel=null;viewBO(null);};
+ACTS["bv-reset"]=()=>{BOS.f.q="";BOS.f.dec="";BOS.f.reg="";BOS.f.ar="";BOS.f.pv=false;BOS.sort="titre";bvFltSave();BOS.sel=null;viewBO(null);};
 function bvFltSync(){
   const compo=bvView()==="compo",F=BOS.f;
   document.querySelectorAll(".bv-fb-etagere").forEach(e=>{e.hidden=compo;});
   const pv=document.getElementById("bv-pv");if(pv)pv.setAttribute("aria-pressed",String(!!F.pv));
-  const rz=document.getElementById("bv-rz");if(rz)rz.hidden=!(F.q||F.dec||F.ar||F.pv||BOS.sort!=="titre");
+  const rz=document.getElementById("bv-rz");if(rz)rz.hidden=!(F.q||F.dec||F.reg||F.ar||F.pv||BOS.sort!=="titre");
   const q=document.getElementById("bv-q");if(q&&q.value!==F.q&&document.activeElement!==q)q.value=F.q;
 }
 /* flèches dans l'étagère (focus itinérant), avec la suite affichée au besoin */
@@ -562,6 +597,7 @@ function bvFiltered(sansAr){
   const l=BOS.l.filter(x=>{
     if(q&&!fuzzy(bvName(x)+" "+x.t+" "+(x.ar||"")+" "+(bvInfo(x).r||""),q))return false;
     if(F.dec&&String(bvDec(x))!==F.dec)return false;
+    if(F.reg&&!bvRegOk(x,F.reg))return false;
     if(!sansAr&&F.ar&&x.ar!==F.ar)return false;
     if(F.pv&&x.pv!==1)return false; /* v115 : « avec extraits » (pv=1 dans bo.json : au moins un extrait de 30 s chez Deezer) */
     return true;
@@ -600,12 +636,13 @@ function viewBO(key){
   const view=bvView();BOS.hasPv=BOS.l.some(x=>x.pv===1);
   if(!BOS.hasPv)BOS.f.pv=false;
   /* un vinyle demandé par son adresse reste visible : on lève les filtres s'ils le cachent */
-  if(key&&bvItem(key)&&!bvFiltered().includes(bvItem(key))){BOS.f.q="";BOS.f.dec="";BOS.f.ar="";BOS.f.pv=false;bvFltSave();}
+  if(key&&bvItem(key)&&!bvFiltered().includes(bvItem(key))){BOS.f.q="";BOS.f.dec="";BOS.f.reg="";BOS.f.ar="";BOS.f.pv=false;bvFltSave();}
   app().innerHTML=head+
     '<div class="bib-bar"><label class="sr" for="bv-q">Chercher une bande originale</label><input id="bv-q" class="bib-q bv-q" type="search" value="'+esc(F.q)+'" placeholder="Chercher un film, un album, un compositeur…" autocomplete="off">'+
     '<div class="filters jview bib-toggle bv-toggle" role="group" aria-label="Affichage des vinyles">'+[["etagere","Étagère"],["compo","Compositeurs"]].map(o=>'<button type="button" data-act="bv-v" data-v="'+o[0]+'" aria-pressed="'+(view===o[0])+'">'+o[1]+'</button>').join("")+'</div></div>'+
-    /* v115 : filtres en haut (recherche, décennie, compositeur, avec extraits, tri), mémorisés en sessionStorage */
+    /* v115 : filtres en haut (recherche, v117 région, décennie, compositeur, avec extraits, tri), mémorisés en sessionStorage */
     '<div class="bv-fb" role="group" aria-label="Filtres des bandes originales">'+
+    '<div class="bv-fb-f"><label for="bv-r">Région du film</label><select id="bv-r" data-bvsel="reg">'+bvRegOpts()+'</select></div>'+
     '<div class="bv-fb-f"><label for="bv-d">Décennie du film</label><select id="bv-d" data-bvsel="dec">'+opt("","Toutes",F.dec)+decs.map(d=>opt(d,"Années "+d,F.dec)).join("")+'</select></div>'+
     '<div class="bv-fb-f bv-fb-etagere"><label for="bv-a">Compositeur</label><select id="bv-a" data-bvsel="ar">'+opt("","Tous",F.ar)+ars.map(a=>opt(a,a+(cnt[a]>1?" ("+cnt[a]+")":""),F.ar)).join("")+'</select></div>'+
     '<div class="bv-fb-f bv-fb-etagere"><label for="bv-s">Trier</label><select id="bv-s" data-bvsel="sort">'+opt("titre","Titre du film",BOS.sort)+opt("annee","Année du film",BOS.sort)+opt("compo","Compositeur",BOS.sort)+'</select></div>'+

@@ -3375,7 +3375,7 @@ body.cx-app.cx-code .cx-g{display:none}
 .bv-yt:hover,.bv-yt:focus-visible{border-color:var(--line)}
 
 /* ---- barre de filtres (en haut, au-dessus de l'étagère et des classeurs) ---- */
-.bv-fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px 14px;align-items:end;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.bv-fb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px 14px;align-items:end;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .bv-fb-f{display:grid;gap:6px;min-width:0}
 .bv-fb-f[hidden],.bv-fb-rz[hidden]{display:none}
 .bv-fb-f label{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -4079,8 +4079,6 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
   .bv-fb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 12px}
   .bv-fb-f label{font-size:.72rem}
   .bv-fb-f select{font-size:1rem}                 /* 16 px : iOS ne zoome pas à la sélection */
-  .bv-fb-f:nth-of-type(3){order:2}                /* Décennie | Trier, puis Compositeur sur toute la largeur */
-  .bv-fb-f:nth-of-type(2){order:3;grid-column:1/-1}
   .bv-fb-b{order:4;grid-column:1/-1}
   .bv-fb-b .bv-tg{flex:1 1 auto;justify-content:center}
   .bv-q{font-size:1rem}

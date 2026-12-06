@@ -174,7 +174,7 @@ document.addEventListener("input",e=>{
   clearTimeout(shTimer);
   shTimer=setTimeout(async()=>{
     const s=MSG.share;if(!s)return;
-    if(s.q.trim().length>=2&&USER&&USER.search){try{const hits=await USER.search(s.q.trim());(hits||[]).forEach(p=>{if(p&&okId(p.id)){MSG.names[p.id]=p.name||"";MSG.urls[p.id]=p.avatarUrl;}});s.hits=Array.from(new Set((hits||[]).map(p=>p.id).filter(okId).concat(MSG.contacts||[])));}catch(err){}}
+    if(s.q.trim().length>=2&&USER&&USER.search){try{const h0=typeof pfSearchN==="function"?await pfSearchN(s.q):[],h1=await USER.search(s.q.trim())||[],hits=h0.concat(h1.filter(p=>p&&!h0.some(x=>x.id===p.id))); /* v121f */(hits||[]).forEach(p=>{if(p&&okId(p.id)){MSG.names[p.id]=p.name||"";MSG.urls[p.id]=p.avatarUrl;}});s.hits=Array.from(new Set((hits||[]).map(p=>p.id).filter(okId).concat(MSG.contacts||[])));}catch(err){}}
     else s.hits=null;
     const pos=e.target.selectionStart;shareDraw();const q=document.getElementById("sh-q");if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(err){}}
   },250);

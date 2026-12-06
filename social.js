@@ -288,13 +288,21 @@ function myProfileData(){
     ...((n=>n?{nom:n}:{})(typeof myPseudo==="function"&&myPseudo()||(typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):""))) /* v121 : pseudo choisi, sinon pseudo Letterboxd */
   };
 }
+/* v121f : recherche de pseudo insensible aux majuscules et aux accents (« lea » trouve « Léa »), par le champ nomq des profils */
+const nomQ=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+async function pfSearchN(q){
+  const n=nomQ(q);if(!n||typeof DB==="undefined"||!DB)return [];
+  try{const s=await DB.collection("profils").orderBy("nomq").startAt(n).endAt(n+"").limit(20).get();
+    return s.docs.map(d=>({id:d.id,name:d.data().nom||"",avatarUrl:d.data().avu||null}));}catch(e){console.warn("Recherche",e);return [];}
+}
 function syncProfile(){
   if(!DB||!UID)return;
   clearTimeout(profileTimer);
   profileTimer=setTimeout(()=>{
     const ref=DB.doc("profils/"+UID);
     if(S.prefs.public===false){if(lastProfile!=="off"){lastProfile="off";ref.delete().catch(()=>{});}return;}
-    const d=myProfileData(),body=JSON.stringify(Object.assign({},d,{maj:""}));
+    const d=myProfileData();if(d.nom)d.nomq=nomQ(d.nom); /* v121f : nom sans majuscules ni accents, pour la recherche */
+    const body=JSON.stringify(Object.assign({},d,{maj:""}));
     if(body===lastProfile)return;
     lastProfile=body;
     ref.set(d).catch(e=>{console.warn("Profil",e);lastProfile="";});

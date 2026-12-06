@@ -131,7 +131,9 @@ document.addEventListener("input",e=>{
     try{
       const vs=Array.from(new Set([q,q.charAt(0).toUpperCase()+q.slice(1),q.toLowerCase()]));
       const seen=new Map();
-      for(const v of vs){(await USER.search(v)||[]).forEach(p=>{if(p&&okId(p.id)&&p.id!==UID&&!seen.has(p.id))seen.set(p.id,p);});}
+      const addP=p=>{if(p&&okId(p.id)&&p.id!==UID&&!seen.has(p.id))seen.set(p.id,p);};
+      if(typeof pfSearchN==="function")(await pfSearchN(q)).forEach(addP); /* v121f : sans majuscules ni accents */
+      for(const v of vs){(await USER.search(v)||[]).forEach(addP);} /* profils pas encore republiés avec nomq */
       if(document.getElementById("ami-q").value.trim()!==q)return;
       const L=Array.from(seen.values()).slice(0,12);
       L.forEach(p=>{if(typeof MSG!=="undefined"){MSG.names[p.id]=p.name||"";MSG.urls[p.id]=p.avatarUrl;}});

@@ -23,7 +23,7 @@ DBREADY.push(db=>{
     const list=snap.docs.map(d=>msgClean(d.id,d.data(),box)).filter(Boolean);
     if(box==="m"&&MSG.ready&&!MSG.first){const old=new Set(MSG.inbox.map(m=>m.id));const nw=list.filter(m=>!old.has(m.id)&&!m.lu);if(nw.length)msgNames(nw.map(m=>m.from)).then(()=>toast("✉ Nouveau message de "+(MSG.names[nw[0].from]||"un ami")));}
     MSG[key]=list;if(box==="m"){MSG.first=false;if(typeof trSync==="function")try{trSync();}catch(e){console.warn(e);}}MSG.ready=true;
-    msgNames(list.map(m=>box==="m"?m.from:m.to)).then(()=>{renderStats();if(/^#messages/.test(location.hash))msgRefresh();});
+    msgNames(list.map(m=>box==="m"?m.from:m.to)).then(()=>{renderStats();if(typeof fabMsgSync==="function")fabMsgSync();if(/^#messages/.test(location.hash))msgRefresh();});
   },e=>console.warn("Messages",e));}catch(e){console.warn(e);}};
   sub("m","inbox");sub("sent","sent");
 });

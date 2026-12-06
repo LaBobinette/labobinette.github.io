@@ -100,7 +100,7 @@ function mnavHTML(){
   const unread=typeof msgUnread==="function"&&typeof DB!=="undefined"&&DB&&UID?msgUnread():0;
   const cnt={"#journal":J.entries.length,"#journal-avoir":J.watch.length,"#collection":Object.keys(S.cards||{}).length};
   const nTag=(h)=>h==="#messages"?(unread?'<span class="mnav-n hot" aria-label="'+unread+' non lu'+(unread>1?"s":"")+'">'+unread+'</span>':''):(cnt[h]?'<span class="mnav-n">'+cnt[h].toLocaleString("fr-FR")+'</span>':'');
-  const acc=[["Profil","#profil"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Ma bibliothèque","#bibliotheque"],["Bandes originales","#bo"],[typeof lbxUrl==="function"&&lbxUrl()?"Synchro Letterboxd":"Relier Letterboxd","#journal-lb"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"],["Projectionniste","#projectionniste"]];
+  const acc=[["Profil","#profil"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Ma bibliothèque","#bibliotheque"],["Bandes originales","#bo"],[typeof lbxUrl==="function"&&lbxUrl()?"Synchro Letterboxd":"Relier Letterboxd","#journal-lb"],["Stats","#journal-stats"],["Amis","#amis"],["Réglages","#reglages"]]; /* v120 : Messages et Projectionniste passent en boutons flottants */
   const nm=typeof acctName==="function"?acctName():"Mon compte",X=xpLvl(S.xp),lv=level(S.xp);
   const link=(m)=>'<a href="'+m[1]+'"'+(isCur(m[1])?' aria-current="page"':'')+'><span>'+m[0]+'</span>'+nTag(m[1])+'</a>';
   const dk=mnavDark();
@@ -153,6 +153,9 @@ function navInit(){
   const fab=document.getElementById("fab");
   if(fab&&fab.dataset.v!=="3"){fab.dataset.v="3";fab.hidden=false;fab.setAttribute("aria-label","Demander au Projectionniste");fab.title="Demander au Projectionniste";fab.innerHTML=FAB_PJ+'<span class="fab-l">Projectionniste</span>';
     new MutationObserver(()=>{if(fab.hidden)fab.hidden=false;}).observe(fab,{attributes:true,attributeFilter:["hidden"]});}
+  /* v120 : bouton Messages flottant (téléphone seulement, au-dessus du Projectionniste) */
+  if(!document.getElementById("fab-msg")){const m=document.createElement("a");m.id="fab-msg";m.className="fab fab-msg";m.href="#messages";m.hidden=true;document.body.appendChild(m);}
+  fabMsgSync();window.addEventListener("hashchange",fabMsgSync);
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"){navSearchClose();mnavClose();}
     if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")){e.preventDefault();navSearchOpen();}
@@ -181,6 +184,18 @@ function bgCredit(){
 (function(){const b=bgFilm;bgFilm=function(){b.apply(this,arguments);setTimeout(bgCredit,700);};})();
 
 /* Bouton du Projectionniste (v103) : projecteur 35 mm dessiné à la main (deux bobines, carter, objectif, faisceau) */
+const FAB_MSG='<svg class="fab-env" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 7.5 12 13l7.5-5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* v120 : visible seulement avec un compte connecté (les messages en ont besoin), pastille = non lus */
+function fabMsgSync(){
+  const m=document.getElementById("fab-msg");if(!m)return;
+  const on=typeof DB!=="undefined"&&!!DB&&typeof UID!=="undefined"&&!!UID;
+  const n=on&&typeof msgUnread==="function"?msgUnread():0;
+  m.hidden=!on;
+  const lab="Messages"+(n?" : "+n+" non lu"+(n>1?"s":""):"");
+  if(m.getAttribute("aria-label")===lab&&m.firstChild)return;
+  m.setAttribute("aria-label",lab);m.title=lab;
+  m.innerHTML=FAB_MSG+(n?'<span class="fab-n" aria-hidden="true">'+(n>9?"9+":n)+'</span>':'');
+}
 const FAB_PJ='<svg class="fab-pj" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="fpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9AE"/><stop offset="1" stop-color="#C9952F"/></linearGradient></defs><polygon class="fpb" points="41.6,31.5 48,24 48,39" fill="#FFE9AE"/><path d="M15 14 19.5 26M31 13 26.5 26" stroke="#C9952F" stroke-width="2" stroke-linecap="round"/><g class="fr r2"><circle cx="31" cy="13" r="8" fill="url(#fpg)"/><circle cx="31" cy="13" r="6.6" fill="none" stroke="#4A0F1B" stroke-width=".6" opacity=".5"/><circle cx="31.00" cy="9.10" r="1.9" fill="#4A0F1B"/><circle cx="34.38" cy="14.95" r="1.9" fill="#4A0F1B"/><circle cx="27.62" cy="14.95" r="1.9" fill="#4A0F1B"/><circle cx="31" cy="13" r="1.1" fill="#4A0F1B"/></g><g class="fr r1"><circle cx="15" cy="14" r="10.5" fill="url(#fpg)"/><circle cx="15" cy="14" r="8.8" fill="none" stroke="#4A0F1B" stroke-width=".6" opacity=".5"/><circle cx="15.00" cy="8.80" r="2.6" fill="#4A0F1B"/><circle cx="19.50" cy="16.60" r="2.6" fill="#4A0F1B"/><circle cx="10.50" cy="16.60" r="2.6" fill="#4A0F1B"/><circle cx="15" cy="14" r="1.4" fill="#4A0F1B"/></g><path d="M4.6 15.5C4.4 23 7.5 26.5 10.5 27" fill="none" stroke="#FFE9AE" stroke-width="1" opacity=".85"/><rect x="8" y="25" width="25" height="13" rx="2.5" fill="url(#fpg)"/><path d="M12 29h8.5M12 31.5h8.5M12 34h8.5" stroke="#4A0F1B" stroke-width="1.1" stroke-linecap="round" opacity=".55"/><circle cx="27" cy="31.5" r="2.6" fill="none" stroke="#4A0F1B" stroke-width="1.2" opacity=".6"/><path d="M27 31.5l1.6-1.4" stroke="#4A0F1B" stroke-width="1.1" stroke-linecap="round" opacity=".6"/><rect x="33" y="28" width="6" height="7" rx="1" fill="url(#fpg)"/><rect x="38.5" y="26.5" width="3.6" height="10" rx="1.2" fill="#FFE9AE"/><rect x="41" y="28.6" width="1.1" height="5.8" rx=".5" fill="#fff" opacity=".9"/><path d="M11.5 38v2.6M29.5 38v2.6" stroke="#C9952F" stroke-width="2.2" stroke-linecap="round"/></svg>';
 /* ---------- indices de défilement (barres masquées) ---------- */
 const SH_X=".lb-track,.tabs,.subtabs,.strip-scroll,.mapwrap,.tablewrap,.rowscroll,.hb-track",SH_Y=".chat,.me-drop,.lb-menu,.rk-drop,.rk-mod,.tr-box,.cvid-c ul,.sh-list,.mnav-sheet,.hs-res,.pk-wrap";

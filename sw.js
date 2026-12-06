@@ -1,5 +1,5 @@
 /* Service worker de la Bobine (généré par outils-github.js) : appli installable et lecture hors ligne. */
-const VERSION="bobine-731d61921c";
+const VERSION="bobine-d44b73c66b";
 const SHELL=["./","index.html","manifest.webmanifest","img/icon-192.png","blobs.js","backend.js","core.js","lots.js","histoires.js","voix.js","jeux.js","jeux2.js","jeux4.js","aventure.js","aventure-epoques.js","studio.js","studio-eres.js","explorer.js","cineastes2.js","moncine.js","collection2.js","social.js","cinema.js","seances2.js","seances3.js","lbxpub.js","legal.js","film.js","catalogue.js","biblio.js","bo.js","docs.js","affiches.js","messages.js","amis.js","invite.js","journal2.js","amis2.js","classement.js","classement2.js","partage.js","critique.js","critique2.js","accueil.js","parcours.js","cineclub2.js","nav.js","projo.js","relais.js","affperso.js","compte.js","connexion.js","notifs.js","aventure-pays.js","aventure2.js","v105.js","fonts/eb-garamond-latin-ext-wght-normal.woff2","fonts/eb-garamond-latin-wght-italic.woff2","fonts/eb-garamond-latin-wght-normal.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(n=>Promise.all(n.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

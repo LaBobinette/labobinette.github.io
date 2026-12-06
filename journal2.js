@@ -137,7 +137,7 @@ function viewDefis(){
   setTab("journal");jWhenSoir(location.hash);
   const y=todayStr().slice(0,4),E=JOURNAL.entries.filter(e=>(e.date||"").startsWith(y)),st=defSt();
   const won=DEFIS.filter(d=>st.done[d.id+"-"+y]).length;
-  app().innerHTML=jTabs("d")+pageHead("Badges et succès","Mes défis "+y,"Des objectifs pour l’année, récompensés en XP et en cartes. Remise à zéro chaque 1er janvier.")+
+  app().innerHTML=jTabs("d")+pageHead("Défis de l’année","Mes défis "+y,"Des objectifs pour l’année, récompensés en XP et en cartes. Remise à zéro chaque 1er janvier.")+
     '<p class="mono muted">'+won+' / '+DEFIS.length+' défis réussis en '+y+'</p><div class="defis">'+DEFIS.map(d=>{
       const c=Math.min(d.n,d.c(E)),ok=c>=d.n,got=st.done[d.id+"-"+y];
       return '<article class="defi'+(got?" got":ok?" ok":"")+'"><div class="df-h"><b>'+esc(d.l)+'</b><span class="pill'+(got?" gold":"")+'">'+(got?"Réussi":"+"+d.xp+" XP"+(d.pack?" · pochette":""))+'</span></div><p>'+esc(d.d)+'</p>'+

@@ -1,75 +1,9 @@
 "use strict";
-/* ===================== Badges, profil, classement ===================== */
-const TIER=["","Bronze","Argent","Or"],TIER_XP=[0,10,25,50];
+/* ===================== Profil, classement (v119 : badges retirés) ===================== */
 const jn=()=>typeof JOURNAL!=="undefined"?JOURNAL.entries:[];
-const gv=(k,f)=>(S.games[k]||{})[f]||0;
-const BADGES=[
-  {id:"premier-pas",l:"Premier pas",d:"Valider ta première séance",t:1,c:()=>doneCount()>=1},
-  {id:"sans-faute",l:"Sans faute",d:"Faire 5/5 au quiz d’une séance",t:1,c:()=>Object.values(S.done).some(x=>x.best===5)},
-  {id:"pionnier",l:"Pionnier",d:"Terminer le module I du programme",t:2,c:()=>[1,2,3,4,5].every(j=>S.done[j])},
-  {id:"diplome",l:"Diplômé",d:"Valider les 30 séances",t:3,c:()=>doneCount()>=30},
-  {id:"serie-3",l:"Habitué",d:"Revenir 3 jours de suite",t:1,c:()=>streak()>=3},
-  {id:"serie-7",l:"Fidèle",d:"Revenir 7 jours de suite",t:2,c:()=>streak()>=7},
-  {id:"serie-30",l:"Inséparable",d:"Revenir 30 jours de suite",t:3,c:()=>streak()>=30},
-  {id:"films-5",l:"Spectateur assidu",d:"Voir 5 films du programme",t:1,c:()=>Object.keys(S.seen).length>=5},
-  {id:"films-15",l:"Boulimique",d:"Voir 15 films du programme",t:2,c:()=>Object.keys(S.seen).length>=15},
-  {id:"films-30",l:"Intégrale",d:"Voir les 30 films du programme",t:3,c:()=>Object.keys(S.seen).length>=30},
-  {id:"journal-10",l:"Carnet ouvert",d:"Noter 10 films dans ton journal",t:1,c:()=>jn().length>=10},
-  {id:"journal-50",l:"Mémoire vive",d:"Noter 50 films dans ton journal",t:2,c:()=>jn().length>=50},
-  {id:"journal-100",l:"Archiviste",d:"Noter 100 films dans ton journal",t:3,c:()=>jn().length>=100},
-  {id:"plume",l:"Plume",d:"Écrire 5 critiques dans ton journal",t:1,c:()=>jn().filter(e=>e.c&&e.c.length>20).length>=5},
-  {id:"salle-5",l:"Salles obscures",d:"Noter 5 films vus en salle",t:2,c:()=>jn().filter(e=>e.salle).length>=5},
-  {id:"biographe",l:"Biographe",d:"Lire 10 fiches de cinéastes",t:1,c:()=>CINEASTES.filter(c=>S.read["c-"+c.id]).length>=10},
-  {id:"encyclo",l:"Encyclopédiste",d:"Lire toutes les fiches de cinéastes",t:3,c:()=>CINEASTES.length&&CINEASTES.every(c=>S.read["c-"+c.id])},
-  {id:"technicien",l:"Technicien",d:"Découvrir toutes les techniques de tournage",t:2,c:()=>TECHS.length&&TECHS.every(t=>S.read["t-"+t.id])},
-  {id:"voyageur",l:"Voyageur",d:"Tamponner 5 pays",t:1,c:()=>Object.keys(S.stamps).length>=5},
-  {id:"globe",l:"Globe-trotter",d:"Tamponner 12 pays",t:2,c:()=>Object.keys(S.stamps).length>=12},
-  {id:"tour-monde",l:"Tour du monde",d:"Tamponner tous les pays",t:3,c:()=>Object.keys(S.stamps).length>=PAYS.length},
-  {id:"conteur",l:"Conteur",d:"Voir 25 histoires courtes",t:1,c:()=>Object.keys(S.courts).length>=25},
-  {id:"intarissable",l:"Intarissable",d:"Voir toutes les histoires courtes",t:3,c:()=>COURTS.length&&COURTS.every(s=>S.courts[s.id])},
-  {id:"cycle-1",l:"En cycle",d:"Terminer un cycle thématique",t:1,c:()=>Object.keys(S.cyclesDone).length>=1},
-  {id:"cycle-5",l:"Programmateur",d:"Terminer 5 cycles thématiques",t:3,c:()=>Object.keys(S.cyclesDone).length>=5},
-  {id:"detective",l:"Détective",d:"Trouver le film mystère 7 jours de suite",t:3,c:()=>gv("devine","dailyStreak")>=7},
-  {id:"flair",l:"Flair",d:"Deviner un film dès le premier indice",t:2,c:()=>gv("devine","oneClue")>=1},
-  {id:"boussole",l:"Boussole",d:"Atteindre 100 points au Plus ou moins",t:2,c:()=>gv("plusmoins","best")>=100},
-  {id:"historien",l:"Historien",d:"Réussir 10 frises parfaites",t:2,c:()=>gv("frise","perfect")>=10},
-  {id:"decodeur",l:"Décodeur",d:"Jouer 20 parties de Photogramme",t:2,c:()=>gv("emojis","best")>=15||gv("photogramme","played")>=20},
-  {id:"demineur",l:"Marathonien",d:"Trouver 20 films dans un Marathon",t:2,c:()=>gv("vraifaux","best")>=20||gv("marathon","best")>=20},
-  {id:"memoire-or",l:"Mémoire d’or",d:"10 répliques trouvées d’affilée",t:2,c:()=>gv("repliques","best")>=10},
-  {id:"directeur-casting",l:"Directeur de casting",d:"15 bonnes réponses d’affilée au Casting",t:2,c:()=>gv("casting","best")>=15},
-  {id:"duelliste",l:"Duelliste",d:"Gagner un duel",t:2,c:()=>gv("duel","won")>=1},
-  {id:"chanceux",l:"Chanceux",d:"Obtenir une carte légendaire",t:1,c:()=>FILMS.some(f=>f.leg&&S.cards["f-"+f.id])},
-  {id:"collection-50",l:"Collectionneur",d:"Réunir 50 cartes différentes",t:2,c:()=>Object.keys(S.cards).length>=50},
-  {id:"collection-all",l:"Album complet",d:"Réunir toutes les cartes",t:3,c:()=>FILMS.length&&Object.keys(S.cards).length>=FILMS.length+CINEASTES.length},
-  {id:"studio-producteur",l:"Producteur",d:"Engager un premier cinéaste dans Idle Miner Ciné",t:1,c:()=>Object.keys(gv("studio","mg")||{}).length>=1},
-  {id:"studio-palme",l:"Plateau palmé",d:"Porter un plateau d’Idle Miner Ciné au niveau 100",t:2,c:()=>(gv("studio","fl")||[]).some(x=>x>=100)},
-  {id:"studio-nabab",l:"Nabab",d:"Atteindre l’ère du Technicolor dans Idle Miner Ciné",t:2,c:()=>gv("studio","era")>=2},
-  {id:"studio-magnat",l:"Magnat",d:"Atteindre l’ère du Numérique dans Idle Miner Ciné",t:3,c:()=>gv("studio","era")>=5},
-  /* v112 (S34) : Bibliothèque */
-  {id:"biblio-10",l:"Collectionneur",d:"Ranger 10 disques dans ta bibliothèque",t:1,c:()=>typeof bibCount==="function"&&bibCount()>=10},
-  {id:"biblio-50",l:"Vidéothécaire",d:"Ranger 50 disques dans ta bibliothèque",t:2,c:()=>typeof bibCount==="function"&&bibCount()>=50},
-  {id:"biblio-100",l:"Cinémathèque",d:"Ranger 100 disques dans ta bibliothèque",t:3,c:()=>typeof bibCount==="function"&&bibCount()>=100}
-];
-let badgeLock=false;
-function checkBadges(){
-  if(badgeLock||!PROG.length)return;
-  badgeLock=true;
-  try{
-    if(!S.badges)S.badges={};
-    const fresh=[];
-    BADGES.forEach(b=>{let ok=false;try{ok=!!b.c();}catch(e){}if(ok&&!S.badges[b.id]){S.badges[b.id]=todayStr();fresh.push(b);}});
-    fresh.forEach(b=>{gain(TIER_XP[b.t]);rewardPop({t:b.t,kind:"Badge "+TIER[b.t].toLowerCase()+" débloqué",title:b.l,sub:b.d,xp:TIER_XP[b.t],ic:badgeIcon(b.id)});});
-  }finally{badgeLock=false;}
-}
-function badgeIcon(id){
-  const m=[[/^biblio/,"◎"],[/^(premier|sans|pionnier|diplome)/,"✦"],[/^serie/,"☀"],[/^films/,"◉"],[/^(journal|plume)/,"✎"],[/^salle/,"▶"],[/^(biographe|encyclo)/,"✍"],[/^technicien/,"⚙"],[/^(voyageur|globe|tour)/,"✈"],[/^(conteur|intarissable)/,"❝"],[/^cycle/,"↻"],[/^duel/,"⚔"],[/^studio/,"◎"],[/^(chanceux|collection)/,"❖"]];
-  for(const [re,ic] of m)if(re.test(id))return ic;
-  return "♟";
-}
 function medal(t,ic,on){return '<span class="medal m'+t+(on?"":" off")+'" aria-hidden="true"><span class="m-disc">'+(on?ic:"?")+'</span></span>';}
-function badgeHTML(b,on,date){
-  return '<div class="badge t'+b.t+(on?" on":"")+'" title="'+esc(b.d)+'">'+medal(b.t,badgeIcon(b.id),on)+'<span class="b-l">'+esc(b.l)+'</span><span class="b-d">'+esc(b.d)+'</span><span class="b-t">'+TIER[b.t]+' · '+TIER_XP[b.t]+' XP'+(on&&date?'<br>'+frDate(date):'')+'</span></div>';
-}
+/* v119 : lien vers le profil Letterboxd de l’utilisateur (pseudo enregistré pour la synchro) */
+function lbxUrl(){const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";return p?"https://letterboxd.com/"+p+"/":"";}
 /* ---------- fenêtre de récompense ---------- */
 const REWARDS=[];let rewardOpen=false;
 function rewardPop(r){REWARDS.push(r);if(!rewardOpen)setTimeout(nextReward,500);}
@@ -86,15 +20,6 @@ function nextReward(){
   el.addEventListener("click",e=>{if(e.target===el||e.target.closest(".r-ok"))close();});
   el.querySelector(".r-ok").focus({preventScroll:true});
 }
-function viewBadges(){
-  setTab("moncine");
-  checkBadges();
-  const own=BADGES.filter(b=>S.badges[b.id]).length;
-  app().innerHTML=jTabs("b")+pageHead("Badges et succès","Ton tableau d’honneur","Des défis pour toutes les envies. Bronze 10 XP, argent 25 XP, or 50 XP.")+
-    '<p class="mono">'+own+' / '+BADGES.length+' badges</p>'+
-    [3,2,1].map(t=>'<section><p class="eyebrow">'+TIER[t]+'</p><div class="badges">'+BADGES.filter(b=>b.t===t).map(b=>badgeHTML(b,!!S.badges[b.id],S.badges[b.id])).join("")+'</div></section>').join("");
-}
-
 /* ---------- photo de profil ---------- */
 let ME=null,CANEDIT=false;
 /* v108 : avatars = personnages de films d’animation, classés par famille de couleur (h) pour former un dégradé ; filtre par famille AV_FIL */
@@ -195,7 +120,7 @@ function avChip(){
   const nm=acctName(),L=(h,l)=>'<a href="#'+h+'">'+l+'</a>';
   return '<details class="me-menu"><summary class="me-chip" aria-label="Menu du compte : '+esc(nm)+'">'+avHTML(myAv(),ME&&ME.avatarUrl,"",ME&&ME.name)+'<span class="me-l">'+(typeof nameHTML==="function"?nameHTML(nm,colsDone()):esc(nm))+'</span><span class="me-car" aria-hidden="true">▾</span></summary>'+
     '<nav class="me-drop" aria-label="'+esc(nm)+'">'+(typeof pubNoAcc==="function"&&pubNoAcc()?'<p class="note" style="margin:0;padding:8px 12px;max-width:240px;text-transform:none;letter-spacing:0">'+PUB_NOACC+'</p><hr>':"")+(typeof cxOut==="function"&&cxOut()?'<div class="cx-menu">'+cxButtons("cxm")+'</div><hr>':"")+L("","Accueil")+L("profil","Profil")+L("journal","Journal")+L("journal-avoir","À voir")+L("journal-stats","Stats")+
-    '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("bibliotheque","Ma bibliothèque")+L("bo","Bandes originales")+L("badges","Badges")+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+(typeof cxOut==="function"&&!cxOut()&&typeof BACKEND!=="undefined"&&BACKEND.account&&BACKEND.account()?'<hr><p class="cx-who">Connecté : <b>'+esc(BACKEND.account().email||"compte")+'</b><a href="#reglages">Voir le compte</a></p>':"")+'</nav></details>';
+    '<hr>'+L("mon-classement","Mon classement")+L("collection","Collection")+L("bibliotheque","Ma bibliothèque")+L("bo","Bandes originales")+L("journal-lb",lbxUrl()?"Synchro Letterboxd":"Relier Letterboxd")+(lbxUrl()?'<a href="'+lbxUrl()+'" target="_blank" rel="noopener">Mon Letterboxd ↗</a>':'')+'<hr>'+L("amis","Amis")+(DB&&UID?L("messages","Messages"):"")+L("classement","Classement entre amis")+'<hr>'+L("reglages","Réglages")+(typeof cxOut==="function"&&!cxOut()&&typeof BACKEND!=="undefined"&&BACKEND.account&&BACKEND.account()?'<hr><p class="cx-who">Connecté : <b>'+esc(BACKEND.account().email||"compte")+'</b><a href="#reglages">Voir le compte</a></p>':"")+'</nav></details>';
 }
 document.addEventListener("click",e=>{document.querySelectorAll("details.me-menu[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".me-drop a"))d.removeAttribute("open");});});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("details.me-menu[open]").forEach(d=>{d.removeAttribute("open");const su=d.querySelector("summary");if(su)su.focus();});});
@@ -346,7 +271,6 @@ function myProfileData(){
   return {
     xp:S.xp,niveau:level(S.xp).name,serie:streak(),seances:doneCount(),filmsProg:Object.keys(S.seen).length,
     journal:E.length,pays:Object.keys(S.stamps).length,cartes:Object.keys(S.cards).length,dbl:Object.keys(S.cards).filter(k=>S.cards[k]>1).slice(0,150),co:Object.keys(S.cards).filter(k=>S.cards[k]>0).slice(0,400),col:typeof colsDone==="function"?colsDone():[],
-    badges:BADGES.filter(b=>S.badges&&S.badges[b.id]).sort((a,b)=>b.t-a.t).map(b=>b.id).slice(0,12),nbBadges:Object.keys(S.badges||{}).length,
     coeurs:E.filter(e=>e.like).slice(0,6).map(e=>e.t),
     annee:E.filter(e=>(e.date||"").startsWith(todayStr().slice(0,4))).length,avoir:typeof JOURNAL!=="undefined"?JOURNAL.watch.length:0,h:notesHist(E),
     bn:(u=>BG_OK(u)||(typeof BACKEND!=="undefined"&&BACKEND.mode==="firebase"&&BN_PHOTO_OK(u))?u:"")(bnUrl(S.prefs.banner)),bx:bnX(S.prefs.banner),
@@ -527,7 +451,7 @@ function vcMini(keys,isMe){
     return '<a class="pf-vc" href="'+(f?"#film-"+f.id:"#collection")+'">'+(f?poster(f):'<span class="pf-vc-i"'+(c.img?' style="background-image:url('+esc(c.img)+')"':'')+'>'+(c.img?'':esc(String(c.title||"?").charAt(0)))+'</span>')+'<span class="pf-vc-n">'+esc(c.title||(f&&f.t)||"")+'</span></a>';}).join("")+'</div>';
 }
 function profileCard(p,name,isMe,url){
-  const E=isMe?jn():[],badges=(p.badges||[]).map(id=>BADGES.find(b=>b.id===id)).filter(Boolean);
+  const E=isMe?jn():[];
   const nYear=isMe?E.filter(e=>(e.date||"").startsWith(todayStr().slice(0,4))).length:(p.annee||0);
   const nW=isMe?JOURNAL.watch.length:(p.avoir||0),bg=pfBack(p,isMe);
   const bpos=bg?(isMe?(bg===bnUrl(S.prefs.banner)?bnX(S.prefs.banner):""):(BN_X_OK(p.bx)&&bg===p.bn?p.bx:"")):"";
@@ -544,7 +468,7 @@ function profileCard(p,name,isMe,url){
   const titleLink=e=>{const f=filmOf(e);return '<a href="'+(f?"#film-"+f.id:"#jfilm-"+jslug(e.t,e.a))+'"><em>'+esc(e.t)+'</em></a>';};
   return '<header class="pf-top"><div class="pf-banner'+(bg?"":" none")+'" style="'+(bg?"background-image:url('"+String(bg).replace(/['"\\()\s]/g,encodeURIComponent)+"')"+(bpos?";background-position:"+bpos:""):grad("recents"))+'">'+(isMe?'<button class="mini light pf-bn-btn" data-act="pf-bn-go">Changer le bandeau</button>':'')+'</div>'+
     '<div class="pf-head">'+avHTML(p.av,url,"av-xl",name)+'<div class="pf-id"><h1>'+nameHTML(name,isMe?colsDone():p.col)+'</h1><p class="mono">'+esc(p.niveau||"")+' · '+(p.xp||0)+' XP · série de '+(p.serie||0)+' jour'+((p.serie||0)>1?"s":"")+'</p></div>'+
-    '<div class="pf-nums">'+num(p.journal||0,"Films",isMe&&'href="#films" data-act="films-go" data-vu="vus" data-sort="vu"')+num(nYear,"Cette année",isMe&&'href="#journal"')+num(nW,"À voir",isMe&&'href="#journal-avoir"')+num(p.nbBadges||0,"Badges",isMe&&'href="#badges"')+'</div></div></header>'+
+    '<div class="pf-nums">'+num(p.journal||0,"Films",isMe&&'href="#films" data-act="films-go" data-vu="vus" data-sort="vu"')+num(nYear,"Cette année",isMe&&'href="#journal"')+num(nW,"À voir",isMe&&'href="#journal-avoir"')+num(isMe?Object.keys(S.cards||{}).length:(p.cartes||0),"Cartes",isMe&&'href="#collection"')+'</div></div></header>'+
     (isMe?'<nav class="filters pf-nav" aria-label="Mes films"><button data-act="films-go" data-vu="vus" data-sort="vu">Vus récemment</button><button data-act="films-go" data-vu="vus" data-sort="note">Mieux notés</button><button data-act="films-go" data-vu="coeurs">Coups de cœur</button><button data-act="films-go" data-vu="avoir">À voir</button><a href="#journal-stats">Stats</a><a href="#collection">Collection</a><a href="#bibliotheque">Ma bibliothèque · '+(typeof bibCount==="function"?bibCount():0)+' disque'+((typeof bibCount==="function"?bibCount():0)>1?"s":"")+'</a></nav>':'')+
     '<div class="pf-grid"><div class="pf-main">'+
       '<section class="lb-sec pf-s-fav">'+lbHead("Coups de cœur",isMe&&nLike>4?"#films":"",isMe?"Tous ("+nLike+")":"",' data-act="films-go" data-vu="coeurs"')+
@@ -554,7 +478,6 @@ function profileCard(p,name,isMe,url){
       (typeof rkProfileSec==="function"?rkProfileSec(p,isMe):'')+(typeof lstProfileSec==="function"?lstProfileSec(p,isMe,p.uid):'')+
       pfFold("real",{h:lbHead("Cinéastes les plus vus","",""),t:"Cinéastes les plus vus"},(reals.length?'<ul class="clean">'+reals.map(realLi).join("")+'</ul>':'<p class="muted">Calculé à partir du journal, pour les films présents dans la base du site.</p>'))+
       (typeof vcHTML==="function"&&(isMe||(Array.isArray(p.vc)&&p.vc.length))?'<section class="lb-sec vc-sec">'+lbHead(isMe?"Ma vitrine de cartes":"Sa vitrine de cartes",isMe?"#collection":"",isMe?"Collection":"")+(pfPh()?vcMini:vcHTML)(isMe?vcList().filter(vcOwned):p.vc.filter(k=>typeof k==="string"),isMe)+'</section>':'')+
-      (badges.length?'<section class="lb-sec pf-s-badges">'+lbHead("Badges",isMe?"#badges":"",isMe?"Tous":"")+'<div class="badges">'+badges.map(b=>badgeHTML(b,true)).join("")+'</div></section>':'')+
     '</div><aside class="pf-side">'+
       (isMe?'<section class="lb-sec pf-s-voir">'+lbHead("À voir","#journal-avoir",String(nW))+(nW?'<a class="pf-stack" href="#journal-avoir">'+JOURNAL.watch.slice(0,4).map(w=>watchPoster(w)).join("")+'</a>':'<p class="muted">Liste vide.</p>')+'</section>':'')+
       (diary.length?'<section class="lb-sec pf-s-diary">'+lbHead("Journal",isMe?"#journal":"",isMe?"Tout":"")+'<ul class="pf-diary">'+diary.map(e=>'<li><span class="pd-d">'+shortDate(e.date)+'</span><span class="pd-t">'+(isMe?titleLink(e):'<em>'+esc(e.t)+'</em>')+'</span><span class="pd-r">'+(e.r?stars(e.r):'')+'</span></li>').join("")+'</ul></section>':'')+
@@ -566,7 +489,6 @@ async function viewProfil(id){
   setTab("moncine");
   const me=!id||id===UID;
   if(me){
-    checkBadges();
     let name="Toi";
     if(typeof USER!=="undefined"&&USER){try{const m=await USER.me();name=m.name||"Toi";}catch(e){}}
     {const lp=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";if(lp)name=lp;} /* v107 : pseudo Letterboxd en priorité */
@@ -601,12 +523,13 @@ async function viewClassement(){
     if(USER&&rows.length){try{const ps=await USER.profiles(rows.map(r=>r.id));rows.forEach(r=>{names[r.id]=(ps[r.id]&&ps[r.id].name)||"";urls[r.id]=ps[r.id]&&ps[r.id].avatarUrl;});}catch(e){}}
     if(!document.getElementById("lb"))return;
     if(!rows.length){box.innerHTML='<div class="card"><p>Personne pour l’instant. Ton profil apparaîtra dans quelques secondes.</p></div>';return;}
-    box.innerHTML='<div class="tablewrap"><table class="xpt lbt"><thead><tr><th>#</th><th>Cinéphile</th><th>Grade</th><th>XP</th><th>Séances</th><th>Pays</th><th>Badges</th></tr></thead><tbody>'+
-      rows.map((r,i)=>'<tr class="'+(r.id===UID?"me":"")+'"><td class="mono">'+(i+1)+'</td><td><a class="lb-n" href="#profil-'+esc(r.id)+'">'+avHTML(r.av,urls[r.id],"av-s")+nameHTML(names[r.id]||(r.id===UID?"Toi":"Un cinéphile"),r.col)+'</a>'+(r.id===UID?' <span class="pill now">toi</span>':'')+'</td><td>'+esc(r.niveau||"")+'</td><td class="mono">'+(r.xp||0)+'</td><td class="mono">'+(r.seances||0)+'</td><td class="mono">'+(r.pays||0)+'</td><td class="mono">'+(r.nbBadges||0)+'</td></tr>').join("")+'</tbody></table></div>'+
+    box.innerHTML='<div class="tablewrap"><table class="xpt lbt"><thead><tr><th>#</th><th>Cinéphile</th><th>Grade</th><th>XP</th><th>Séances</th><th>Pays</th></tr></thead><tbody>'+
+      rows.map((r,i)=>'<tr class="'+(r.id===UID?"me":"")+'"><td class="mono">'+(i+1)+'</td><td><a class="lb-n" href="#profil-'+esc(r.id)+'">'+avHTML(r.av,urls[r.id],"av-s")+nameHTML(names[r.id]||(r.id===UID?"Toi":"Un cinéphile"),r.col)+'</a>'+(r.id===UID?' <span class="pill now">toi</span>':'')+'</td><td>'+esc(r.niveau||"")+'</td><td class="mono">'+(r.xp||0)+'</td><td class="mono">'+(r.seances||0)+'</td><td class="mono">'+(r.pays||0)+'</td></tr>').join("")+'</tbody></table></div>'+
       (rows.length<2?'<p class="note">Invite tes amis depuis la page <a href="#amis">Amis</a> (lien valable 14 jours) pour les voir apparaître ici.</p>':'');
   }catch(e){console.warn(e);box.innerHTML='<div class="card"><p>Le classement n’a pas pu être chargé. Réessaie dans un instant.</p></div>';}
 }
-ROUTES.badges=viewBadges;ROUTES.profil=()=>viewProfil();ROUTES.classement=viewClassement;
+ROUTES.badges=()=>location.replace("#journal-defis"); /* v119 : anciens liens */
+ROUTES.profil=()=>viewProfil();ROUTES.classement=viewClassement;
 PATTERNS.push({re:/^profil-(u_[A-Za-z0-9_-]+)$/,fn:m=>viewProfil(m[1])});
 
 /* fonds d'écran discrets : images des coups de cœur de chaque utilisateur */

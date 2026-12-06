@@ -136,7 +136,7 @@ function viewMonCine(){
     tile("#cinemas","Au cinéma","Séances et sorties","Les programmes de tes cinémas à Lille et Aix-en-Provence, et le calendrier des sorties.","Mise à jour chaque mercredi")+
     tile("#filmdusoir","Film du soir","Que regarder ce soir ?","Une suggestion selon ton humeur, ton temps et tes plateformes.","")+
     tile("#profil","Profil","Ta carte de cinéphile","Ton profil à partager, et le classement entre amis.",esc(level(S.xp).name))+
-    tile("#badges","Badges","Succès à débloquer","Bronze, argent, or : des défis pour chaque façon d’aimer le cinéma.",Object.keys(S.badges||{}).length+" / "+(typeof BADGES!=="undefined"?BADGES.length:0)+" débloqués")+
+    tile("#journal-lb","Letterboxd",lbxNorm(S.prefs.lbx)?"Synchro active":"Relier ton compte","Ton journal Letterboxd ajouté ici tout seul avec ton pseudo, ou par import de fichier.",lbxNorm(S.prefs.lbx)?"@"+esc(lbxNorm(S.prefs.lbx)):"")+
     tile("#collection","Collection","Cartes à collectionner","Un booster tous les "+PACK_XP+" XP. Films, cinéastes, légendes et full art.",owned+" / "+total+" cartes"+(pk?" · "+pk+" booster"+(pk>1?"s":"")+" à ouvrir":""))+
     tile("#projectionniste","Projectionniste","Pose une question","Anecdotes, conseils, explications : réponses de Claude, avec les sources à vérifier.","")+
     tile("#carnet","Programme","Les 30 films des séances","La liste des films à voir du programme quotidien.",Object.keys(S.seen).length+" / 30 vus")+
@@ -147,11 +147,10 @@ function viewMonCine(){
 /* ---------- journal : vues ---------- */
 function jTabs(cur){
   const t=(h,l,k,on)=>'<a href="#'+h+'" class="'+((on===undefined?cur===k:on)?"on":"")+'">'+l+'</a>';
-  const grp=["l","cl"].includes(cur),bgr=["b","d"].includes(cur);
+  const grp=["l","cl"].includes(cur);
   let h='<nav class="subtabs jnav" aria-label="Ton espace">'+t("journal","Journal","j")+t("journal-avoir","À voir ("+JOURNAL.watch.length+")","w")+t("pour-toi","Pour toi","reco")+t("filmdusoir","Film du soir","fds")+t("listes","Listes","",grp)+
     t("journal-annee","Mon année","an")+t("collection","Collection","c")+t("journal-lb","Letterboxd","lb")+'</nav>';
   if(grp)h+='<nav class="subtabs jnav jsub" aria-label="Listes">'+t("listes","Mes listes","l")+t("mon-classement","Mon classement","cl")+'</nav>';
-  if(bgr)h+='<nav class="subtabs jnav jsub" aria-label="Badges et défis">'+t("badges","Badges","b")+t("journal-defis","Défis","d")+'</nav>';
   return h;
 }
 function jForm(){

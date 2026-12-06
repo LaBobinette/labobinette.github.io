@@ -1023,18 +1023,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .duelsc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .duelsc>div{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--surface);display:grid;gap:2px}
 .duelsc b{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
-/* Badges et récompenses : cartes claires encadrées, volontairement lumineuses dans les deux thèmes */
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:8px}
-@media (max-width:420px){.badges{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
-.badge{--bg:#F6F7F9;--fr:#D5DAE1;--ink:#4A5160;position:relative;display:grid;justify-items:center;text-align:center;gap:3px;padding:12px 8px 10px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--fr);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--fr);min-width:0}
-.badge.t1{--bg:#FBF2EA;--fr:#E2BE9C;--ink:#5C3A1E}
-.badge.t2{--bg:#F2F5F9;--fr:#C3CCD7;--ink:#35404E}
-.badge.t3{--bg:#FFF8E4;--fr:#E8C66A;--ink:#5A4300}
-.badge:not(.on){opacity:.62;filter:saturate(.35);border-style:dashed}
-.badge.on{box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--fr),0 3px 10px rgba(120,90,30,.1)}
-.badge .b-l{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:.92rem;line-height:1.05;color:var(--ink);overflow-wrap:anywhere}
-.badge .b-d{font-size:.82rem;line-height:1.25;color:var(--ink);opacity:.85}
-.badge .b-t{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);opacity:.75}
+/* Médailles des fenêtres de récompense (v119 : badges retirés) */
 .medal{position:relative;display:grid;place-items:center;width:42px;height:42px;margin-bottom:6px}
 .medal::before,.medal::after{content:"";position:absolute;bottom:-6px;width:10px;height:14px;background:var(--rib,#C9D2DC);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);z-index:0}
 .medal::before{left:10px;transform:rotate(12deg)}.medal::after{right:10px;transform:rotate(-12deg)}
@@ -2503,7 +2492,7 @@ button,a.btn,.mini{touch-action:manipulation}
 /* 1. plus de texte de 9 à 11 px (sauf dans l’anneau d’XP de 38 px, trop petit pour grossir) */
 @media (max-width:600px){.lbg-x{font-size:.74rem}}
 .pk-win .pk-cr,.pk-tear,.pk-kind{font-size:.7rem}
-.po-motif,.po-seen,.badge .b-t,.pf-num span,.ym span{font-size:.75rem}
+.po-motif,.po-seen,.pf-num span,.ym span{font-size:.75rem}
 /* 5. étiquettes un peu plus grandes */
 .tag,.chip,.msg-t{font-size:.78rem}
 /* 6. libellé des cartes de jeux lisible sur l’affiche */
@@ -3602,14 +3591,13 @@ body.cx-app.cx-code .cx-g{display:none}
   .pf-nav::-webkit-scrollbar{display:none}
   .pf-nav button,.pf-nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
   .pf-nav a{padding:0 14px;font-size:.82rem}
-  /* ordre : favoris, À voir, Journal, Badges, puis le reste */
+  /* ordre : favoris, À voir, Journal, puis le reste */
   .pf-grid{display:flex;flex-direction:column;gap:0}
   .pf-main,.pf-side{display:contents}
   .pf-grid .lb-sec{order:10;margin-top:22px}
   .pf-grid .pf-s-fav{order:1;margin-top:14px}
   .pf-grid .pf-s-voir{order:2}
   .pf-grid .pf-s-diary{order:3}
-  .pf-grid .pf-s-badges{order:4}
   /* replis */
   .pf-fold>summary,.pf-edit>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none;font-family:var(--f-mono);font-size:.875rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
   .pf-fold>summary::-webkit-details-marker,.pf-edit>summary::-webkit-details-marker{display:none}
@@ -4070,6 +4058,11 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
   .fds-list{grid-template-columns:minmax(0,1fr)}
   #app .fds-card.mini h3{font-size:1.35rem}
   .fds-reco .pt-rc{flex-basis:112px;width:112px;max-width:112px}
+
+  /* v119 : page Letterboxd, les cartes ne s'élargissent plus au-delà de l'écran (lien « Ouvrir la page d'export » sur une ligne) */
+  .grid2>.card,.lbx-card{grid-template-columns:minmax(0,1fr)}
+  .card a.mini,.card .row a.mini{white-space:normal;height:auto;min-height:44px;line-height:1.3;padding-top:6px;padding-bottom:6px}
+  .mnav-ext{flex:0 0 auto;color:var(--muted)}
 }
 
 

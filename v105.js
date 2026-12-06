@@ -49,7 +49,7 @@ function lb5Draw(){
   const rows=LB5.rows.filter(r=>r.me||lb5Val(r)>0).sort((a,b)=>lb5Val(b)-lb5Val(a));
   const nm=r=>'<a class="lb-n" href="#profil-'+esc(r.id)+'">'+avHTML(r.av,r.url,"av-s")+(typeof nameHTML==="function"?nameHTML(r.nm,r.col):esc(r.nm))+'</a>'+(r.me?' <span class="pill now">toi</span>':'');
   let head,cells;
-  if(LB5.tab==="xp"){head='<th>Grade</th><th>XP</th><th>Séances</th><th>Pays</th><th>Badges</th>';cells=r=>'<td>'+esc(r.niveau||"")+'</td><td class="mono">'+(r.xp||0)+'</td><td class="mono">'+(r.seances||0)+'</td><td class="mono">'+(r.pays||0)+'</td><td class="mono">'+(r.nbBadges||0)+'</td>';}
+  if(LB5.tab==="xp"){head='<th>Grade</th><th>XP</th><th>Séances</th><th>Pays</th>';cells=r=>'<td>'+esc(r.niveau||"")+'</td><td class="mono">'+(r.xp||0)+'</td><td class="mono">'+(r.seances||0)+'</td><td class="mono">'+(r.pays||0)+'</td>';}
   else if(LB5.tab==="etoiles"){head='<th>Étoiles</th><th>Étoiles d’or</th><th>Cartes finies</th>';cells=r=>{const c=avRankScore(r);return '<td class="mono">'+c.s+' ★</td><td class="mono">'+(c.o?c.o+' ⭐':'—')+'</td><td class="mono">'+(c.n||'—')+'</td>';};}
   else{const g=LB5_GAMES.find(x=>x[0]===LB5.game);head='<th>'+esc(g?g[1]:"Record")+'</th>';cells=r=>'<td class="mono">'+(lb5Val(r)||'—')+'</td>';}
   const solo=rows.length<2;

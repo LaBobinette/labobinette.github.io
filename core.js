@@ -23,8 +23,7 @@ const XP_RULES=[
   ["Nouveau tampon de passeport","5 XP","Un par pays"],
   ["Noter un film dans ton journal","3 XP","15 XP maximum par jour"],
   ["Histoire courte vue en entier","2 XP","Une fois par histoire"],
-  ["Jeux sans fin","1 à 5 XP par partie","40 XP maximum par jour, tous jeux confondus"],
-  ["Badge débloqué","10, 25 ou 50 XP","Bronze, argent ou or"]
+  ["Jeux sans fin","1 à 5 XP par partie","40 XP maximum par jour, tous jeux confondus"]
 ];
 
 const CATS={
@@ -147,7 +146,6 @@ function merge(a,b){
 
 /* ---------- sauvegarde ---------- */
 function save(){
-  if(typeof checkBadges==="function")checkBadges();
   if(typeof syncProfile==="function")syncProfile();
   try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
   if(dbRef){
@@ -282,7 +280,7 @@ const NAV_ITEMS={
   soir:{l:"Ce soir",h:"#filmdusoir",re:/^#filmdusoir/,i:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'},
   collection:{l:"Cartes",h:"#collection",re:/^#collection/,i:'<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v12"/>'},
   messages:{l:"Messages",h:"#messages",re:/^#messages/,i:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'},
-  profil:{l:"Profil",h:"#profil",re:/^#(profil|badges|classement|amis|reglages)/,i:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'}
+  profil:{l:"Profil",h:"#profil",re:/^#(profil|classement|amis|reglages)/,i:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'}
 };
 const NAV_DEF=["accueil","journal","seances","jouer","cineclub"];
 function navKeys(){const k=(S.prefs&&Array.isArray(S.prefs.navbar)?S.prefs.navbar:NAV_DEF).filter(x=>NAV_ITEMS[x]).slice(0,5);return k.length>=3?k:NAV_DEF;}

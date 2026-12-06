@@ -11,7 +11,7 @@ const NAV_PAGES=[
   ["Accueil","#","accueil films semaine"],["Mon journal","#journal","journal films notés calendrier"],["Ma liste À voir","#journal-avoir","a voir watchlist liste"],
   ["Pour toi","#pour-toi","suggestions recommandations"],["Film du soir","#filmdusoir","ce soir streaming plateforme"],["Mes listes","#listes","listes"],
   ["Mon classement","#mon-classement","classement top classer duel"],["Mon année","#journal-annee","bilan annee"],["Collection","#collection","cartes pochettes booster collection"],["Ma bibliothèque","#bibliotheque","bibliotheque dvd blu-ray bluray 4k vhs steelbook disques"],["Bandes originales","#bo","bo bande originale musique vinyle soundtrack compositeur"],
-  ["Letterboxd","#journal-lb","import letterboxd"],["Profil","#profil","profil avatar"],["Statistiques","#journal-stats","stats statistiques"],["Badges","#badges","badges defis"],
+  ["Letterboxd","#journal-lb","import letterboxd synchro synchronisation relier compte"],["Profil","#profil","profil avatar"],["Statistiques","#journal-stats","stats statistiques"],["Défis de l’année","#journal-defis","defis objectifs annee"],
   ["Séances","#cinemas","cinema seances programme salles"],["Sorties en salle","#sorties","sorties calendrier"],["Critique","#critique","presse critique journaux"],
   ["Jouer","#jouer","jeux"],["Le Photogramme","#jeu-photogramme","photogramme image zoom jeu"],["Devine le film","#jeu-devine-jour","devine indices jeu"],
   ["L’Affiche floue","#jeu-affiche","affiche floue poster jeu"],["Six degrés","#jeu-sixdegres","six degres acteurs relier casting jeu"],["Box-office","#jeu-boxoffice","box office entrees france jeu"],["Devine les entrées","#jeu-boxoffice-entrees","box office estimer entrees france jeu"],["Défi Six degrés du jour","#jeu-sixdegres","six degres defi du jour"],["Classement","#classement","classement xp etoiles series amis"],["Qui a dit ?","#jeu-quiadit","citation cineaste qui a dit jeu"],
@@ -100,7 +100,7 @@ function mnavHTML(){
   const unread=typeof msgUnread==="function"&&typeof DB!=="undefined"&&DB&&UID?msgUnread():0;
   const cnt={"#journal":J.entries.length,"#journal-avoir":J.watch.length,"#collection":Object.keys(S.cards||{}).length};
   const nTag=(h)=>h==="#messages"?(unread?'<span class="mnav-n hot" aria-label="'+unread+' non lu'+(unread>1?"s":"")+'">'+unread+'</span>':''):(cnt[h]?'<span class="mnav-n">'+cnt[h].toLocaleString("fr-FR")+'</span>':'');
-  const acc=[["Profil","#profil"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Ma bibliothèque","#bibliotheque"],["Bandes originales","#bo"],["Badges","#badges"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"],["Projectionniste","#projectionniste"]];
+  const acc=[["Profil","#profil"],["À voir","#journal-avoir"],["Mon classement","#mon-classement"],["Collection","#collection"],["Ma bibliothèque","#bibliotheque"],["Bandes originales","#bo"],[typeof lbxUrl==="function"&&lbxUrl()?"Synchro Letterboxd":"Relier Letterboxd","#journal-lb"],["Stats","#journal-stats"],["Amis","#amis"],["Messages","#messages"],["Réglages","#reglages"],["Projectionniste","#projectionniste"]];
   const nm=typeof acctName==="function"?acctName():"Mon compte",X=xpLvl(S.xp),lv=level(S.xp);
   const link=(m)=>'<a href="'+m[1]+'"'+(isCur(m[1])?' aria-current="page"':'')+'><span>'+m[0]+'</span>'+nTag(m[1])+'</a>';
   const dk=mnavDark();
@@ -111,7 +111,7 @@ function mnavHTML(){
       '<button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
     '<p class="mnav-g">Rubriques</p><nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(link).join("")+'</nav>'+
-    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(link).join("")+'</nav>'+
+    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(link).join("")+(typeof lbxUrl==="function"&&lbxUrl()?'<a href="'+lbxUrl()+'" target="_blank" rel="noopener"><span>Mon Letterboxd</span><span class="mnav-ext" aria-hidden="true">↗</span></a>':'')+'</nav>'+
     '<p class="mnav-g">Affichage</p><div class="mnav-th" role="group" aria-label="Thème">'+
       '<button type="button" data-act="theme-set" data-v="dark" aria-pressed="'+(dk?"true":"false")+'">Sombre</button>'+
       '<button type="button" data-act="theme-set" data-v="light" aria-pressed="'+(dk?"false":"true")+'">Clair</button></div>';

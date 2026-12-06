@@ -39,7 +39,7 @@ async function cxCodeSend(f){
     cxMark();b.disabled=true;say("Envoi du code…");
     try{
       const res=await fetch(R+"/code/envoyer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});
-      if(!res.ok){say(res.status===429?"Trop de codes demandés aujourd’hui : réessaie plus tard.":res.status===400?"Cette adresse e-mail n’a pas l’air valable.":"Envoi impossible pour l’instant : réessaie dans un moment.");b.disabled=false;return;}
+      if(!res.ok){const dj=await res.json().catch(()=>({}));say(res.status===429?"Trop de codes demandés aujourd’hui : réessaie plus tard.":res.status===400?"Cette adresse e-mail n’a pas l’air valable.":"Envoi impossible pour l’instant : réessaie dans un moment."+(dj.detail?" (Brevo : "+String(dj.detail).slice(0,120)+")":""));b.disabled=false;return;} /* v116 : raison de Brevo affichée */
       f.dataset.em=em;f.querySelector(".cx-s1").hidden=true;s2.hidden=false;f.querySelector(".cx-em").textContent="("+em+")";
       say("Code envoyé. Regarde aussi dans les indésirables. Il est valable 10 minutes.");
       const c=f.querySelector(".cx-cc");c.value="";c.focus();

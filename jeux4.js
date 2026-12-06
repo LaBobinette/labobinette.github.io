@@ -124,7 +124,7 @@ function sxModes(){
 }
 function sxDraw(){
   const g=G.sx,box=document.getElementById("sx");if(!box||!g)return;
-  const credit='<p class="note">Castings et portraits : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB ↗</a> (huit premiers rôles de '+fmtN(Object.keys(SIXD.FL).length)+' films'+(g.dir?" ; les réalisateurs comptent aussi comme maillons":"")+').</p>';
+  const credit='<p class="note">Castings et portraits : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> (huit premiers rôles de '+fmtN(Object.keys(SIXD.FL).length)+' films'+(g.dir?" ; les réalisateurs comptent aussi comme maillons":"")+').</p>';
   if(g.recap){
     const d=gst("sixdegres").daily;
     box.innerHTML=sxModes()+'<section class="card"><p class="eyebrow">Défi du jour · '+esc(frDate(d.d))+'</p><div class="sx-ends"><div class="sx-end">'+sxPic(d.a,"sx-ph")+'<b>'+esc(sxName(d.a))+'</b></div><span class="sx-arrow" aria-hidden="true">⟶</span><div class="sx-end">'+sxPic(d.b,"sx-ph")+'<b>'+esc(sxName(d.b))+'</b></div></div>'+
@@ -290,7 +290,7 @@ function boPair(g){
   return {p:[a,b],gi:a.e>b.e?0:1};
 }
 function boSrc(x){
-  return '<a href="'+esc(x.s)+'" target="_blank" rel="noopener">'+esc(x.sn)+' ↗</a>'+(x.s2?' · <a href="'+esc(x.s2)+'" target="_blank" rel="noopener">'+esc(x.sn2||"2e source")+' ↗</a>'+(x.e2&&x.e2!==x.e?' ('+fmtN(x.e2)+')':''):'')+(x.d?' <span class="muted">· sources divergentes, chiffre principal retenu</span>':'');
+  return '<a href="'+esc(x.s)+'" target="_blank" rel="noopener">'+esc(x.sn)+'</a>'+(x.s2?' · <a href="'+esc(x.s2)+'" target="_blank" rel="noopener">'+esc(x.sn2||"2e source")+'</a>'+(x.e2&&x.e2!==x.e?' ('+fmtN(x.e2)+')':''):'')+(x.d?' <span class="muted">· sources divergentes, chiffre principal retenu</span>':'');
 }
 function viewBoxOffice(){
   setTab("jouer");
@@ -368,7 +368,7 @@ function viewQuiADit(){
         const q=it.q,cin=q.cid&&(CINEASTES||[]).find(c=>c.id===q.cid);
         return '<figure class="qd-card"><blockquote>« '+esc(q.c)+' »</blockquote>'+(q.tr?'<figcaption>Citation traduite</figcaption>':'')+'<button class="btn ghost qd-say" data-act="qd-say" aria-label="Écouter la citation">🔊 Écouter</button></figure>'+optButtons("quiadit",it,fb,lock)+
           (fb?'<div class="reveal '+(fb.ok?"ok":"ko")+'"><p class="fb '+(fb.ok?"ok":"ko")+'">'+(fb.ok?"✓ Exact":"✗ Raté")+' : c’est '+esc(q.n)+'.</p>'+(q.ctx?'<p>'+esc(q.ctx)+'</p>':'')+
-            (q.tr&&q.o?'<p class="muted">Texte original : <i>« '+esc(q.o)+' »</i></p>':'')+'<p class="note">Source : '+esc(q.ref||"")+(q.s?' · <a href="'+esc(q.s)+'" target="_blank" rel="noopener">'+(/wikiquote/.test(q.s)?"Wikiquote":"Source")+' ↗</a>':'')+'</p>'+
+            (q.tr&&q.o?'<p class="muted">Texte original : <i>« '+esc(q.o)+' »</i></p>':'')+'<p class="note">Source : '+esc(q.ref||"")+(q.s?' · <a href="'+esc(q.s)+'" target="_blank" rel="noopener">'+(/wikiquote/.test(q.s)?"Wikiquote":"Source")+'</a>':'')+'</p>'+
             (cin?'<div class="row"><a class="btn ghost" href="#cineaste-'+cin.id+'">Fiche : '+esc(cin.nom)+'</a></div>':'')+'</div>':'');
       });
   });

@@ -51,13 +51,13 @@ function spBlock(a){
   return '<aside class="sp-box" aria-label="Spectateurs AlloCiné"><div class="sp-head"><p class="sp-ttl">Spectateurs AlloCiné</p>'+
     '<p class="sp-note"><b>'+spFr(e.n)+'</b><span> / 5</span></p><p class="sp-cnt">'+spInt(e.c)+' note'+(e.c>1?'s':'')+(e.k?' · '+spInt(e.k)+' critique'+(e.k>1?'s':''):'')+'</p></div>'+
     (r&&r.some(v=>v>0)?'<div class="sp-dist" role="img" aria-label="'+esc(sum)+'">'+r.map((v,i)=>'<div class="sp-row" aria-hidden="true"><span class="sp-st">'+(5-i)+' ★</span><span class="sp-bar"><i style="width:'+Math.round(v/mx*100)+'%"></i></span><span class="sp-nb">'+v+'</span></div>').join("")+'</div>':'')+
-    '<a class="sp-lien" href="https://www.allocine.fr/film/fichefilm-'+(+a)+'/critiques/spectateurs/" target="_blank" rel="noopener">Lire les avis sur AlloCiné ↗</a></aside>';
+    '<a class="sp-lien" href="https://www.allocine.fr/film/fichefilm-'+(+a)+'/critiques/spectateurs/" target="_blank" rel="noopener">Lire les avis sur AlloCiné</a></aside>';
 }
 function critLoad(){
   spLoad();
   vidsLoad();
   if(CRIT.d||CRIT.loading)return;CRIT.loading=true;
-  fetch("critiques.json").then(r=>r.ok?r.json():null).then(j=>{if(j){CRIT.d=j;critIndex();}if(/^#(critique|bandes-annonces)/.test(location.hash))softRoute();})
+  fetch("critiques.json").then(r=>r.ok?r.json():null).then(j=>{if(j){CRIT.d=j;critIndex();}if(/^#(critique|bandes-annonces|sorties|cinemas)/.test(location.hash))softRoute();})
     .catch(e=>console.warn("Critiques",e)).finally(()=>{CRIT.loading=false;});
 }
 function critWeeks(){
@@ -96,24 +96,24 @@ function vTime(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;retu
 /* x[6] (facultatif) : {c:[[secondes,titre]] chapitres, s:1 sous-titres disponibles, l:langue audio si pas français, n:1 lecteur interdit} */
 function vTags(x){const e=x[6]||{},t=[];if(e.l)t.push(e.s?"VO · sous-titres":"VO");if(x[3]&&x[3]<600)t.push("format court");return t;}
 function vChaps(x){const e=x[6]||{},c=e.c;if(!c||c.length<3)return "";const id=x[0];
-  return '<details class="cvid-c"><summary>Chapitres ('+c.length+')</summary><ul>'+c.map(k=>'<li>'+(G.ytNo||e.n?'<a href="'+ytW(id)+'&t='+k[0]+'s" target="_blank" rel="noopener"><span class="mono">'+vTime(k[0])+'</span> '+esc(k[1])+' ↗</a>':'<button class="cchap" data-act="c-play" data-v="'+esc(id)+'" data-t="'+k[0]+'"><span class="mono">'+vTime(k[0])+'</span> '+esc(k[1])+'</button>')+'</li>').join("")+'</ul></details>';}
-function vItem(x,noCh){const e=x[6]||{};return '<li class="cvid"><div class="cvid-t"><a href="'+ytW(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+' ↗</a><p class="mono muted">'+[noCh?"":vCh(x[2]),vDur(x[3]),vVues(x[4]),x[5]?frDate(x[5]):""].concat(vTags(x)).filter(Boolean).map(esc).join(" · ")+'</p></div>'+(G.ytNo||e.n?'':'<button class="mini" data-act="c-play" data-v="'+esc(x[0])+'">▶ Regarder ici</button>')+'<div class="cvid-p" id="cvp-'+esc(x[0])+'"></div>'+vChaps(x)+'</li>';}
+  return '<details class="cvid-c"><summary>Chapitres ('+c.length+')</summary><ul>'+c.map(k=>'<li>'+(G.ytNo||e.n?'<a href="'+ytW(id)+'&t='+k[0]+'s" target="_blank" rel="noopener"><span class="mono">'+vTime(k[0])+'</span> '+esc(k[1])+'</a>':'<button class="cchap" data-act="c-play" data-v="'+esc(id)+'" data-t="'+k[0]+'"><span class="mono">'+vTime(k[0])+'</span> '+esc(k[1])+'</button>')+'</li>').join("")+'</ul></details>';}
+function vItem(x,noCh){const e=x[6]||{};return '<li class="cvid"><div class="cvid-t"><a href="'+ytW(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+'</a><p class="mono muted">'+[noCh?"":vCh(x[2]),vDur(x[3]),vVues(x[4]),x[5]?frDate(x[5]):""].concat(vTags(x)).filter(Boolean).map(esc).join(" · ")+'</p></div>'+(G.ytNo||e.n?'':'<button class="mini" data-act="c-play" data-v="'+esc(x[0])+'">▶ Regarder ici</button>')+'<div class="cvid-p" id="cvp-'+esc(x[0])+'"></div>'+vChaps(x)+'</li>';}
 function vPlay(id){return "https://www.youtube.com/playlist?list="+id;}
 function cPlFilm(F){const P=(VIDS.d&&VIDS.d.pf&&F.f&&VIDS.d.pf[F.f.id])||[];if(!P.length)return "";
-  return '<p class="cc-vid"><span class="mono muted">Playlists :</span> '+P.filter(p=>/^[\w-]{10,50}$/.test(p[0])).map(p=>'<a href="'+vPlay(p[0])+'" target="_blank" rel="noopener">'+esc(p[1])+' <small>'+esc(vCh(p[2]))+' · '+p[3]+' vidéos</small> ↗</a>').join(" · ")+'</p>';}
+  return '<p class="cc-vid"><span class="mono muted">Playlists :</span> '+P.filter(p=>/^[\w-]{10,50}$/.test(p[0])).map(p=>'<a href="'+vPlay(p[0])+'" target="_blank" rel="noopener">'+esc(p[1])+' <small>'+esc(vCh(p[2]))+' · '+p[3]+' vidéos</small></a>').join(" · ")+'</p>';}
 function cVidsSec(F){
   const L=cVids(F);if(!L.length)return "";
   return '<section class="card cvids"><div class="ch-h"><p class="eyebrow">Les vidéos</p><span class="muted mono">'+L.length+' vidéo'+(L.length>1?"s":"")+'</span></div><ul class="cvidl">'+L.map(x=>vItem(x)).join("")+'</ul>'+cPlFilm(F)+'<p class="note">Critiques et analyses choisies dans des chaînes reconnues, via l’API officielle de YouTube (titre, chaîne, durée, vues, date). Le lecteur ne se charge que si tu cliques.</p></section>';
 }
 function cVidLine(F){
   const L=cVids(F);if(!L.length)return "";const seen=new Set(),k=L.filter(x=>!seen.has(x[2])&&seen.add(x[2])).slice(0,3);
-  return '<p class="cc-vid"><span class="mono muted">En vidéo :</span> '+k.map(x=>'<a href="'+ytW(x[0])+'" target="_blank" rel="noopener" title="'+esc(x[1])+'">'+esc(vCh(x[2]))+(x[3]?' <small>'+esc(vDur(x[3]))+'</small>':'')+' ↗</a>').join(" · ")+'</p>';
+  return '<p class="cc-vid"><span class="mono muted">En vidéo :</span> '+k.map(x=>'<a href="'+ytW(x[0])+'" target="_blank" rel="noopener" title="'+esc(x[1])+'">'+esc(vCh(x[2]))+(x[3]?' <small>'+esc(vDur(x[3]))+'</small>':'')+'</a>').join(" · ")+'</p>';
 }
 ACTS["c-play"]=el=>{
   const id=el.dataset.v;if(!/^[\w-]{6,15}$/.test(id))return;const box=document.getElementById("cvp-"+id);if(!box)return;
   const t=Math.max(0,Math.floor(+el.dataset.t||0)),main=box.parentNode.querySelector('button.mini[data-act="c-play"]');
   if(box.firstChild&&el.dataset.t===undefined){box.innerHTML="";if(main)main.textContent="▶ Regarder ici";return;}
-  box.innerHTML='<div class="cvid-f"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0'+(t?'&start='+t:'')+'" title="Lecteur YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="muted cvid-fb">Rien ne s’affiche ? <a href="'+ytW(id)+'" target="_blank" rel="noopener">Ouvre la vidéo sur YouTube ↗</a></p>';
+  box.innerHTML='<div class="cvid-f"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0'+(t?'&start='+t:'')+'" title="Lecteur YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="muted cvid-fb">Rien ne s’affiche ? <a href="'+ytW(id)+'" target="_blank" rel="noopener">Ouvre la vidéo sur YouTube</a></p>';
   (main||el).textContent="Fermer le lecteur";
 };
 document.addEventListener("securitypolicyviolation",e=>{if(/youtube/.test(e.blockedURI||"")){G.ytNo=1;document.querySelectorAll(".cvid-f").forEach(n=>n.remove());document.querySelectorAll('[data-act="c-play"]').forEach(n=>n.remove());}});
@@ -310,7 +310,7 @@ function viewCritFilm(m){
   let h='<section class="chero"'+(bg?' style="--cbg:url(\''+esc(bg)+'\')"':'')+'><div class="chero-in">'+cPoster(F)+'<div class="chero-tx"><p class="eyebrow">'+(F.sortie?(x.rep?"Reprise · ":"")+"Sortie du "+frDate(F.w):"Film culte")+'</p><h1>'+esc(t)+'</h1>'+(x.vo||f&&f.vo&&f.vo!==f.t?'<p class="fh-vo">'+esc(x.vo||f.vo)+'</p>':'')+
     '<p class="mono">'+[y,cDir(F),f?f.g:x.g,x.d?Math.floor(x.d/60)+" h "+pad(x.d%60):(f?Math.floor(f.d/60)+" h "+pad(f.d%60):"")].filter(Boolean).map(esc).join(" · ")+'</p>'+
     '<div class="chero-n">'+cNote(x.m,x.n,1)+(x.n?'<div class="chero-d">'+cDist(o)+'</div>':'')+spBlock(x.a)+'</div>'+
-    '<div class="row">'+(f?'<a class="btn" href="#film-'+f.id+'">La fiche du film</a>':'')+watchBtn(t,y)+(F.sortie&&!x.rep&&typeof baLink==="function"?baLink({t:t}):'')+(F.sortie?'<a class="mini light" href="#cinemas">Séances</a>':'')+(x.a&&x.n?'<a class="mini light" href="https://www.allocine.fr/film/fichefilm-'+(+x.a)+'/critiques/presse/" target="_blank" rel="noopener">AlloCiné ↗</a>':'')+'</div></div></div></section>';
+    '<div class="row">'+(f?'<a class="btn" href="#film-'+f.id+'">La fiche du film</a>':'')+watchBtn(t,y)+(F.sortie&&!x.rep&&typeof baLink==="function"?baLink({t:t}):'')+(F.sortie?'<a class="mini light" href="#cinemas">Séances</a>':'')+(x.a&&x.n?'<a class="mini light" href="https://www.allocine.fr/film/fichefilm-'+(+x.a)+'/critiques/presse/" target="_blank" rel="noopener">AlloCiné</a>':'')+'</div></div></div></section>';
   if(me)h+='<section class="card cme"><p class="eyebrow">Toi et la presse</p><p>Tu lui as mis '+(me.r?stars(me.r):"un cœur sans note")+(me.like?' <span class="heart">♥</span>':'')+(me.r&&x.m!=null?' : '+cVerdict(me.r,x.m):'')+'</p></section>';
   if(bob)h+='<section class="card ticket"><p class="eyebrow">L’avis de la Bobine</p><p>'+esc(bob)+'</p></section>';
   else if(x.ov)h+='<section class="card"><p class="eyebrow">L’histoire</p><p>'+esc(x.ov)+'</p><p class="note">Résumé : TMDB.</p></section>';
@@ -319,7 +319,7 @@ function viewCritFilm(m){
     h+='<section class="card"><div class="ch-h"><p class="eyebrow">Ce qu’en dit la presse</p><span class="muted mono">'+o.length+' titres</span></div>'+
       (hi&&lo&&hi[1]-lo[1]>=2?'<p class="cdiv">Ça divise : de '+cStars(hi[1])+' pour '+esc(jrnInfo(hi[0]).n)+' à '+cStars(lo[1])+' pour '+esc(jrnInfo(lo[0]).n)+'.</p>':'')+
       '<ul class="cpress">'+show.map(r=>{const J=jrnInfo(r[0]);return '<li><div class="cp-h"><a href="#critique-journal-'+J.slug+'" class="cp-j">'+esc(J.n)+'</a>'+cStars(r[1])+'</div>'+
-        (r[4]?'<p class="cp-v">'+esc(r[4])+'</p>':'')+'<p class="cp-m mono muted">'+(r[2]?esc(r[2]):'')+(r[3]?(r[2]?' · ':'')+'<a href="'+esc(r[3])+'" target="_blank" rel="noopener">Lire la critique ↗</a>':'')+'</p></li>';}).join("")+'</ul>'+
+        (r[4]?'<p class="cp-v">'+esc(r[4])+'</p>':'')+'<p class="cp-m mono muted">'+(r[2]?esc(r[2]):'')+(r[3]?(r[2]?' · ':'')+'<a href="'+esc(r[3])+'" target="_blank" rel="noopener">Lire la critique</a>':'')+'</p></li>';}).join("")+'</ul>'+
       (o.length>show.length?'<button class="btn" data-act="c-all" data-k="'+esc(F.key)+'">Voir les '+o.length+' critiques</button>':'')+'</section>';
   }else h+='<section class="card"><p class="eyebrow">Ce qu’en dit la presse</p><p class="muted">'+(F.sortie?"Les journaux publient leurs critiques le mercredi de la sortie : reviens à ce moment-là.":"Pas de revue de presse disponible pour ce film.")+'</p></section>';
   const nv=cVids(F).length;h+=cVidsSec(F);
@@ -358,7 +358,7 @@ function viewCritJournaux(){
   h+='<div class="cjrns">'+J.filter(j=>JOURNAUX[j.slug]&&!JOURNAUX[j.slug].ind).map(card).join("")+'</div>';
   h+='<section class="ch-sec"><div class="ch-h"><h2>Revues et sites indépendants</h2></div><div class="cjrns">'+J.filter(j=>JOURNAUX[j.slug]&&JOURNAUX[j.slug].ind).map(card).join("")+'</div></section>';
   const rest=J.filter(j=>!JOURNAUX[j.slug]);if(rest.length)h+='<section class="ch-sec"><div class="ch-h"><h2>Autres titres</h2></div><div class="cjrns small">'+rest.map(card).join("")+'</div></section>';
-  h+='<section class="card"><p class="eyebrow">À écouter</p><ul class="clean"><li><a href="https://www.radiofrance.fr/franceinter/podcasts/le-masque-et-la-plume" target="_blank" rel="noopener">Le Masque et la Plume ↗</a> · France Inter. Les critiques s’écharpent en public depuis 1955 : l’émission la plus vivante pour entendre la presse débattre.</li></ul></section>';
+  h+='<section class="card"><p class="eyebrow">À écouter</p><ul class="clean"><li><a href="https://www.radiofrance.fr/franceinter/podcasts/le-masque-et-la-plume" target="_blank" rel="noopener">Le Masque et la Plume</a> · France Inter. Les critiques s’écharpent en public depuis 1955 : l’émission la plus vivante pour entendre la presse débattre.</li></ul></section>';
   app().innerHTML=h+cSrc();
 }
 function viewCritJournal(m){
@@ -371,7 +371,7 @@ function viewCritJournal(m){
   const c=[0,0,0,0,0,0];rated.forEach(r=>c[Math.round(r.s)]++);
   const li=r=>'<li><a href="'+cHref(r.f.key)+'"><em>'+esc(r.f.t)+'</em></a> <span class="muted">'+(r.f.a||"")+'</span> '+cStars(r.s)+(r.v?'<br><span class="muted">'+esc(r.v)+'</span>':'')+'</li>';
   let h=cTabs("critique-journaux")+pageHead(esc(I.k||"Presse"),esc(I.n),esc(I.d||""));
-  h+='<div class="row">'+(I.u?'<a class="btn" href="'+esc(I.u)+'" target="_blank" rel="noopener">Le site ↗</a>':'')+'<a class="mini" href="#critique-journaux">Tous les journaux</a></div>';
+  h+='<div class="row">'+(I.u?'<a class="btn" href="'+esc(I.u)+'" target="_blank" rel="noopener">Le site</a>':'')+'<a class="mini" href="#critique-journaux">Tous les journaux</a></div>';
   h+='<div class="grid2"><section class="card"><p class="eyebrow">Son goût</p><p><b class="big-n">'+String(Math.round(j.m*10)/10).replace(".",",")+'</b> de moyenne sur '+j.nv+' films relevés.</p>'+cDist(rated.map(r=>[0,r.s]))+'</section>'+
     '<section class="card"><p class="eyebrow">Toi et '+esc(I.n)+'</p>'+(a?'<p><b class="big-n">'+a.pct+' %</b> d’accord, sur '+a.n+' films notés en commun (écart moyen de '+String(Math.round(a.mad*10)/10).replace(".",",")+' étoile).</p>':'<p class="muted">Pas encore assez de films notés en commun (il en faut trois).</p>')+(a?'<details><summary class="muted">Voir les '+a.n+' films en commun</summary>'+cCommun(a)+'</details>':'')+'</section></div>';
   if(recent.length)h+='<section class="card"><p class="eyebrow">Ses critiques des dernières sorties</p><ul class="clean cjl">'+recent.slice(0,20).map(li).join("")+'</ul></section>';
@@ -427,7 +427,7 @@ function ytChan(h){return "https://www.youtube.com/@"+h;}
 function ytIn(h,q){return "https://www.youtube.com/@"+h+"/search?query="+encodeURIComponent(q);}
 function cPlChan(h){const P=(VIDS.d&&VIDS.d.pl&&VIDS.d.pl[h])||[];if(!P.length)return "";
   return '<div class="cv-last"><p class="mono muted">Playlists</p><p class="cv-pl">'+P.filter(p=>/^[\w-]{10,50}$/.test(p[0])).map(p=>'<a href="'+vPlay(p[0])+'" target="_blank" rel="noopener">'+esc(p[1])+' <small>('+p[2]+')</small></a>').join(" · ")+'</p></div>';}
-function cVoice(v,last){const LV=last&&VIDS.d&&VIDS.d.last&&VIDS.d.last[v.h]||[];return '<article class="cvoice"><div class="cv-h"><span class="cv-ini" style="'+grad(hashKey(v.n))+'">'+esc(v.n.replace(/^(Le |La |L’)/,"").charAt(0))+'</span><div><h3>'+esc(v.n)+'</h3><p class="mono muted">'+esc(v.tag)+' · '+v.ab+' abonnés'+(v.lg==="en"?' · en anglais':'')+'</p></div></div><p>'+esc(v.d)+'</p><p class="cv-q">'+esc(v.q)+'</p>'+(LV.length?'<div class="cv-last"><p class="mono muted">Dernières vidéos</p><ul class="cvidl">'+LV.map(x=>vItem([x[0],x[1],v.h,x[2],x[3],x[4]],1)).join("")+'</ul></div>':'')+cPlChan(v.h)+'<div class="row"><a class="mini" href="'+ytChan(v.h)+'" target="_blank" rel="noopener">La chaîne ↗</a>'+(v.s?'<a class="mini" href="'+ytIn(v.h,v.s)+'" target="_blank" rel="noopener">'+esc(v.s)+' ↗</a>':'')+'</div></article>';}
+function cVoice(v,last){const LV=last&&VIDS.d&&VIDS.d.last&&VIDS.d.last[v.h]||[];return '<article class="cvoice"><div class="cv-h"><span class="cv-ini" style="'+grad(hashKey(v.n))+'">'+esc(v.n.replace(/^(Le |La |L’)/,"").charAt(0))+'</span><div><h3>'+esc(v.n)+'</h3><p class="mono muted">'+esc(v.tag)+' · '+v.ab+' abonnés'+(v.lg==="en"?' · en anglais':'')+'</p></div></div><p>'+esc(v.d)+'</p><p class="cv-q">'+esc(v.q)+'</p>'+(LV.length?'<div class="cv-last"><p class="mono muted">Dernières vidéos</p><ul class="cvidl">'+LV.map(x=>vItem([x[0],x[1],v.h,x[2],x[3],x[4]],1)).join("")+'</ul></div>':'')+cPlChan(v.h)+'<div class="row"><a class="mini" href="'+ytChan(v.h)+'" target="_blank" rel="noopener">La chaîne</a>'+(v.s?'<a class="mini" href="'+ytIn(v.h,v.s)+'" target="_blank" rel="noopener">'+esc(v.s)+'</a>':'')+'</div></article>';}
 function viewCritIndep(){
   if(!CRIT.d)return cWait("critique-independants","Indépendants");
   setTab("critique");
@@ -435,7 +435,7 @@ function viewCritIndep(){
   let h=cTabs("critique-independants")+pageHead("Critique","Les voix indépendantes","Vidéastes, critiques des réseaux et revues en ligne : d’autres façons de parler de cinéma.");
   h+='<div class="row csort">'+[["tout","Tous"],["fr","En français"],["en","En anglais"]].map(s=>'<button class="mini'+(f===s[0]?" on":"")+'" data-act="c-lg" data-s="'+s[0]+'">'+s[1]+'</button>').join("")+'</div>';
   h+='<div class="cvoices">'+VOIX.filter(v=>f==="tout"||v.lg===f).map(v=>cVoice(v,1)).join("")+'</div>';
-  h+='<section class="ch-sec"><div class="ch-h"><h2>Revues et sites indépendants</h2></div><div class="csites">'+SITES.map(s=>'<a class="csite" href="'+s.u+'" target="_blank" rel="noopener"><b>'+esc(s.n)+' ↗</b><span>'+esc(s.d)+'</span></a>').join("")+'</div></section>';
+  h+='<section class="ch-sec"><div class="ch-h"><h2>Revues et sites indépendants</h2></div><div class="csites">'+SITES.map(s=>'<a class="csite" href="'+s.u+'" target="_blank" rel="noopener"><b>'+esc(s.n)+'</b><span>'+esc(s.d)+'</span></a>').join("")+'</div></section>';
   h+='<p class="note">Abonnés relevés sur YouTube le 23 novembre 2026. Les descriptions sont celles de la Bobine.'+(VIDS.d?' Dernières vidéos relevées le '+frDate(VIDS.d.maj)+' via l’API YouTube.':'')+'</p>';
   app().innerHTML=h;
 }
@@ -473,16 +473,16 @@ function cLinksSec(F){
   const ch=cChannels(F),q=encodeURIComponent(F.t+" "+(F.a||"")),qt=encodeURIComponent(F.t);
   const es=(F.fid&&ESSAIS[F.fid])||[];
   return '<section class="card clinks"><p class="eyebrow">Comprendre le film</p>'+
-    (es.length?'<div class="cess">'+es.map(e=>{const v=VOIX.find(x=>x.h===e[0]);return '<a class="cess-i" href="'+ytIn(e[0],e[1])+'" target="_blank" rel="noopener"><span class="mono muted">Essai célèbre · '+esc(v?v.n:e[0])+'</span><b>« '+esc(e[1])+' » ↗</b></a>';}).join("")+'</div>':'')+
+    (es.length?'<div class="cess">'+es.map(e=>{const v=VOIX.find(x=>x.h===e[0]);return '<a class="cess-i" href="'+ytIn(e[0],e[1])+'" target="_blank" rel="noopener"><span class="mono muted">Essai célèbre · '+esc(v?v.n:e[0])+'</span><b>« '+esc(e[1])+' »</b></a>';}).join("")+'</div>':'')+
     '<p class="muted">'+(F.nv?'Pour aller plus loin, cherche d’autres analyses de <em>'+esc(F.t)+'</em> dans ces chaînes :':'Cherche une analyse de <em>'+esc(F.t)+'</em> directement dans ces chaînes reconnues :')+'</p>'+
     '<div class="cchips">'+ch.map(c=>'<a class="cchip" href="'+ytIn(c.v.h,c.q)+'" target="_blank" rel="noopener"><b>'+esc(c.v.n)+'</b><span>'+esc(c.v.tag)+(c.v.lg==="en"?' · EN':'')+'</span></a>').join("")+'</div>'+
     '<p class="muted">Ou lis :</p><div class="row">'+
-      '<a class="mini" href="https://fr.wikipedia.org/w/index.php?search='+q+'" target="_blank" rel="noopener">Wikipédia ↗</a>'+
-      (OLD(F.a)||F.a<1990?'<a class="mini" href="https://www.google.com/search?q='+encodeURIComponent("site:dvdclassik.com "+F.t)+'" target="_blank" rel="noopener">DVDClassik ↗</a>':'')+
-      '<a class="mini" href="https://www.google.com/search?q='+encodeURIComponent("site:critikat.com "+F.t)+'" target="_blank" rel="noopener">Critikat ↗</a>'+
-      '<a class="mini" href="https://www.google.com/search?q='+encodeURIComponent("site:transmettrelecinema.com "+F.t)+'" target="_blank" rel="noopener">Transmettre le cinéma ↗</a>'+
-      '<a class="mini" href="https://www.senscritique.com/search?query='+qt+'" target="_blank" rel="noopener">SensCritique ↗</a>'+
-      '<a class="mini" href="https://www.youtube.com/results?search_query='+encodeURIComponent(F.t+" analyse film")+'" target="_blank" rel="noopener">Toutes les vidéos ↗</a>'+
+      '<a class="mini" href="https://fr.wikipedia.org/w/index.php?search='+q+'" target="_blank" rel="noopener">Wikipédia</a>'+
+      (OLD(F.a)||F.a<1990?'<a class="mini" href="https://www.google.com/search?q='+encodeURIComponent("site:dvdclassik.com "+F.t)+'" target="_blank" rel="noopener">DVDClassik</a>':'')+
+      '<a class="mini" href="https://www.google.com/search?q='+encodeURIComponent("site:critikat.com "+F.t)+'" target="_blank" rel="noopener">Critikat</a>'+
+      '<a class="mini" href="https://www.google.com/search?q='+encodeURIComponent("site:transmettrelecinema.com "+F.t)+'" target="_blank" rel="noopener">Transmettre le cinéma</a>'+
+      '<a class="mini" href="https://www.senscritique.com/search?query='+qt+'" target="_blank" rel="noopener">SensCritique</a>'+
+      '<a class="mini" href="https://www.youtube.com/results?search_query='+encodeURIComponent(F.t+" analyse film")+'" target="_blank" rel="noopener">Toutes les vidéos</a>'+
     '</div></section>';
 }
 function viewCritVideos(){
@@ -495,7 +495,7 @@ function viewCritVideos(){
   else L.sort((a,b)=>(M.byId[b.id]?1:0)-(M.byId[a.id]?1:0)||(nv(b)?1:0)-(nv(a)?1:0)||(ESSAIS[b.id]?1:0)-(ESSAIS[a.id]?1:0));
   let h=cTabs("critique-videos")+pageHead("Critique","Vidéos et analyses","Les essais vidéo et les textes qui expliquent le mieux chaque film. Tes films vus d’abord.");
   h+='<div class="card"><label class="mono muted" for="cvq">Chercher un film ou un cinéaste</label><input id="cvq" class="cvq" type="search" value="'+esc(G.cVq||"")+'" placeholder="Ex. : Vertigo, Kurosawa…" autocomplete="off"><div class="row csort">'+[[0,"Tous les films"],[1,"Avec des vidéos"]].map(s=>'<button class="mini'+((only?1:0)===s[0]?" on":"")+'" data-act="c-vv" data-s="'+s[0]+'">'+s[1]+'</button>').join("")+'<span class="muted mono">'+FILMS.filter(f=>nv(f)).length+' films avec des vidéos</span></div></div>';
-  h+='<section class="ch-sec"><div class="ch-h"><h2>Les chaînes à connaître</h2></div><div class="cchips big">'+VOIX.filter(v=>["blowuplactualiteducinema","MonsieurBobine","deadwattsofficiel","INTHEPANDA","everyframeapainting","LessonsfromtheScreenplay","Nerdwriter1","AccentedCinema"].includes(v.h)).map(v=>'<a class="cchip" href="'+ytChan(v.h)+'" target="_blank" rel="noopener"><b>'+esc(v.n)+' ↗</b><span>'+esc(v.tag)+(v.lg==="en"?' · EN':'')+'</span></a>').join("")+'</div></section>';
+  h+='<section class="ch-sec"><div class="ch-h"><h2>Les chaînes à connaître</h2></div><div class="cchips big">'+VOIX.filter(v=>["blowuplactualiteducinema","MonsieurBobine","deadwattsofficiel","INTHEPANDA","everyframeapainting","LessonsfromtheScreenplay","Nerdwriter1","AccentedCinema"].includes(v.h)).map(v=>'<a class="cchip" href="'+ytChan(v.h)+'" target="_blank" rel="noopener"><b>'+esc(v.n)+'</b><span>'+esc(v.tag)+(v.lg==="en"?' · EN':'')+'</span></a>').join("")+'</div></section>';
   h+='<div class="cvlist">'+L.slice(0,q?60:40).map(f=>{const me=M.byId[f.id];return '<a class="cvl" href="#critique-f-'+f.id+'">'+poster(f).replace(/^<a /,"<span ").replace(/<\/a>$/,"</span>").replace(/ href="[^"]*"/,"")+'<span class="cvl-t"><b>'+esc(f.t)+'</b><span class="mono muted">'+f.a+' · '+esc(f.r)+'</span>'+(nv(f)?'<span class="tag">'+nv(f)+' vidéo'+(nv(f)>1?"s":"")+'</span>':'')+(ESSAIS[f.id]?'<span class="tag">essai célèbre</span>':'')+(me?'<span class="tag">vu</span>':'')+'</span></a>';}).join("")+'</div>';
   if(!q&&L.length>40)h+='<p class="muted">Cherche un titre pour voir les '+FILMS.length+' films.</p>';
   app().innerHTML=h;

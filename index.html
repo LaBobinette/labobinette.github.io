@@ -3277,6 +3277,120 @@ body.bv-docked{padding-bottom:110px}
   .bcard.r3 .tc-shine,.bcard.r4 .tc-shine,.bcard.fa .tc-shine,.cc-st,
   .frame.now,.filmamb::before,.k2-neb,.k2-pc .k2-hl,.av-node.cur .av-disc,.av-bic{animation:none!important}
 }
+/* ===== v115 journal + film du soir (bureau) ===== */
+
+/* ---------------------------------------------------------------
+   PARTIE A : BUREAU. À placer AVANT le bloc "/* ===== v108 téléphone" (ligne 3355)
+   --------------------------------------------------------------- */
+
+/* A1. Séparateur de mois discret (nom + nombre, filet de chaque côté).
+   Remplace/complète : ".jmonth h3{font-size:1.1rem;color:var(--muted)}" (index.html l.430) : on garde sa couleur, on réduit et on ajoute les filets. */
+.jmonth h3.jmsep{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:.95rem;font-weight:600;color:var(--muted);text-transform:capitalize}
+.jmonth h3.jmsep::after{content:"";flex:1;height:1px;background:var(--line)}
+.jmonth h3.jmsep .jcount{order:2;font-family:var(--f-mono);font-size:.75rem;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 8px;line-height:1.5}
+.jmonth h3.jmsep::after{order:1}
+.jmonth h3.jmsep .jml{order:0}
+
+/* A2. Titres de la liste : coupés proprement (2 lignes max), jamais de débordement.
+   Complète : ".jlist li" (l.432), ".jlist li.jbg" (l.433). */
+.jlist li.jbg .jm{min-width:0;overflow-wrap:anywhere}
+.jlist li.jbg .jm>a>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* A3. Film du soir : la rangée d'affiches "Pour toi" reste dans son cadre.
+   Complète : ".pt-reco" (l.2598), ".pt-reco-row" (l.2600), ".pt-rc" (l.2601), ".pt-rc .poster" (l.2602). */
+.fds-reco{min-width:0;max-width:100%;overflow:hidden}
+.fds-reco .pt-reco{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+.fds-reco .pt-reco-row{max-width:100%;min-width:0;overscroll-behavior-x:contain}
+.fds-reco .pt-rc{flex:0 0 128px;width:128px;max-width:128px}
+.fds-reco .pt-rc .poster{width:100%;max-width:100%;aspect-ratio:2/3;height:auto}
+.fds-reco .pt-rc .poster img{width:100%;height:100%;object-fit:cover}
+
+/* A4. Film du soir : cartes de résultats. Complète ".fds-list" (l.503), ".fds-card.mini" (l.504). */
+.fds-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));min-width:0}
+.fds-card.mini{min-width:0;max-width:100%;overflow-wrap:anywhere;background-repeat:no-repeat;background-size:cover;background-position:center}
+/* v115 point 4 : la carte porte aussi la classe .mini des petits boutons (majuscules, une seule ligne, police mono, bordure ronde) : on annule cet héritage */
+.fds-card.mini{white-space:normal;text-transform:none;letter-spacing:normal;font-family:inherit;font-size:1rem;line-height:1.5;border-radius:14px;display:grid;cursor:auto}
+.fds-card.mini .chip{max-width:100%;white-space:normal}
+.fds-card.mini .fds-src{white-space:normal}
+.fds-card.mini h3{overflow-wrap:anywhere;hyphens:auto}
+
+
+
+/* v115 : feuille « Changer l’affiche » (affperso.js) */
+.apx-wrap{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:16px;background:var(--scrim)}
+.apx-box{width:min(100%,640px);max-height:min(88vh,760px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.apx-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.apx-head .eyebrow{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apx-actions{display:flex;flex-wrap:wrap;gap:10px}
+.apx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.apx-it{display:block;padding:0;border:2px solid var(--line);border-radius:8px;background:var(--sunk);cursor:pointer;overflow:hidden;aspect-ratio:2/3;position:relative}
+.apx-it img{display:block;width:100%;height:100%;object-fit:cover}
+.apx-it:hover{border-color:var(--muted)}
+.apx-it[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.apx-it:focus-visible,.apx-btn:focus-visible,.apx-box .btn:focus-visible,.apx-box .mini:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.apx-btn{white-space:normal}
+@media (prefers-reduced-motion:no-preference){.apx-it{transition:border-color .15s}}
+@media (max-width:640px){
+  .apx-wrap{align-items:end;padding:0}
+  .apx-box{width:100%;max-height:90vh;border-radius:16px 16px 0 0;border-bottom:0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  .apx-actions .btn{flex:1 1 100%}
+  .apx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+}
+
+
+/* v115 : connexion par code à 6 chiffres (connexion.js) ; Google masqué dans l'appli installée quand le code est prêt */
+.cx-codef{margin:10px 0 0;display:none;gap:6px}
+body.cx-code .cx-codef{display:grid}
+body.cx-code .cx-linkb{display:none}
+body.cx-app.cx-code .cx-g{display:none}
+.cx-codef [hidden]{display:none}
+.cx-codef .row{display:flex;gap:8px;flex-wrap:wrap}
+.cx-codef .inp{flex:1 1 200px;min-height:44px}
+.cx-codef .cx-cc{font-family:var(--f-mono);font-size:1.25rem;letter-spacing:.35em}
+.cx-codef .cx-later{justify-self:start}
+/* v115 : cycles : petite affiche et lien vers la fiche */
+.cy-it.cy-has{grid-template-columns:auto 52px minmax(0,1fr) auto}
+.cy-po .poster{width:52px;min-width:0;border-radius:6px}
+.cy-po .poster .po-t,.cy-po .poster .po-y{display:none}
+.cy-it b a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.cy-act{margin-top:6px}
+/* ===== v115 : Bandes originales — à fusionner dans index.html (après les règles .bv-* existantes) =====
+   Rien d'autre à changer : les classes ci-dessous sont émises par bo.js (v115). */
+
+/* ---- icônes SVG des boutons de lecture (remplacent ▶ ❚❚ ⏮ ⏭, qui devenaient des emoji sur téléphone) ---- */
+.bv-ic{display:block;width:1em;height:1em;flex:none;fill:currentColor;pointer-events:none}
+.bv-ctl{font-size:1.25rem}                     /* 1.25rem = icône de 20 px dans le rond de 44 px */
+.bv-ctl.main .bv-ic{width:1.1em;height:1.1em}
+.bv-dock .bv-ctl{font-size:1.15rem}
+.bv-big-i{display:inline-flex;align-items:center;vertical-align:middle;font-size:1.1em}
+.bv-pi{display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1}
+.bv-trk.cur .bv-pi{color:var(--accent)}
+
+/* ---- liens de recherche : boutons texte simples (Deezer, Spotify, YouTube) ---- */
+.bv-det .note:has(>.bv-ext){display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.bv-ext{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;line-height:1.2}
+.bv-ext:hover,.bv-ext:focus-visible{border-color:var(--accent);color:var(--accent)}
+/* lien YouTube de chaque piste : texte discret, sans pictogramme */
+.bv-yt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;min-height:44px;border:1px solid transparent}
+.bv-yt:hover,.bv-yt:focus-visible{border-color:var(--line)}
+
+/* ---- barre de filtres (en haut, au-dessus de l'étagère et des classeurs) ---- */
+.bv-fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px 14px;align-items:end;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.bv-fb-f{display:grid;gap:6px;min-width:0}
+.bv-fb-f[hidden],.bv-fb-rz[hidden]{display:none}
+.bv-fb-f label{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bv-fb-f select{width:100%;min-width:0;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;text-overflow:ellipsis}
+.bv-fb-f select:focus-visible,.bv-tg:focus-visible,.bv-ext:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bv-fb-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* bouton à bascule (Avec extraits, Réinitialiser) */
+.bv-tg{font-family:var(--f-mono);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.bv-tg:hover{border-color:var(--accent);color:var(--ink)}
+.bv-tg[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bv-fb-rz{border-style:dashed}
+@media (max-width:900px){
+  .bv-fb{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bv-fb-b{grid-column:1/-1}
+}
 /* ===== v108 TÉLÉPHONE (≤ 640 px) : ne rien mettre après ce bloc ===== */
 /* ===== v108 · téléphone : général, accueil, réglages (à ajouter avant la fin de la feuille de style) ===== */
 @media (max-width:640px){
@@ -3886,6 +4000,65 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
   header.top a.logo{min-width:0;flex-shrink:1}
   .bnav{background:color-mix(in srgb,var(--surface) 98%,transparent)}
 }
+/* ===== v115 journal + film du soir (téléphone) ===== */
+@media (max-width:640px){
+  /* B1. Journal : retour à la présentation du bureau, adaptée à 375 px.
+     Neutralise les règles v108 devenues inutiles (le HTML ne produit plus details.jmonth ni li.jph) :
+       details.jmonth, details.jmonth>summary(+h3,.jcount,::after), details.jmonth>.jlist  (l.3374-3381)
+       .jlist li.jph et tous ses descendants (.jd/.jimg masqués, .jpost, .jnopost, .jm, .jx, .jc, .tag, details.jmore) (l.3384-3404)
+     Aucune suppression nécessaire : elles ne ciblent plus rien. On peut les retirer plus tard. */
+
+  /* B2. Séparateur de mois, version téléphone. Remplace visuellement ".jmonth h3" (l.430) pour <=640px. */
+  .jmonth{gap:6px}
+  .jmonth h3.jmsep{margin:14px 0 2px;font-size:.9rem}
+
+  /* B3. Ligne de film : même grille que le bureau (date | titre | boutons), compacte.
+     Remplace ".jlist li" (l.432) et la media (max-width:560px) l.448 pour la colonne date (34px) : ici 30 px + boutons sous le titre. */
+  .jlist li.jbg{grid-template-columns:30px minmax(0,1fr);gap:4px 10px;padding:10px 12px;min-width:0}
+  .jlist li.jbg .jd{font-size:1.35rem}
+  .jlist li.jbg .jm{min-width:0}
+  .jlist li.jbg .jm a{display:inline;padding:0}
+  .jlist li.jbg .jx{flex-wrap:wrap;font-size:.9rem}
+  .jlist li.jbg .jb{grid-column:1 / -1;justify-content:flex-start;gap:8px}
+  .jlist li.jbg .jb .mini{min-height:36px;padding:0 12px;font-size:.74rem;color:#fff;border-color:rgba(255,255,255,.55);background:rgba(8,10,16,.5)}
+  .jlist li.jbg .jb .mini.danger{color:#fff;border-color:var(--bad);background:var(--bad)}
+  .jlist li.jbg .jc summary{display:flex;align-items:center;min-height:44px;color:rgba(255,255,255,.85)}
+  /* dégradé + affiche au centre : comme le bureau (remplace la media (max-width:560px) l.439 : left:20%, width:70%, opacity:.6) */
+  .jlist li.jbg .jimg{left:25%;width:60%;opacity:.7}
+
+  /* B4. Film du soir : une seule colonne, rien ne dépasse. Complète ".fds-list" (l.503). */
+  .fds-list{grid-template-columns:minmax(0,1fr)}
+  #app .fds-card.mini h3{font-size:1.35rem}
+  .fds-reco .pt-rc{flex-basis:112px;width:112px;max-width:112px}
+}
+
+
+/* ===== v115 téléphone : connexion par code, cycles, recherche des séances ===== */
+@media (max-width:640px){
+  .cx-codef .btn{width:100%;min-height:48px}
+  .cy-it.cy-has{grid-template-columns:auto 44px minmax(0,1fr)}
+  .cy-po .poster{width:44px}
+  .cy-it.cy-has>.mini,.cy-it.cy-has>a.mini,.cy-it.cy-has>button.mini{grid-column:2 / -1;justify-self:start}
+  #app:has(.cines) .guess input{font-size:.86rem;padding-left:10px;padding-right:8px}
+  #app:has(.cines) .guess input::placeholder{font-size:.86rem}
+  #app:has(.cines) .guess .sx-near-ph{padding:0 9px;letter-spacing:.02em}
+  /* point 5 : avatar du compte dans un rond net (avant : pilule 46 x 44 avec marge à droite pour le libellé masqué) */
+  header.top .me-chip{padding:0;width:44px;height:44px;border:0;background:none;justify-content:center;border-radius:50%}
+  header.top .me-chip .av{width:40px;height:40px;box-shadow:0 0 0 2px var(--line)}
+}
+/* ===== v115 BO téléphone ===== */
+@media (max-width:640px){
+  .bv-fb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 12px}
+  .bv-fb-f label{font-size:.72rem}
+  .bv-fb-f select{font-size:1rem}                 /* 16 px : iOS ne zoome pas à la sélection */
+  .bv-fb-f:nth-of-type(3){order:2}                /* Décennie | Trier, puis Compositeur sur toute la largeur */
+  .bv-fb-f:nth-of-type(2){order:3;grid-column:1/-1}
+  .bv-fb-b{order:4;grid-column:1/-1}
+  .bv-fb-b .bv-tg{flex:1 1 auto;justify-content:center}
+  .bv-q{font-size:1rem}
+  .bv-ext{flex:1 1 30%;justify-content:center;padding:8px 10px}
+  .bv-yt{padding:8px 8px;font-size:.7rem}
+}
 </style>
 
 <header class="top">
@@ -3957,7 +4130,7 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
 <script src="critique.js"></script><script src="critique2.js"></script>
 <script src="accueil.js"></script><script src="parcours.js"></script><script src="cineclub2.js"></script>
 <script src="nav.js"></script>
-<script src="projo.js"></script><script src="relais.js"></script>
+<script src="projo.js"></script><script src="relais.js"></script><script src="affperso.js"></script>
 <script src="compte.js"></script><script src="connexion.js"></script>
 <script src="aventure-pays.js"></script><script src="aventure2.js"></script><script src="v105.js"></script>
 <script>boot();</script>

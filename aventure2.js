@@ -99,9 +99,9 @@ const AV_VEIL={
 function avVeil(l){
   if(!l)return null;
   const d=l.pays?{id:l.veilId}:AV_VEIL[l.id];if(!d)return null;
-  if(d.u)return {u:d.u,t:d.t,a:d.a,cr:'Image : domaine public, <a href="'+d.src+'" target="_blank" rel="noopener">Wikimedia Commons ↗</a>'};
+  if(d.u)return {u:d.u,t:d.t,a:d.a,cr:'Image : domaine public, <a href="'+d.src+'" target="_blank" rel="noopener">Wikimedia Commons</a>'};
   const f=filmById(d.id),t=TMDB[d.id];if(!f||!t||!t.b)return null;
-  return {u:t.b,t:f.t,a:f.a,fid:f.id,cr:'Image : <a href="https://www.themoviedb.org/movie/'+t.id+'" target="_blank" rel="noopener">TMDB ↗</a>'};
+  return {u:t.b,t:f.t,a:f.a,fid:f.id,cr:'Image : <a href="https://www.themoviedb.org/movie/'+t.id+'" target="_blank" rel="noopener">TMDB</a>'};
 }
 function avVeilOpts(l,v){
   const near=FILMS.filter(f=>f.t!==v.t&&(l.pays?f.p===l.pays:Math.abs(f.a-v.a)<=15));

@@ -76,7 +76,7 @@ function catSearchItems(q,exclude){
 function catCount(){return CAT.l?CAT.l.length:0;}
 /* items « accueil » (hbFilter) : mêmes champs que filmItems pour les filtres décennie / genre / pays */
 function catCell(o){
-  const im=o.pp?CAT_IMG+"185"+o.pp:"";
+  const im=(typeof apxImg==="function"&&apxImg("tm"+o.tm,185))||(o.pp?CAT_IMG+"185"+o.pp:"");/* v115 : affiche choisie */
   return '<div class="po-wrap"><a class="poster'+(im?" real":"")+'" href="#tm-'+o.tm+'" style="'+(typeof grad==="function"&&typeof hashKey==="function"?grad(hashKey("tm"+o.tm)):"")+'" aria-label="'+esc(o.t)+'">'+
     (im?'<img loading="lazy" decoding="async" src="'+im+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.classList.remove(\'real\')">':'')+
     '<span class="po-t">'+esc(o.t)+'</span><span class="po-y">'+(o.a||"")+'</span></a></div>';
@@ -105,11 +105,11 @@ function viewTm(tm){
   const idx=catIndex();
   if(!idx){app().innerHTML='<p class="muted">Chargement du catalogue…</p>';catLoad(()=>{if(location.hash==="#tm-"+tm)viewTm(tm);});return;}
   const o=catFilm(tm);
-  if(!o){app().innerHTML='<div class="card"><p>Ce film n’est pas dans le catalogue.</p><a class="btn" href="#films">Tous les films</a> <a class="mini" href="https://www.themoviedb.org/movie/'+tm+'" target="_blank" rel="noopener">Voir sur TMDB ↗</a></div>';return;}
+  if(!o){app().innerHTML='<div class="card"><p>Ce film n’est pas dans le catalogue.</p><a class="btn" href="#films">Tous les films</a> <a class="mini" href="https://www.themoviedb.org/movie/'+tm+'" target="_blank" rel="noopener">Voir sur TMDB</a></div>';return;}
   if(o.fid){location.replace("#film-"+o.fid);return;}
   catFull(o);
   if(!CAT.pd)catDetails(()=>{if(location.hash==="#tm-"+tm)viewTm(tm);});
-  const im=o.pp?CAT_IMG+"500"+o.pp:"",bg=o.pp?CAT_IMG+"780"+o.pp:"";
+  const im=(typeof apxImg==="function"&&apxImg("tm"+tm,500))||(o.pp?CAT_IMG+"500"+o.pp:""),bg=o.pp?CAT_IMG+"780"+o.pp:"";
   const pays=o.p&&typeof paysNom==="function"?paysNom(o.p):"";
   const svc=o.s&&typeof dispoParse==="function"?dispoParse(o.s):null;
   const meta=[o.a||"",o.d?o.d+" min":"",pays,o.g].filter(Boolean).map(esc).join(" · ");
@@ -124,13 +124,13 @@ function viewTm(tm){
     '<p class="mono">'+meta+'</p>'+(o.r?'<p>De '+esc(o.r)+'</p>':'')+
     (o.nt&&o.nv?'<p class="fh-mine mono">TMDB : '+(+o.nt).toFixed(1).replace(".",",")+' / 10 · '+(+o.nv).toLocaleString("fr-FR")+' votes</p>':(o.nv?'<p class="fh-mine mono">'+(+o.nv).toLocaleString("fr-FR")+' votes sur TMDB</p>':''))+
     '<div class="row"><button class="btn primary" data-act="jfilm-log" data-t="'+ta+'" data-a="'+(o.a||"")+'">Noter au journal</button>'+(typeof watchBtn==="function"?watchBtn(o.t,o.a):"")+
-    (typeof bibPreselect==="function"?'<button class="mini light" data-act="tm-biblio" data-tm="'+tm+'">+ Ma bibliothèque</button>':'')+'</div></div></div></section>'+
+    (typeof bibPreselect==="function"?'<button class="mini light" data-act="tm-biblio" data-tm="'+tm+'">+ Ma bibliothèque</button>':'')+(typeof apxBtn==="function"?apxBtn("tm"+tm,{tm:tm,t:o.t,a:o.a,alt:typeof jslug==="function"?jslug(o.t,o.a):"",has:!!im}):'')+'</div></div></div></section>'+/* v115 : Changer l’affiche */
     (o.ov?'<section class="card"><p class="eyebrow">Résumé</p><p>'+esc(o.ov)+'</p></section>':'')+
     (o.c&&o.c.length?'<section class="card"><p class="eyebrow">Distribution</p><p>'+o.c.map(esc).join(", ")+'</p></section>':'')+
     (svc&&typeof dispoCard==="function"?dispoCard(svc,o.t):'')+
     '<section class="card"><p class="eyebrow">En savoir plus</p><p class="muted">Ce film n’a pas encore de fiche complète sur le site. Le projectionniste peut te raconter son histoire.</p><div class="row"><a class="btn" href="#projectionniste" data-act="jfilm-ask" data-t="'+ta+'" data-a="'+(o.a||"")+'">Demander au projectionniste</a>'+
-    '<a class="mini" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(o.t)+'" target="_blank" rel="noopener">Où le voir ↗</a>'+
-    '<a class="mini" href="https://www.themoviedb.org/movie/'+tm+'" target="_blank" rel="noopener">Fiche TMDB ↗</a></div></section>'+
+    '<a class="mini" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(o.t)+'" target="_blank" rel="noopener">Où le voir</a>'+
+    '<a class="mini" href="https://www.themoviedb.org/movie/'+tm+'" target="_blank" rel="noopener">Fiche TMDB</a></div></section>'+
     (typeof boCardHTML==="function"?boCardHTML("tm"+tm):'')+
     '<div class="row"><a class="back" href="#films">← Tous les films</a></div>';
 }

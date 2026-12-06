@@ -27,7 +27,7 @@ function c2Presse(F,o,me,bob){
     const hi=o[0],lo=o.filter(r=>r[1]!=null).slice(-1)[0];
     h+=(hi&&lo&&hi[1]-lo[1]>=2?'<p class="cdiv">Ça divise : de '+cStars(hi[1])+' pour '+esc(jrnInfo(hi[0]).n)+' à '+cStars(lo[1])+' pour '+esc(jrnInfo(lo[0]).n)+'.</p>':'')+
       '<ul class="cpress">'+show.map(r=>{const J=jrnInfo(r[0]);return '<li><div class="cp-h"><a href="#critique-journal-'+J.slug+'" class="cp-j">'+esc(J.n)+'</a>'+cStars(r[1])+'</div>'+
-        (r[4]?'<p class="cp-v">'+esc(r[4])+'</p>':'')+'<p class="cp-m mono muted">'+(r[2]?esc(r[2]):'')+(r[3]?(r[2]?' · ':'')+'<a href="'+esc(r[3])+'" target="_blank" rel="noopener">Lire la critique ↗</a>':'')+'</p></li>';}).join("")+'</ul>'+
+        (r[4]?'<p class="cp-v">'+esc(r[4])+'</p>':'')+'<p class="cp-m mono muted">'+(r[2]?esc(r[2]):'')+(r[3]?(r[2]?' · ':'')+'<a href="'+esc(r[3])+'" target="_blank" rel="noopener">Lire la critique</a>':'')+'</p></li>';}).join("")+'</ul>'+
       (o.length>show.length?'<button class="btn" data-act="c-all" data-k="'+esc(F.key)+'">Voir les '+o.length+' critiques</button>':'');
   }else h+='<p class="muted c2-vide">'+(F.sortie?"Les journaux publient leurs critiques le mercredi de la sortie : reviens à ce moment-là.":"Pas de revue de presse relevée pour ce film.")+'</p>';
   return h;
@@ -51,7 +51,7 @@ function viewCritFilm2(m){
   let h='<section class="chero"'+(bg?' style="--cbg:url(\''+esc(bg)+'\')"':'')+'><div class="chero-in">'+cPoster(F)+'<div class="chero-tx"><p class="eyebrow">'+(F.sortie?(x.rep?"Reprise · ":"")+"Sortie du "+frDate(F.w):"Film culte")+'</p><h1>'+esc(t)+'</h1>'+(x.vo||f&&f.vo&&f.vo!==f.t?'<p class="fh-vo">'+esc(x.vo||f.vo)+'</p>':'')+
     '<p class="mono">'+[y,cDir(F),f?f.g:x.g,x.d?Math.floor(x.d/60)+" h "+pad(x.d%60):(f?Math.floor(f.d/60)+" h "+pad(f.d%60):"")].filter(Boolean).map(esc).join(" · ")+'</p>'+
     '<div class="chero-n">'+cNote(x.m,x.n,1)+(x.n?'<div class="chero-d">'+cDist(o)+'</div>':'')+(typeof spBlock==="function"?spBlock(x.a):"")+'</div>'+
-    '<div class="row">'+(f?'<a class="btn" href="#film-'+f.id+'">La fiche du film</a>':'')+watchBtn(t,y)+(F.sortie&&!x.rep&&typeof baLink==="function"?baLink({t:t}):'')+(F.sortie?'<a class="mini light" href="#cinemas">Séances</a>':'')+(x.a&&x.n?'<a class="mini light" href="https://www.allocine.fr/film/fichefilm-'+(+x.a)+'/critiques/presse/" target="_blank" rel="noopener">AlloCiné ↗</a>':'')+'</div></div></div></section>';
+    '<div class="row">'+(f?'<a class="btn" href="#film-'+f.id+'">La fiche du film</a>':'')+watchBtn(t,y)+(F.sortie&&!x.rep&&typeof baLink==="function"?baLink({t:t}):'')+(F.sortie?'<a class="mini light" href="#cinemas">Séances</a>':'')+(x.a&&x.n?'<a class="mini light" href="https://www.allocine.fr/film/fichefilm-'+(+x.a)+'/critiques/presse/" target="_blank" rel="noopener">AlloCiné</a>':'')+'</div></div></div></section>';
   const V=c2Voix(F),VD=c2Videos(F);
   const cnt={presse:o.length?o.length+" titre"+(o.length>1?"s":""):(bob?"avis Bobine":"–"),voix:V.n+" voix",videos:VD.n?VD.n+" vidéo"+(VD.n>1?"s":""):"0 vidéo"};
   h+='<nav class="c2-som" aria-label="Sur cette fiche">'+[["presse","Presse"],["voix","Voix"],["videos","Vidéos"]].map(b=>'<button type="button" data-act="c2-go" data-b="'+b[0]+'">'+b[1]+' <small class="mono">'+esc(cnt[b[0]])+'</small></button>').join("")+'</nav>';

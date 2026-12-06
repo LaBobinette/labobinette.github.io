@@ -4,9 +4,28 @@
    v113 : salle d’écoute (étagère de tranches, carrousel, platine), tourne-disque du bas (S35), classeurs par compositeur (S36).
    Le dos de pochette réutilise les classes .bib-bk de biblio : charger bo.js APRÈS biblio.js. Routes : #bo, #bo-<clé> (clé = id du film ou « tm123 »).
    API pour les autres écrans : boCardHTML(cle) (fiche film), boSearch(n) (loupe). */
-const BOS={d:null,l:null,m:null,p:null,err:false,f:{q:"",dec:"",ar:""},sort:"titre",sel:null,tmi:null,tmn:0};
+const BOS={d:null,l:null,m:null,p:null,err:false,f:{q:"",dec:"",ar:"",pv:false},sort:"titre",sel:null,tmi:null,tmn:0};
 const BVP={au:null,k:null,i:-1,hash:"",prev:{},tok:0,retry:0};
 const BV_VIEW_KEY="bobine-bo-view";
+/* v115 : filtres mémorisés pour la session (sessionStorage), boutons de lecture dessinés en SVG (plus d'emoji ni de logos) */
+const BV_FKEY="bobine-bo-filtres";
+const BV_SVG={
+  play:'<svg class="bv-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+  pause:'<svg class="bv-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>',
+  prev:'<svg class="bv-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z" fill="currentColor"/></svg>',
+  next:'<svg class="bv-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 5H18v14h-2.5zM5 5l9.5 7L5 19z" fill="currentColor"/></svg>'
+};
+function bvSget(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+function bvSset(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+function bvFltSave(){bvSset(BV_FKEY,JSON.stringify({q:BOS.f.q,dec:BOS.f.dec,ar:BOS.f.ar,pv:!!BOS.f.pv,sort:BOS.sort}));}
+function bvFltLoad(){
+  try{
+    const o=JSON.parse(bvSget(BV_FKEY)||"null");if(!o||typeof o!=="object")return;
+    BOS.f.q=typeof o.q==="string"?o.q.slice(0,80):"";BOS.f.dec=/^\d{4}$/.test(o.dec||"")?o.dec:"";BOS.f.ar=typeof o.ar==="string"?o.ar.slice(0,80):"";BOS.f.pv=!!o.pv;
+    if(["titre","annee","compo"].includes(o.sort))BOS.sort=o.sort;
+  }catch(e){}
+}
+bvFltLoad();
 
 /* ---------- outils ---------- */
 function bvHash(s){let h=5381;s=String(s||"");for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h;}
@@ -216,23 +235,24 @@ function bvDiscHTML(x){
 }
 function bvSearchLinks(x){
   const q=encodeURIComponent((x.t||"")+" "+(x.ar||""));
-  return '<a href="https://www.deezer.com/album/'+(+x.dz)+'" target="_blank" rel="noopener">Écouter sur Deezer ↗</a> · <a href="https://open.spotify.com/search/'+q+'" target="_blank" rel="noopener">Spotify ↗</a> · <a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">YouTube ↗</a>';
+  /* v115 : liens texte simples, sans flèche ni logo */
+  return '<a class="bv-ext" href="https://www.deezer.com/album/'+(+x.dz)+'" target="_blank" rel="noopener">Deezer</a><a class="bv-ext" href="https://open.spotify.com/search/'+q+'" target="_blank" rel="noopener">Spotify</a><a class="bv-ext" href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">YouTube</a>';
 }
 /* petit lecteur (mur et tourne-disque du bas) : bvSync / bvTick le tiennent à jour par .bv-np[data-bk] */
 function bvNpHTML(x,cls){
   const k=esc(x.k);
   return '<div class="bv-np '+cls+'" data-bk="'+k+'"><span class="bv-np-th" aria-hidden="true">'+bvCover(x,56,{})+'</span>'+
     '<span class="bv-np-m"><span class="bv-np-t" aria-live="polite">Choisis une piste</span><input type="range" class="bv-seek" min="0" max="30" step="0.1" value="0" disabled aria-label="Position dans l’extrait"><span class="bv-np-time">0:00</span></span>'+
-    '<span class="bv-np-c"><button type="button" class="bv-ctl" data-act="bv-prev" data-k="'+k+'" aria-label="Piste précédente">⏮</button>'+
-    '<button type="button" class="bv-ctl main bv-npmain" data-act="bv-toggle" data-k="'+k+'" aria-label="Lecture ou pause">▶</button>'+
-    '<button type="button" class="bv-ctl" data-act="bv-next" data-k="'+k+'" aria-label="Piste suivante">⏭</button></span></div>';
+    '<span class="bv-np-c"><button type="button" class="bv-ctl" data-act="bv-prev" data-k="'+k+'" aria-label="Piste précédente">'+BV_SVG.prev+'</button>'+
+    '<button type="button" class="bv-ctl main bv-npmain" data-act="bv-toggle" data-k="'+k+'" aria-label="Lecture ou pause">'+BV_SVG.play+'</button>'+
+    '<button type="button" class="bv-ctl" data-act="bv-next" data-k="'+k+'" aria-label="Piste suivante">'+BV_SVG.next+'</button></span></div>';
 }
 function bvSceneHTML(x){
   const i=bvInfo(x),nm=bvName(x),lk=bvLink(x);
   return '<div class="bv-sc" data-bk="'+esc(x.k)+'">'+
     '<div class="bv-ttl"><p class="bv-ttl-a">'+esc(x.ar||"Bande originale")+'</p><h2 class="bv-ttl-h">'+esc(nm)+'</h2>'+
     '<p class="bv-ttl-m">'+esc((i.a?i.a+" · ":"")+x.tr.length+" pistes · "+Math.round(bvDur(x)/60)+" min")+'</p>'+
-    '<div class="bv-ttl-b"><button type="button" class="btn primary bv-big" data-act="bv-toggle" data-k="'+esc(x.k)+'" aria-label="Écouter la bande originale"><span class="bv-big-i" aria-hidden="true">▶</span> <span class="bv-big-l">Écouter</span></button>'+
+    '<div class="bv-ttl-b"><button type="button" class="btn primary bv-big" data-act="bv-toggle" data-k="'+esc(x.k)+'" aria-label="Écouter la bande originale"><span class="bv-big-i" aria-hidden="true">'+BV_SVG.play+'</span> <span class="bv-big-l">Écouter</span></button>'+
     '<button type="button" class="btn ghost" data-act="bv-flip" aria-pressed="false">Dos</button>'+
     (lk&&lk.charAt(0)==="#"?'<a class="btn ghost" href="'+esc(lk)+'">Fiche du film</a>':'')+'</div></div>'+
     '<div class="bv-stage">'+bvDiscHTML(x)+'<div class="bv-flip"><div class="bib-face bv-face front">'+bvCover(x,500,{eager:true})+'</div><div class="bib-face bv-face back">'+bvBackHTML(x)+'</div></div>'+
@@ -246,9 +266,9 @@ function bvDetailHTML(x){
   const dl=[],row=(k,v)=>{if(v)dl.push('<div><dt>'+k+'</dt><dd>'+v+'</dd></div>');};
   row("Compositeur",esc(x.ar));row("Film",esc(i.t||nm)+(i.a?" ("+i.a+")":"")+(i.r?" · "+esc(i.r):""));row("Album",esc(x.t));row("Sortie",x.y?String(x.y):"");row("Label",esc(x.lb));
   row("Pistes",x.tr.length+" · "+Math.round(bvDur(x)/60)+" min");
-  const trs=x.tr.map((t,n)=>'<li><button type="button" class="bv-trk" data-act="bv-play" data-k="'+esc(x.k)+'" data-i="'+n+'" aria-pressed="false" aria-label="Lire : '+esc(t[1])+'"><span class="bv-pi" aria-hidden="true">▶</span><span class="bv-tn" aria-hidden="true">'+(n+1)+'</span><span class="bv-tt">'+esc(t[1])+'</span><span class="bv-td">'+bvTime(t[2])+'</span></button><a class="bv-yt" href="https://www.youtube.com/results?search_query='+encodeURIComponent(t[1]+" "+(x.ar||""))+'" target="_blank" rel="noopener" title="Écouter en entier sur YouTube" aria-label="Écouter en entier sur YouTube : '+esc(t[1])+'">▶ YT ↗</a></li>').join("");
+  const trs=x.tr.map((t,n)=>'<li><button type="button" class="bv-trk" data-act="bv-play" data-k="'+esc(x.k)+'" data-i="'+n+'" aria-pressed="false" aria-label="Lire : '+esc(t[1])+'"><span class="bv-pi" aria-hidden="true">'+BV_SVG.play+'</span><span class="bv-tn" aria-hidden="true">'+(n+1)+'</span><span class="bv-tt">'+esc(t[1])+'</span><span class="bv-td">'+bvTime(t[2])+'</span></button><a class="bv-yt" href="https://www.youtube.com/results?search_query='+encodeURIComponent(t[1]+" "+(x.ar||""))+'" target="_blank" rel="noopener" title="Chercher le titre en entier sur YouTube" aria-label="Chercher en entier sur YouTube : '+esc(t[1])+'">YouTube</a></li>').join("");
   return '<section class="bv-det" data-bk="'+esc(x.k)+'" aria-label="Pistes et fiche de l’album"><div class="bv-det-g"><div><p class="eyebrow">Pistes</p>'+
-    (rel?'':'<p class="note bv-fbnote">Ici l’écoute passe par le lecteur Deezer : appuie sur ▶ pour le charger.</p>')+
+    (rel?'':'<p class="note bv-fbnote">Ici l’écoute passe par le lecteur Deezer : appuie sur Lecture pour le charger.</p>')+
     '<ol class="bv-tl">'+trs+'</ol></div><div><p class="eyebrow">L’album</p><dl class="bib-dl">'+dl.join("")+'</dl>'+
     '<div class="row bv-links"><button type="button" class="mini" data-act="bv-widget" data-k="'+esc(x.k)+'">Lecteur Deezer (album entier)</button></div><p class="note">'+bvSearchLinks(x)+'</p>'+
     '<p class="note bv-credit">Extraits de 30 s et pochettes fournis par Deezer.</p></div></div>'+
@@ -285,7 +305,7 @@ ACTS["bv-open"]=el=>{if(BOS.sel===el.dataset.k){bvClose(true);return;}bvOpen(el.
 ACTS["bv-close"]=()=>bvClose(true);
 ACTS["bv-flip"]=el=>{const sc=document.getElementById("bv-scene");if(!sc)return;const on=sc.classList.toggle("flip");el.setAttribute("aria-pressed",String(on));};
 ACTS["bv-retry"]=()=>{BOS.err=false;BOS.p=null;viewBO(null);};
-ACTS["bv-v"]=el=>{bvLSset(BV_VIEW_KEY,el.dataset.v);bvViewToggleSync();bvDrawRes();};
+ACTS["bv-v"]=el=>{bvLSset(BV_VIEW_KEY,el.dataset.v);bvViewToggleSync();bvDrawRes();bvFltSync();};
 ACTS["bv-sh"]=el=>{const sc=document.querySelector("#bv-room .bv-rack");if(sc)sc.scrollBy({left:(+el.dataset.d)*sc.clientWidth*.8,behavior:bvReduced()?"auto":"smooth"});};
 ACTS["bv-fl"]=el=>{const sc=document.querySelector("#bv-flow .bv-fl-sc"),it=sc&&sc.querySelector(".bv-fl-i");if(sc&&it)sc.scrollBy({left:(+el.dataset.d)*3*(it.offsetWidth+22),behavior:bvReduced()?"auto":"smooth"});};
 ACTS["bv-dec"]=el=>{const l=BOS.fi;if(!l)return;const x=l.find(o=>String(bvDec(o))===el.dataset.d);if(x)bvReveal(x.k,true);};
@@ -294,8 +314,18 @@ ACTS["bv-deck"]=()=>{
   if(BOS.sel){bvPlay(BOS.sel,0);return;}
   toast("Tire d’abord un vinyle de l’étagère");
 };
-ACTS["bv-compo"]=el=>{BOS.f.ar=el.dataset.ar;bvLSset(BV_VIEW_KEY,"etagere");BOS.sel=null;viewBO(null);};
-ACTS["bv-noar"]=()=>{BOS.f.ar="";bvDrawRes();const s=document.getElementById("bv-a");if(s)s.value="";};
+ACTS["bv-compo"]=el=>{BOS.f.ar=el.dataset.ar;bvFltSave();bvLSset(BV_VIEW_KEY,"etagere");BOS.sel=null;viewBO(null);};
+ACTS["bv-noar"]=()=>{BOS.f.ar="";bvFltSave();bvDrawRes();bvFltSync();const s=document.getElementById("bv-a");if(s)s.value="";};
+/* v115 : « avec extraits », réinitialisation, état des filtres */
+ACTS["bv-pv"]=()=>{BOS.f.pv=!BOS.f.pv;bvFltSave();bvDrawRes();bvFltSync();};
+ACTS["bv-reset"]=()=>{BOS.f.q="";BOS.f.dec="";BOS.f.ar="";BOS.f.pv=false;BOS.sort="titre";bvFltSave();BOS.sel=null;viewBO(null);};
+function bvFltSync(){
+  const compo=bvView()==="compo",F=BOS.f;
+  document.querySelectorAll(".bv-fb-etagere").forEach(e=>{e.hidden=compo;});
+  const pv=document.getElementById("bv-pv");if(pv)pv.setAttribute("aria-pressed",String(!!F.pv));
+  const rz=document.getElementById("bv-rz");if(rz)rz.hidden=!(F.q||F.dec||F.ar||F.pv||BOS.sort!=="titre");
+  const q=document.getElementById("bv-q");if(q&&q.value!==F.q&&document.activeElement!==q)q.value=F.q;
+}
 /* flèches dans l'étagère (focus itinérant), avec la suite affichée au besoin */
 KEYS.push(e=>{
   const t=e.target,sp=t&&t.closest&&t.closest(".bv-sp");if(!sp)return false;
@@ -418,7 +448,7 @@ async function bvPlay(k,i,auto,retry){
   au.src=url;
   au.play().catch(e=>{
     if(tok!==BVP.tok)return;
-    if(e&&e.name==="NotAllowedError"){toast("Touche ▶ pour lancer la lecture");bvSync();}
+    if(e&&e.name==="NotAllowedError"){toast("Touche Lecture pour lancer la lecture");bvSync();}
   });
 }
 function bvNext(auto){
@@ -444,7 +474,7 @@ ACTS["bv-widget"]=el=>bvFallback(el.dataset.k,false);
 document.addEventListener("input",e=>{
   const t=e.target;if(!t||!t.classList)return;
   if(t.classList.contains("bv-seek")){if(BVP.au&&BVP.k&&isFinite(BVP.au.duration))BVP.au.currentTime=Math.min(+t.value,BVP.au.duration);}
-  else if(t.id==="bv-q"){BOS.f.q=t.value;clearTimeout(BOS.qT);BOS.qT=setTimeout(bvDrawRes,200);}
+  else if(t.id==="bv-q"){BOS.f.q=t.value;bvFltSave();clearTimeout(BOS.qT);BOS.qT=setTimeout(()=>{bvDrawRes();bvFltSync();},200);}
 });
 function bvPlaying(){return !!(BVP.k&&BVP.au&&BVP.au.src&&!BVP.au.paused&&!BVP.au.ended);}
 function bvTick(){
@@ -469,17 +499,17 @@ function bvSync(){
   document.querySelectorAll(".bv-trk").forEach(b=>{
     const cur=b.dataset.k===k&&+b.dataset.i===BVP.i,on=cur&&play;
     b.classList.toggle("cur",cur);b.setAttribute("aria-pressed",String(on));
-    const pi=b.querySelector(".bv-pi");if(pi)pi.textContent=on?"❚❚":"▶";
+    const pi=b.querySelector(".bv-pi");if(pi&&pi.dataset.on!==String(on)){pi.dataset.on=String(on);pi.innerHTML=on?BV_SVG.pause:BV_SVG.play;}
   });
   document.querySelectorAll(".bv-np").forEach(np=>{
     const mine=np.dataset.bk===k,m=np.querySelector(".bv-npmain"),t=np.querySelector(".bv-np-t"),s=np.querySelector(".bv-seek");
-    if(m){m.textContent=mine&&play?"❚❚":"▶";m.setAttribute("aria-label",mine&&play?"Pause":"Lecture");}
+    if(m){const on=mine&&play;if(m.dataset.on!==String(on)){m.dataset.on=String(on);m.innerHTML=on?BV_SVG.pause:BV_SVG.play;}m.setAttribute("aria-label",mine&&play?"Pause":"Lecture");}
     if(t){const it=mine&&x&&x.tr[BVP.i];t.textContent=it?(BVP.i+1)+". "+it[1]:"Choisis une piste";}
     if(s){s.disabled=!mine;if(!mine){s.value=0;s.style.setProperty("--p","0%");const tm=np.querySelector(".bv-np-time");if(tm)tm.textContent="0:00";}}
   });
   document.querySelectorAll(".bv-big,.bv-cardplay").forEach(b=>{
     const mine=b.dataset.k===k,i=b.querySelector(".bv-big-i"),l=b.querySelector(".bv-big-l");
-    if(i)i.textContent=mine&&play?"❚❚":"▶";
+    if(i){const on=mine&&play;if(i.dataset.on!==String(on)){i.dataset.on=String(on);i.innerHTML=on?BV_SVG.pause:BV_SVG.play;}}
     if(l)l.textContent=mine&&play?"Pause":(mine&&BVP.i>=0?"Reprendre":"Écouter");
     b.setAttribute("aria-label",(mine&&play?"Mettre en pause":"Écouter")+" la bande originale");
   });
@@ -490,7 +520,7 @@ function bvSync(){
 function bvCardInner(x){
   const nm=bvName(x),k=esc(x.k);
   return '<section class="card bv-cf" data-bk="'+k+'"><span class="bv-cf-cov">'+bvCover(x,250,{lazy:true})+'</span><div class="bv-cf-t"><p class="eyebrow">Bande originale</p><p class="bv-cf-n">'+esc(bvClean(x.t))+'</p><p class="muted bv-cf-m">'+esc(x.ar||"")+(x.y?" · "+x.y:"")+" · "+x.tr.length+' pistes</p>'+
-    '<div class="row"><button type="button" class="btn primary bv-cardplay" data-act="bv-cardplay" data-k="'+k+'" aria-label="Écouter la bande originale"><span class="bv-big-i" aria-hidden="true">▶</span> <span class="bv-big-l">Écouter</span></button>'+
+    '<div class="row"><button type="button" class="btn primary bv-cardplay" data-act="bv-cardplay" data-k="'+k+'" aria-label="Écouter la bande originale"><span class="bv-big-i" aria-hidden="true">'+BV_SVG.play+'</span> <span class="bv-big-l">Écouter</span></button>'+
     '<a class="btn ghost" href="#bo-'+k+'">Ouvrir le vinyle</a></div>'+
     '<div class="bv-wid" data-wk="'+k+'" hidden></div><p class="note bv-credit">Extraits et pochettes fournis par Deezer.</p></div></section>';
 }
@@ -533,6 +563,7 @@ function bvFiltered(sansAr){
     if(q&&!fuzzy(bvName(x)+" "+x.t+" "+(x.ar||"")+" "+(bvInfo(x).r||""),q))return false;
     if(F.dec&&String(bvDec(x))!==F.dec)return false;
     if(!sansAr&&F.ar&&x.ar!==F.ar)return false;
+    if(F.pv&&x.pv!==1)return false; /* v115 : « avec extraits » (pv=1 dans bo.json : au moins un extrait de 30 s chez Deezer) */
     return true;
   });
   const T=(a,b)=>norm(bvName(a)).localeCompare(norm(bvName(b)),"fr");
@@ -546,7 +577,7 @@ function bvDrawRes(){
   const l=bvFiltered();BOS.fi=l;
   const chip=BOS.f.ar?'<p class="bv-chip">Classeur : <b>'+esc(BOS.f.ar)+'</b><button type="button" data-act="bv-noar" aria-label="Retirer le filtre compositeur">✕</button></p>':'';
   box.innerHTML=chip+'<p class="mono muted bib-count" aria-live="polite">'+l.length+' vinyle'+(l.length>1?'s':'')+'</p>'+
-    (l.length?bvRoomHTML(l):'<div class="card"><p>Aucune bande originale ne correspond à ces filtres.</p></div>');
+    (l.length?bvRoomHTML(l):'<div class="card"><p>Aucune bande originale ne correspond à ces filtres.</p><div class="row"><button type="button" class="mini" data-act="bv-reset">Réinitialiser les filtres</button></div></div>');
   if(l.length){bvObserve();bvFlowInit();if(BOS.sel&&bvItem(BOS.sel))bvOpen(BOS.sel,null,true);}
   bvSync();
 }
@@ -566,20 +597,25 @@ function viewBO(key){
   const decs=Array.from(new Set(BOS.l.map(bvDec).filter(Boolean))).sort((a,b)=>a-b);
   const cnt={};BOS.l.forEach(x=>{if(x.ar&&!/^various/i.test(x.ar))cnt[x.ar]=(cnt[x.ar]||0)+1;});
   const ars=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,"fr"));
-  const view=bvView();
+  const view=bvView();BOS.hasPv=BOS.l.some(x=>x.pv===1);
+  if(!BOS.hasPv)BOS.f.pv=false;
+  /* un vinyle demandé par son adresse reste visible : on lève les filtres s'ils le cachent */
+  if(key&&bvItem(key)&&!bvFiltered().includes(bvItem(key))){BOS.f.q="";BOS.f.dec="";BOS.f.ar="";BOS.f.pv=false;bvFltSave();}
   app().innerHTML=head+
     '<div class="bib-bar"><label class="sr" for="bv-q">Chercher une bande originale</label><input id="bv-q" class="bib-q bv-q" type="search" value="'+esc(F.q)+'" placeholder="Chercher un film, un album, un compositeur…" autocomplete="off">'+
     '<div class="filters jview bib-toggle bv-toggle" role="group" aria-label="Affichage des vinyles">'+[["etagere","Étagère"],["compo","Compositeurs"]].map(o=>'<button type="button" data-act="bv-v" data-v="'+o[0]+'" aria-pressed="'+(view===o[0])+'">'+o[1]+'</button>').join("")+'</div></div>'+
+    /* v115 : filtres en haut (recherche, décennie, compositeur, avec extraits, tri), mémorisés en sessionStorage */
+    '<div class="bv-fb" role="group" aria-label="Filtres des bandes originales">'+
+    '<div class="bv-fb-f"><label for="bv-d">Décennie du film</label><select id="bv-d" data-bvsel="dec">'+opt("","Toutes",F.dec)+decs.map(d=>opt(d,"Années "+d,F.dec)).join("")+'</select></div>'+
+    '<div class="bv-fb-f bv-fb-etagere"><label for="bv-a">Compositeur</label><select id="bv-a" data-bvsel="ar">'+opt("","Tous",F.ar)+ars.map(a=>opt(a,a+(cnt[a]>1?" ("+cnt[a]+")":""),F.ar)).join("")+'</select></div>'+
+    '<div class="bv-fb-f bv-fb-etagere"><label for="bv-s">Trier</label><select id="bv-s" data-bvsel="sort">'+opt("titre","Titre du film",BOS.sort)+opt("annee","Année du film",BOS.sort)+opt("compo","Compositeur",BOS.sort)+'</select></div>'+
+    '<div class="bv-fb-b">'+(BOS.hasPv?'<button type="button" class="bv-tg" id="bv-pv" data-act="bv-pv" aria-pressed="'+!!F.pv+'">Avec extraits</button>':'')+
+    '<button type="button" class="bv-tg bv-fb-rz" id="bv-rz" data-act="bv-reset" hidden>Réinitialiser</button></div></div>'+
     '<div id="bv-res"></div>'+
-    '<details class="bib-tiroir bv-tiroir"'+(sessionStorage.getItem("bobine-bo-tiroir")==="1"||F.dec||BOS.sort!=="titre"?" open":"")+'><summary>Filtrer et trier</summary>'+
-    '<div class="formgrid bib-f">'+
-    '<div class="formrow"><label for="bv-d">Décennie du film</label><select id="bv-d" data-bvsel="dec">'+opt("","Toutes",F.dec)+decs.map(d=>opt(d,"Années "+d,F.dec)).join("")+'</select></div>'+
-    '<div class="formrow"><label for="bv-a">Compositeur</label><select id="bv-a" data-bvsel="ar">'+opt("","Tous",F.ar)+ars.map(a=>opt(a,a+(cnt[a]>1?" ("+cnt[a]+")":""),F.ar)).join("")+'</select></div>'+
-    '<div class="formrow"><label for="bv-s">Trier</label><select id="bv-s" data-bvsel="sort">'+opt("titre","Titre du film",BOS.sort)+opt("annee","Année du film",BOS.sort)+opt("compo","Compositeur",BOS.sort)+'</select></div></div></details>'+
     '<p class="note bv-credit">Extraits et pochettes fournis par Deezer. '+(BOS.maj?"Données du "+esc(BOS.maj)+".":"")+'</p>';
   /* le disque ne s'ouvre pas tout seul ailleurs que par #bo-<clé> */
   BOS.sel=null;
-  bvDrawRes();
+  bvDrawRes();bvFltSync();
   bvEnsurePlus();
   STOPPERS.push(()=>{clearTimeout(BV_PT);bvUnobserve();});
   if(key){
@@ -587,11 +623,10 @@ function viewBO(key){
     else toast("Cette bande originale n’est pas dans la collection");
   }
 }
-document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("bv-tiroir"))sessionStorage.setItem("bobine-bo-tiroir",d.open?"1":"0");},true);
 CHANGES.push(e=>{
   const s=e.target.closest&&e.target.closest("[data-bvsel]");if(!s)return;
   if(s.dataset.bvsel==="sort")BOS.sort=s.value;else BOS.f[s.dataset.bvsel]=s.value;
-  bvDrawRes();
+  bvFltSave();bvDrawRes();bvFltSync();
 });
 KEYS.push(e=>{
   if(e.key!=="Escape")return false;

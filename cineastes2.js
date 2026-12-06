@@ -11,7 +11,7 @@ function cnVideo(c){
   const v=c.video;if(!v||!/^[\w-]{6,20}$/.test(v.id))return "";
   return '<section class="card cn-vid"><p class="eyebrow">En vidéo</p>'+
     '<button class="cn-play" data-act="cn-play" data-v="'+v.id+'" aria-label="Lire la vidéo : '+esc(v.titre)+'"><span class="cn-pl-i" aria-hidden="true">▶</span><span><b>'+esc(v.titre)+'</b><br><span class="muted">'+esc(v.chaine||"YouTube")+(v.duree?' · '+esc(v.duree):'')+'</span></span></button>'+
-    '<p class="note">La vidéo est chargée depuis YouTube seulement quand tu cliques. <a href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener">Ouvrir sur YouTube ↗</a></p></section>';
+    '<p class="note">La vidéo est chargée depuis YouTube seulement quand tu cliques. <a href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener">Ouvrir sur YouTube</a></p></section>';
 }
 ACTS["cn-play"]=el=>{
   const id=el.dataset.v;if(!/^[\w-]{6,20}$/.test(id))return;

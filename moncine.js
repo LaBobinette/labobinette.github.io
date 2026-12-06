@@ -36,7 +36,7 @@ function loadSoir(){
 function dispoSlug(sl){const d=dispoSrc();if(!d)return null;const v=(d.j||{})[sl];if(v)return dispoParse(v);return typeof AFF!=="undefined"&&AFF[sl]&&AFF[sl].tm?{}:null;}
 function dispoOf(t,a){const f=findFilmByTitle(t,a);return f?dispoFilm(f):dispoSlug(jslug(t,a));}
 function dispoList(o,only){return o?SERVICES.filter(s=>o[s.k]&&(!only||only.includes(s.k))).sort((a,b)=>"gav".indexOf(o[a.k])-"gav".indexOf(o[b.k])):[];}
-function dispoBtns(o,t,only,max){return dispoList(o,only).slice(0,max||99).map(s=>'<a class="s-btn" href="'+(s.u?s.u+encodeURIComponent(t):"https://www.justwatch.com/fr/recherche?q="+encodeURIComponent(t))+'" target="_blank" rel="noopener">'+s.l+' · '+DT[o[s.k]]+' ↗</a>').join("");}
+function dispoBtns(o,t,only,max){return dispoList(o,only).slice(0,max||99).map(s=>'<a class="s-btn" href="'+(s.u?s.u+encodeURIComponent(t):"https://www.justwatch.com/fr/recherche?q="+encodeURIComponent(t))+'" target="_blank" rel="noopener">'+s.l+' · '+DT[o[s.k]]+'</a>').join("");}
 function dispoMaj(){const d=dispoSrc();return d&&d.maj?"vérifiées le "+frDate(String(d.maj).slice(0,10)):"";}
 function dispoCard(o,t){
   if(!o)return "";
@@ -45,7 +45,7 @@ function dispoCard(o,t){
     (!l.length?'<p class="muted">Pas disponible en streaming ni en location en France pour le moment.</p>':
       (inc.length?'<div class="row">'+dispoBtns(o,t,inc.map(s=>s.k))+'</div>':'<p class="muted">Inclus dans aucun abonnement et pas gratuit en ce moment.</p>')+
       (loc.length?'<p class="note">En location ou à l’achat : '+loc.map(s=>esc(s.l.replace(" (location)",""))).join(", ")+'.</p>':''))+
-    '<p class="note">Disponibilités en France '+dispoMaj()+' (données JustWatch via TMDB). <a href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(t)+'" target="_blank" rel="noopener">Vérifier sur JustWatch ↗</a></p></section>';
+    '<p class="note">Disponibilités en France '+dispoMaj()+' (données JustWatch via TMDB). <a href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(t)+'" target="_blank" rel="noopener">Vérifier sur JustWatch</a></p></section>';
 }
 const REGIONS=[["francais","France"],["europe","Europe"],["asie","Asie"],["ameriques","Amériques"],["monde","Afrique, Océanie"]];
 function regionOf(p){return p==="francais"?"francais":["italien","scandinave","allemand","britannique","russe","espagnol","belge","esteurope"].includes(p)?"europe":["japonais","chinois","coreen","indien","iranien","asiese","moyenorient"].includes(p)?"asie":["hollywood","bresilien","chilien","mexicain","argentin","canadien","amlatine"].includes(p)?"ameriques":"monde";}
@@ -188,10 +188,10 @@ function viewJournal(){
   setTab("journal");
   const byMonth={};
   JOURNAL.entries.forEach(e=>{const m=(e.date||"????-??").slice(0,7);(byMonth[m]=byMonth[m]||[]).push(e);});
-  const months=Object.keys(byMonth).sort().reverse(),ph=jkPh();
+  const months=Object.keys(byMonth).sort().reverse(),ph=false/* v115 : même présentation que le PC partout (mois non repliables, pas de carte à affiche, pas de menu ⋯) */;
   const list=months.map(m=>{
     const label=m.includes("?")?"Date inconnue":new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-    return (ph?'<details class="jmonth" data-jk="jm-'+m+'"'+jkAttr("jm-"+m,m===months[0])+'><summary><h3>'+esc(label)+'</h3><span class="jcount">'+byMonth[m].length+'</span></summary>':'<section class="jmonth"><h3>'+esc(label)+'</h3>')+'<ul class="jlist">'+byMonth[m].map(e=>{const jb=jBack(e),jp=ph?jRowPoster(e):null;return '<li class="jbg'+(ph?' jph':'')+'" style="'+jb.st+'">'+(ph?(jp?'<img loading="lazy" decoding="async" class="jpost" src="'+jp+'" alt="" loading="lazy">':'<span class="jpost jnopost" aria-hidden="true">'+esc((e.t||"?").charAt(0))+'</span>'):'')+(jb.img?'<span class="jimg" style="background-image:url('+jb.img+')"></span>':'')+'<span class="jd">'+(e.date?+e.date.slice(8,10):"–")+'</span><div class="jm">'+(e.fid?'<a href="#film-'+e.fid+'"><b><em>'+esc(e.t)+'</em></b></a>':'<a href="#jfilm-'+jslug(e.t,e.a)+'"><b><em>'+esc(e.t)+'</em></b></a>')+(e.a?' <span class="muted">'+e.a+'</span>':'')+'<div class="jx">'+stars(e.r)+(e.like?' <span class="heart" aria-label="Coup de cœur">♥</span>':'')+(typeof jRwTag==="function"?jRwTag(e):(e.rw?' <span class="mono muted">revu</span>':''))+(e.salle?' <span class="tag">en salle</span>':'')+'</div>'+
+    return (ph?'<details class="jmonth" data-jk="jm-'+m+'"'+jkAttr("jm-"+m,m===months[0])+'><summary><h3>'+esc(label)+'</h3><span class="jcount">'+byMonth[m].length+'</span></summary>':'<section class="jmonth"><h3 class="jmsep"><span class="jml">'+esc(label)+'</span><span class="jcount">'+byMonth[m].length+'</span></h3>')/* v115 : séparateur de mois discret (nom + nombre) */+'<ul class="jlist">'+byMonth[m].map(e=>{const jb=jBack(e),jp=ph?jRowPoster(e):null;return '<li class="jbg'+(ph?' jph':'')+'" style="'+jb.st+'">'+(ph?(jp?'<img loading="lazy" decoding="async" class="jpost" src="'+jp+'" alt="" loading="lazy">':'<span class="jpost jnopost" aria-hidden="true">'+esc((e.t||"?").charAt(0))+'</span>'):'')+(jb.img?'<span class="jimg" style="background-image:url('+jb.img+')"></span>':'')+'<span class="jd">'+(e.date?+e.date.slice(8,10):"–")+'</span><div class="jm">'+(e.fid?'<a href="#film-'+e.fid+'"><b><em>'+esc(e.t)+'</em></b></a>':'<a href="#jfilm-'+jslug(e.t,e.a)+'"><b><em>'+esc(e.t)+'</em></b></a>')+(e.a?' <span class="muted">'+e.a+'</span>':'')+'<div class="jx">'+stars(e.r)+(e.like?' <span class="heart" aria-label="Coup de cœur">♥</span>':'')+(typeof jRwTag==="function"?jRwTag(e):(e.rw?' <span class="mono muted">revu</span>':''))+(e.salle?' <span class="tag">en salle</span>':'')+'</div>'+
       (e.c?'<details class="jc"><summary>Critique</summary><p>'+esc(e.c)+'</p></details>':'')+'</div>'+
       (ph?'<details class="jmore"'+(jConfirmDel===e.id?" open":"")+'><summary aria-label="Actions pour '+esc(e.t)+'">⋯</summary>':'')+'<div class="jb"><button class="mini" data-act="j-edit" data-id="'+e.id+'">Modifier</button><button class="mini'+(jConfirmDel===e.id?" danger":"")+'" data-act="j-del" data-id="'+e.id+'">'+(jConfirmDel===e.id?"Confirmer ?":"Supprimer")+'</button></div>'+(ph?'</details>':'')+'</li>';}).join("")+'</ul>'+(ph?'</details>':'</section>');
   }).join("");
@@ -244,7 +244,7 @@ function watchDispo(w){
 }
 function viewWatch(){
   setTab("journal");
-  const list=JOURNAL.watch.map((w,i)=>'<li><div><b><em>'+esc(w.t)+'</em></b>'+(w.a?' <span class="muted">'+w.a+'</span>':'')+'<br><span class="mono muted">ajouté le '+(w.added?frDate(w.added):"–")+'</span>'+watchDispo(w)+'</div><div class="jb"><a class="mini" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(w.t)+'" target="_blank" rel="noopener">Où le voir ↗</a><button class="mini" data-act="w-seen" data-i="'+i+'">Vu</button><button class="mini" data-act="w-del" data-i="'+i+'">Retirer</button></div></li>').join("");
+  const list=JOURNAL.watch.map((w,i)=>'<li><div><b><em>'+esc(w.t)+'</em></b>'+(w.a?' <span class="muted">'+w.a+'</span>':'')+'<br><span class="mono muted">ajouté le '+(w.added?frDate(w.added):"–")+'</span>'+watchDispo(w)+'</div><div class="jb"><a class="mini" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(w.t)+'" target="_blank" rel="noopener">Où le voir</a><button class="mini" data-act="w-seen" data-i="'+i+'">Vu</button><button class="mini" data-act="w-del" data-i="'+i+'">Retirer</button></div></li>').join("");
   app().innerHTML=jTabs("w")+pageHead("Journal","Ta liste À voir","Les films que tu as mis de côté depuis les fiches, les cycles, les jeux ou le film du soir.")+
     (list?'<ul class="jlist wl">'+list+'</ul>':emptyBlock("avoir"));
 }
@@ -478,9 +478,9 @@ function viewLetterboxd(){
     '<div class="drop" id="lb-drop"><p>Glisse ici ton fichier <span class="mono">.zip</span> Letterboxd (ou un <span class="mono">.csv</span>)</p><button class="btn primary" type="button" id="lb-pick" style="min-height:44px;min-width:44px">Choisir le fichier</button><input id="lb-file" type="file" accept=".zip,.csv,application/zip,application/x-zip-compressed,text/csv" class="sr" tabindex="-1"></div>'+
     '<p class="note" id="lb-msg">Sont importés : ton journal, tes notes, tes critiques, tes coups de cœur et ta liste À voir. Les films importés ne rapportent pas d’XP.</p>'+
     '<details class="how"><summary>Le bouton ne fait rien ? Colle le contenu à la place</summary><p class="note">Décompresse le fichier, ouvre <span class="mono">diary.csv</span> avec le Bloc-notes, sélectionne tout, copie et colle ici.</p><label for="lb-paste" class="sr">Contenu du fichier CSV</label><textarea id="lb-paste" rows="5" placeholder="Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date"></textarea><button class="btn" type="button" data-act="lb-paste">Importer le texte collé</button></details>'+
-    '<a class="mini" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Ouvrir la page d’export de Letterboxd ↗</a></section>'+
+    '<a class="mini" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Ouvrir la page d’export de Letterboxd</a></section>'+
     '<section class="card"><p class="eyebrow">Exporter vers Letterboxd</p><p>Crée un fichier au format d’import de Letterboxd avec tous les films de ton journal ('+JOURNAL.entries.length+'), puis donne-le à leur page d’import.</p>'+
-    '<div class="row"><button class="btn primary" data-act="lb-export"'+(JOURNAL.entries.length?"":" disabled")+'>Exporter mon journal</button><a class="mini" href="https://letterboxd.com/import/" target="_blank" rel="noopener">Page d’import de Letterboxd ↗</a></div><div id="lb-out"></div></section></div>'+lbxCard()+(typeof jDupCard==="function"?jDupCard():"");
+    '<div class="row"><button class="btn primary" data-act="lb-export"'+(JOURNAL.entries.length?"":" disabled")+'>Exporter mon journal</button><a class="mini" href="https://letterboxd.com/import/" target="_blank" rel="noopener">Page d’import de Letterboxd</a></div><div id="lb-out"></div></section></div>'+lbxCard()+(typeof jDupCard==="function"?jDupCard():"");
   const inp=document.getElementById("lb-file"),drop=document.getElementById("lb-drop");
   document.getElementById("lb-pick").addEventListener("click",()=>{inp.value="";inp.click();});
   inp.addEventListener("change",()=>handleLbFile(inp.files[0]));
@@ -623,10 +623,11 @@ function fdsCard(f,my){
   const T=TMDB[f.id],bg=T&&T.b?";background-image:linear-gradient(180deg,rgba(8,9,14,.5),rgba(8,9,14,.9)),url("+T.b+");background-size:cover;background-position:center":"";
   const chip=[f.p?paysNom(f.p):"",f.a,f.d?Math.floor(f.d/60)+" h "+pad(f.d%60):""].filter(Boolean).join(" · ");
   const sub=f.pl&&f.vo&&norm(f.vo)!==norm(f.t)?'<p class="mono">'+esc(f.vo)+'</p>':'';
-  return '<article class="fds-card mini" style="'+grad(f.p)+bg+'"><span class="chip">'+esc(chip)+'</span>'+
+  /* v115 : carte contenue dans sa colonne, textes longs coupés, fond (affiche) bien cadré */
+  return '<article class="fds-card mini" style="'+grad(f.p)+bg+';min-width:0;max-width:100%;overflow-wrap:anywhere"><span class="chip">'+esc(chip)+'</span>'+
     (f.x?'<h3><a href="https://www.themoviedb.org/movie/'+(+f.tm)+'" target="_blank" rel="noopener">'+esc(f.t)+'</a></h3>':'<h3><a href="#film-'+f.id+'">'+esc(f.t)+'</a></h3>')+sub+'<p class="mono">'+esc([f.r,f.g].filter(Boolean).join(" · "))+'</p>'+
     (f.pl?'<p>'+(f.ov?esc(f.ov)+' ':'')+'<span class="mono fds-src">Grand catalogue'+(f.nv?' · '+(+f.nv).toLocaleString("fr-FR")+' votes TMDB':'')+(f.ck?(f.ov?' · résumé TMDB':''):' · disponibilité non vérifiée')+'</span></p>':f.x?(f.ov?'<p>'+esc(f.ov)+' <span class="mono fds-src">Résumé TMDB</span></p>':''):'<p>'+fmt(f.i[0])+'</p>')+
-    '<div class="row"><a class="s-btn main" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(f.t)+'" target="_blank" rel="noopener">Où le voir ↗</a>'+
+    '<div class="row"><a class="s-btn main" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(f.t)+'" target="_blank" rel="noopener">Où le voir</a>'+
     dispoBtns(dispoFilm(f),f.t,my.length?my.map(s=>s.k):null,my.length?99:3)+
     '<button class="s-btn" data-act="watch" data-t="'+esc(f.t)+'" data-a="'+f.a+'">+ À voir</button></div></article>';
 }
@@ -667,8 +668,8 @@ function fdsResHTML(list){
 function viewFilmDuSoir(){
   setTab("moncine");loadSoir();if(typeof rkLoadPlus==="function")rkLoadPlus();fdsLoadD();
   const list=fdsList();
-  app().innerHTML=jTabs("fds")+pageHead("Film du soir","Que regarder ce soir ?","Affine selon ton envie : parmi "+(SOIR?fdsTotal().toLocaleString("fr-FR"):FILMS.length)+" films, la sélection se met à jour à chaque choix.")+(typeof ptRecoRow==="function"?ptRecoRow():"")+
-    '<section class="card fds" id="fds-box">'+fdsBoxHTML(list)+'</section><div id="fds-res">'+fdsResHTML(list)+'</div>';
+  app().innerHTML=jTabs("fds")+pageHead("Film du soir","Que regarder ce soir ?","Affine selon ton envie : parmi "+(SOIR?fdsTotal().toLocaleString("fr-FR"):FILMS.length)+" films, la sélection se met à jour à chaque choix.")+(typeof ptRecoRow==="function"?'<div class="fds-reco" style="min-width:0;max-width:100%;overflow:hidden">'+ptRecoRow()+'</div>'/* v115 : la rangée d'affiches défile dans son cadre */:"")+
+    '<section class="card fds" id="fds-box">'+fdsBoxHTML(list)+'</section><div id="fds-res" style="min-width:0;max-width:100%">'+fdsResHTML(list)+'</div>';
 }
 /* mise à jour sur place : filtres et résultats redessinés sans reconstruire la page (la position de lecture reste la même) */
 function fdsRefresh(){

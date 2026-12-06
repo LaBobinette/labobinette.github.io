@@ -21,7 +21,7 @@ function pjFilms(text){
 }
 function pjLink(html,films){
   films.forEach(f=>{const t=esc(f.t);const re=new RegExp("(<em>)?"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(</em>)?");html=html.replace(re,m=>'<a class="pj-f" href="#film-'+f.id+'">'+m+'</a>');});
-  PJ_SITES.forEach(s=>{const re=new RegExp("(^|[\\s(«’'])("+s[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![^<]*</a>)","");html=html.replace(re,(m,a,b)=>a+'<a class="pj-s" href="'+s[1]+'" target="_blank" rel="noopener">'+b+' ↗</a>');});
+  PJ_SITES.forEach(s=>{const re=new RegExp("(^|[\\s(«’'])("+s[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![^<]*</a>)","");html=html.replace(re,(m,a,b)=>a+'<a class="pj-s" href="'+s[1]+'" target="_blank" rel="noopener">'+b+'</a>');});
   return html;
 }
 function pjAnswer(t,done){

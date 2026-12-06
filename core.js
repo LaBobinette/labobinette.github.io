@@ -127,11 +127,13 @@ function merge(a,b){
   if((+b.bpEarned||0)>(+m.bpEarned||0)){m.bpEarned=+b.bpEarned;m.bp=b.bp;}
   if(b.fa){m.fa=m.fa||{};Object.keys(b.fa).forEach(k=>{m.fa[k]=Math.max(m.fa[k]||0,+b.fa[k]||0);});}
   ["lastNewDate","reviewDate","dayBonus"].forEach(k=>{if((b[k]||"")>(m[k]||""))m[k]=b[k];});
+  {const k=x=>x&&typeof x==="object"?(x.d||"")+(x.lu?"1":"0"):"";if(k(b.storyDay)>k(m.storyDay))m.storyDay=b.storyDay;} /* v115 : histoire du jour */
   if((b.lastNewDate||"")>=(m.lastNewDate||""))m.lastNewDay=b.lastNewDay||m.lastNewDay;
   ["gx","jx"].forEach(k=>{if(b[k].date&&(b[k].date>(m[k].date||"")||(b[k].date===m[k].date&&b[k].xp>m[k].xp)))m[k]=b[k];});
   if(b.prefs.services.length)m.prefs=Object.assign({},m.prefs,b.prefs);
   {const x=normalize(a).prefs.banner,y=b.prefs.banner,w=(y&&(!x||(y.t||0)>=(x.t||0)))?y:x;if(w)m.prefs.banner=w;else delete m.prefs.banner;}
   {const x=normalize(a).prefs.avatar,y=b.prefs.avatar,w=(y&&(!x||(y.t||0)>=(x.t||0)))?y:x;if(w)m.prefs.avatar=w;}
+  {const x=normalize(a).prefs.aff,y=b.prefs.aff;if(x||y)m.prefs.aff=Object.assign({},x||{},y||{});} /* v115 : affiches choisies (affperso.js), union */
   if(b.xp>=a.xp)m.wrong=b.wrong.slice();
   if((b.started||"9")<(m.started||"9"))m.started=b.started;
   if(b.amis&&typeof b.amis==="object"){m.amis=Object.assign({},m.amis||{});Object.keys(b.amis).forEach(u=>{const x=m.amis[u],y=b.amis[u];if(y&&(!x||(+y.at||0)>(+x.at||0)))m.amis[u]=y;});}
@@ -245,7 +247,7 @@ function dayTasks(){
     {k:"seance",l:"La séance du jour",done:S.lastNewDate===t||nd===null,href:nd?"#jour-"+nd:"#parcours",sub:nd===null?"Programme terminé":(lockedToday()?"Validée":fmt(PROG[nd-1].titre))},
     {k:"rappel",l:"Le rappel",done:S.reviewDate===t,href:"#revisions",sub:doneCount()?"5 questions des séances passées":"S’ouvre après ta première séance",off:doneCount()===0},
     {k:"mystere",l:"Le film mystère",done:dv.dailyDate===t,href:"#jeu-devine-jour",sub:dv.dailyDate===t?(dv.dailyWon?"Trouvé":"Raté, retente demain"):"Devine-le en cinq indices"},
-    {k:"histoire",l:"L’histoire du jour",done:sd?!!S.courts[sd.id]:true,href:sd?"#court-"+sd.id:"#courts",sub:sd?fmt(sd.titre):""}
+    {k:"histoire",l:"L’histoire du jour",done:sd?(typeof storyDayRead==="function"?storyDayRead():!!S.courts[sd.id]):true,href:sd?"#court-"+sd.id:"#courts",sub:sd?fmt(sd.titre):""}
   ];
 }
 function checkDayBonus(){
@@ -319,7 +321,7 @@ function filmMore(t,a,noFiche){
   if(!t)return "";
   const f=noFiche?null:findFilmByTitle(plain(t),a),q=encodeURIComponent(plain(t)+(a?" "+a:"")+" film");
   return '<div class="fmore"><span>Aller plus loin</span>'+(noFiche?'':f?'<a class="mini" href="#film-'+f.id+'">Fiche du film</a>':'<a class="mini" href="#projectionniste" data-act="jfilm-ask" data-t="'+esc(plain(t))+'" data-a="'+(a||"")+'">Demander au projectionniste</a>')+
-    '<a class="mini" href="https://fr.wikipedia.org/w/index.php?search='+q+'" target="_blank" rel="noopener">Wikipédia ↗</a><a class="mini" href="https://www.themoviedb.org/search?query='+encodeURIComponent(plain(t))+'" target="_blank" rel="noopener">TMDB ↗</a></div>';
+    '<a class="mini" href="https://fr.wikipedia.org/w/index.php?search='+q+'" target="_blank" rel="noopener">Wikipédia</a><a class="mini" href="https://www.themoviedb.org/search?query='+encodeURIComponent(plain(t))+'" target="_blank" rel="noopener">TMDB</a></div>';
 }
 function watchBtn(t,a){return '<button class="mini" data-act="watch" data-t="'+esc(plain(t))+'" data-a="'+(a||"")+'">+ À voir</button>';}
 

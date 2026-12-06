@@ -270,7 +270,7 @@ function viewPourToi(){
     return '<article class="reco">'+(f.x?jSoirPoster(f):poster(f))+'<div class="rc-tx"><h3>'+(f.x?'<a href="https://www.themoviedb.org/movie/'+(+f.tm)+'" target="_blank" rel="noopener">'+esc(f.t)+'</a>':'<a href="#film-'+f.id+'">'+esc(f.t)+'</a>')+'</h3>'+
       '<p class="mono muted">'+f.a+' · '+esc(f.r||"")+(f.d?' · '+Math.floor(f.d/60)+' h '+pad(f.d%60):'')+(f.n?' · '+String(f.n).replace(".",",")+'/10':'')+'</p>'+
       (r.src?'<p class="rc-why">Parce que tu as aimé <a href="'+jHref(r.src)+'"><em>'+esc(r.src.t)+'</em></a> · '+esc(r.why)+'</p>':'')+
-      '<div class="row"><button class="s-btn" data-act="watch" data-t="'+esc(f.t)+'" data-a="'+f.a+'">+ À voir</button><a class="s-btn" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(f.t)+'" target="_blank" rel="noopener">Où le voir ↗</a></div></div></article>';
+      '<div class="row"><button class="s-btn" data-act="watch" data-t="'+esc(f.t)+'" data-a="'+f.a+'">+ À voir</button><a class="s-btn" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(f.t)+'" target="_blank" rel="noopener">Où le voir</a></div></div></article>';
   }).join("")+'</div>'+(R.length>n?'<div class="row" style="margin-top:14px"><button class="btn" data-act="reco-more">Autres idées</button></div>':'');
   app().innerHTML=h;
 }

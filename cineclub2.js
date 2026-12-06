@@ -30,7 +30,7 @@ function cc2LeconHTML(){
     (lue?'<span class="pill ok">Lue ✓</span>':'')+'</div>'+
     '<h2 class="cc2-t">'+esc(t.titre)+'</h2><p>'+fmt(cc2Phrases(t,4))+'</p>'+
     (ex?'<p class="cc2-ex"><span class="muted">À voir : </span>'+(fi?'<a href="#film-'+fi.id+'"><em>'+esc(ex.t)+'</em></a>':'<em>'+esc(ex.t)+'</em>')+' <span class="muted">('+ex.a+')</span> · '+fmt(ex.d)+'</p>':'')+
-    '<div class="row"><a class="btn primary" href="#technique-'+t.id+'">Voir la leçon complète</a>'+(lue?'':'<button class="btn ghost" data-act="cc2-lue">Marquer comme lue (+3 XP)</button>')+'</div></section>';
+    '<div class="row"><a class="btn primary" href="#technique-'+t.id+'">'+(lue?'Revoir la leçon':'Lire la leçon (+3 XP)')+'</a></div></section>'; /* v115 : plus de « Marquer comme lue » : ouvrir la leçon la marque lue (viewTechnique ci-dessous) */
 }
 ACTS["cc2-lue"]=()=>{cc2LeconLue();const c=document.querySelector("#app .cc2-lecon");if(c)c.outerHTML=cc2LeconHTML();};
 (function(){

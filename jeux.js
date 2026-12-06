@@ -128,7 +128,7 @@ function viewJouer(){
   app().innerHTML='<div class="lb-hello"><p class="eyebrow">Jouer</p><h1>La salle de <span>jeux</span></h1><p class="lede">Des parties sans fin pour enrichir ta culture. L’XP des jeux est plafonnée à '+GAME_CAP+' par jour.</p><div class="row">'+xpLine()+'</div></div>'+
     '<section class="lb-sec">'+lbHead("À LA UNE")+'<div class="lbg-feat">'+feat.map(g=>'<a class="lbg-f" href="#'+g[0]+'"><span class="lbg-p" style="'+gameStyle(g[0])+'"'+(GAME_IMG[g[0]]?' data-img="1"':'')+'>'+gImg(g[0])+'</span><span class="lbg-t"><small>'+g[2]+'</small><b>'+g[1]+'</b><span>'+g[3]+'</span></span></a>').join("")+'</div></section>'+
     '<section class="lb-sec">'+lbHead("PARTIES À VOLONTÉ")+'<nav class="lbg-fam" aria-label="Familles de jeux">'+[["tous","Tous les jeux"]].concat(fams).map(f=>'<button data-act="jfam" data-f="'+f[0]+'"'+(f[0]===cur?' aria-pressed="true"':' aria-pressed="false"')+'>'+f[1]+'</button>').join("")+'</nav>'+
-      famHTML+'<p class="note">Affiches de Six degrés, Box-office, Qui a dit ? et L’Affiche floue : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB ↗</a></p></section>';
+      famHTML+'<p class="note">Affiches de Six degrés, Box-office, Qui a dit ? et L’Affiche floue : <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a></p></section>';
 }
 
 /* ---------- Devine le film ---------- */
@@ -433,7 +433,7 @@ function drawFrise(){
   else{
     foot='<p class="fb '+(g.correct===N?"ok":"ko")+'">'+g.correct+' / '+N+' bien placés · '+g.pts+' pts'+(g.correct===N?" · frise parfaite !":"")+'</p>'+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+
       (g.correct<N?'<p class="muted">Le bon ordre : '+sorted.map(f=>esc(f.t)+' ('+(g.key==="d"?dur(f):f.a)+')').join(" → ")+'</p><ul class="clean finfo-list">'+g.items.filter((f,i)=>sorted[i]!==f).map(f=>'<li>'+filmInfo(f)+'</li>').join("")+'</ul>':'')+
-      '<div class="fmore"><span>Aller plus loin</span>'+sorted.map(f=>{const k=findFilmByTitle(f.t,f.a);return k?'<a class="mini" href="#film-'+k.id+'">'+esc(f.t)+'</a>':'<a class="mini" href="https://fr.wikipedia.org/w/index.php?search='+encodeURIComponent(plain(f.t)+" "+f.a+" film")+'" target="_blank" rel="noopener">'+esc(f.t)+' ↗</a>';}).join("")+'</div><div class="row"><button class="btn primary" data-act="fr-new">Nouvelle frise</button></div>';
+      '<div class="fmore"><span>Aller plus loin</span>'+sorted.map(f=>{const k=findFilmByTitle(f.t,f.a);return k?'<a class="mini" href="#film-'+k.id+'">'+esc(f.t)+'</a>':'<a class="mini" href="https://fr.wikipedia.org/w/index.php?search='+encodeURIComponent(plain(f.t)+" "+f.a+" film")+'" target="_blank" rel="noopener">'+esc(f.t)+'</a>';}).join("")+'</div><div class="row"><button class="btn primary" data-act="fr-new">Nouvelle frise</button></div>';
   }
   box.innerHTML='<section class="card"><div class="fr-axis"><span>'+(g.key==="d"?"Plus court":"Plus ancien")+'</span><span>'+(g.key==="d"?"Plus long":"Plus récent")+'</span></div><ol class="frise">'+rows+'</ol>'+foot+'</section>';
 }

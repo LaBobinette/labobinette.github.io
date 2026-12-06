@@ -486,7 +486,7 @@ function rkOpenHTML(){
     (x.ia?'<p class="note">Trouvé par la recherche étendue de Claude : '+(rkImg(x)?'confirmé sur TMDB.':'l’affiche est demandée à TMDB, qui confirmera le film.')+'</p>':'')+'</div></div></div>'+
     '<label class="rk-cml" for="rk-cm">Ton mot sur ce film (facultatif)</label><textarea id="rk-cm" maxlength="300" rows="2" placeholder="Pourquoi il est à cette place…">'+esc(x.c||"")+'</textarea>'+
     '<div class="row rk-op-b"><button class="btn primary" data-act="rk-cm-ok" data-k="'+esc(x.k)+'">Enregistrer</button><button class="btn" data-act="rk-ed" data-i="'+i+'">Modifier la note</button><button class="btn" data-act="rk-fine-one" data-i="'+i+'">Affiner avec les voisins</button>'+(RK.items.length>1?'<button class="btn" data-act="rk-reins" data-i="'+i+'">Replacer par duels</button>':'')+
-    (href?'<a class="btn ghost" href="'+esc(href)+'"'+(/^https/.test(href)?' target="_blank" rel="noopener"':'')+'>'+(/^https/.test(href)?'Sur TMDB ↗':'La fiche du film')+'</a>':'')+
+    (href?'<a class="btn ghost" href="'+esc(href)+'"'+(/^https/.test(href)?' target="_blank" rel="noopener"':'')+'>'+(/^https/.test(href)?'Sur TMDB':'La fiche du film')+'</a>':'')+
     (J.length?'':'<button class="btn ghost" data-act="watch" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">+ À voir</button>')+
     '<button class="btn '+(RKG.del===x.k?'danger':'ghost')+'" data-act="rk-del" data-k="'+esc(x.k)+'">'+(RKG.del===x.k?'Confirmer le retrait':'Retirer')+'</button><button class="btn ghost" data-act="rk-close">Fermer</button></div>';
 }

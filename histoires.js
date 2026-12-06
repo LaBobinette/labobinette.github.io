@@ -9,7 +9,16 @@ function words(s){return plain(s).split(/\s+/).length;}
 function slideMs(s,i){return i===0?3800:Math.min(12000,Math.max(5000,words(s.slides[i-1])*330));}
 function storySecs(s){let t=0;for(let i=0;i<=s.slides.length;i++)t+=slideMs(s,i);return Math.round(t/5000)*5;}
 function ytUrl(s){return "https://www.youtube.com/results?search_query="+encodeURIComponent(s.q);}
-function storyOfDay(){return COURTS.length?COURTS[(dayNum()*7+3)%COURTS.length]:null;}
+/* v115 : l'histoire du jour est choisie parmi celles pas encore vues et gardée pour la journée (S.storyDay = {d, id, lu}) ;
+   la tâche « L'histoire du jour » n'est cochée que si elle a été ouverte AUJOURD'HUI (avant : cochée dès qu'elle avait été vue un jour). */
+function storyOfDay(){
+  if(!COURTS.length)return null;
+  const t=todayStr(),sd=S.storyDay;
+  if(sd&&sd.d===t){const c=COURTS.find(x=>x.id===sd.id);if(c)return c;}
+  const un=COURTS.filter(s=>!S.courts[s.id]),L=un.length?un:COURTS,c=L[(dayNum()*7+3)%L.length];
+  S.storyDay={d:t,id:c.id};return c;
+}
+function storyDayRead(){const sd=S.storyDay;return !!(sd&&sd.d===todayStr()&&sd.lu===sd.d);}
 function filteredCourts(){
   if(courtsFilter==="tous")return COURTS;
   if(courtsFilter==="nonvues")return COURTS.filter(s=>!S.courts[s.id]);
@@ -52,7 +61,7 @@ function openPlayer(id){
     '<button class="tap tprev" data-p="prev" aria-label="Écran précédent"></button><button class="tap tnext" data-p="next" aria-label="Écran suivant"></button>'+
     '<div class="s-bar"><button class="s-btn" data-p="pause">Pause</button>'+
     '<button class="s-btn" data-p="voice"'+(TTS?'':' hidden')+'>Écouter</button>'+
-    '<a class="s-btn" href="'+ytUrl(s)+'" target="_blank" rel="noopener">Vidéos ↗</a></div></div>';
+    '<a class="s-btn" href="'+ytUrl(s)+'" target="_blank" rel="noopener">Vidéos</a></div></div>';
   document.body.appendChild(el);
   P.el=el;document.body.style.overflow="hidden";
   el.addEventListener("click",onPlayerClick);
@@ -87,7 +96,7 @@ function drawSlide(){
       (gained?'<p><span class="s-btn on" style="display:inline-block">+2 XP</span></p>':'')+
       '<div class="end-a">'+(nx?'<button class="s-btn main" data-p="nextstory" data-id="'+nx.id+'">Histoire suivante</button>':'')+
       '<button class="s-btn" data-p="replay">Revoir</button>'+
-      '<a class="s-btn" href="'+ytUrl(s)+'" target="_blank" rel="noopener">Chercher des vidéos sur YouTube ↗</a></div>';
+      '<a class="s-btn" href="'+ytUrl(s)+'" target="_blank" rel="noopener">Chercher des vidéos sur YouTube</a></div>';
   }
   P.el.querySelector('[data-p="pause"]').hidden=end;
   updateBar();
@@ -101,6 +110,7 @@ function updateBar(){
   vb.classList.toggle("on",P.voice);
 }
 function markStorySeen(s){
+  const sd=S.storyDay;if(sd&&sd.id===s.id&&sd.d===todayStr()&&sd.lu!==sd.d){sd.lu=sd.d;if(S.courts[s.id]){save();checkDayBonus();}}
   if(S.courts[s.id])return false;
   S.courts[s.id]=true;gain(2);
   if(typeof checkStamps==="function")checkStamps();

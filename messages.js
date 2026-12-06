@@ -190,7 +190,7 @@ ACTS["sh-send"]=async el=>{
   if(it.fid)body.fid=it.fid;
   if(it.img)body.img=it.img;
   const ok=await msgSend(s.to,body);
-  if(ok){const to=s.to;shareClose();toast("Envoyé à "+msgName(to)+" ✉");}else el.disabled=false;
+  if(ok){const to=s.to;shareClose();toast("Envoyé à "+msgName(to));}else el.disabled=false;
 };
 ACTS["msg-new"]=()=>shareOpen({k:"choix"});
 ACTS["msg-film"]=el=>shareOpen({k:"choix",to:el.dataset.to});

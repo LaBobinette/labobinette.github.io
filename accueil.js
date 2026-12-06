@@ -98,7 +98,7 @@ function viewHome(){
   mid.push(soir?hmMid("#film-"+soir[0].id,"Ce soir sur tes plateformes",esc(soir[0].t),esc(soir[0].r)+" · "+esc(soir[1][0].l.replace(" (location)","")),bd(soir[0]))
     :hmMid("#filmdusoir","Film du soir","Que regarder ce soir ?","Ton humeur, ta durée, tes plateformes",bd(bdAt(7))));
   mid.push(wk&&(wk.films||[]).length?hmMid("#sorties","Au cinéma cette semaine",wk.films.length+" sortie"+(wk.films.length>1?"s":""),wk.films.slice(0,3).map(f=>esc(f.t)).join(" · "),"")
-    :hmMid("#cinemas","Séances","Les programmes de tes cinémas","Lille et Aix, relevés chaque mercredi",""));
+    :hmMid("#cinemas","Séances","Les programmes de tes cinémas","Lille et Aix, relevés chaque matin",""));
   // petites cartes
   const img=e=>{if(!e)return "";if(e.fid){const u=posterImg(e.fid);if(u)return u;}const f=e.fid?null:findFilmByTitle(e.t,e.a);if(f){const u=posterImg(f.id);if(u)return u;}try{return typeof affP==="function"?affP(jslug(e.t,e.a))||"":"";}catch(_){return "";}};
   const legP=seedShuffle(FILMS.filter(f=>f.leg&&TMDB[f.id]&&TMDB[f.id].p),weekNum()*131).map(f=>TMDB[f.id].p);
@@ -115,7 +115,7 @@ function viewHome(){
   app().innerHTML=
     '<section class="lb-hello"><h1>'+(first?"Bon retour, <span>"+esc(first)+"</span>.":"Bon retour dans la salle.")+'</h1>'+
       '<p class="lede">'+(J.entries.length?nM+" film"+(nM>1?"s":"")+" ce mois-ci, "+nY+" cette année. ":"")+'Voici ce qui t’attend cette semaine.</p>'+
-      (()=>{const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";return '<p class="note lbx-home">Letterboxd : '+(p?'<a href="https://letterboxd.com/'+encodeURIComponent(p)+'/" target="_blank" rel="noopener"><b>@'+esc(p)+'</b> ↗</a> · <a href="#journal-lb">Gérer</a>':'<a href="#journal-lb">relier ton compte</a>')+'</p>';})()+
+      (()=>{const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";return '<p class="note lbx-home">Letterboxd : '+(p?'<a href="https://letterboxd.com/'+encodeURIComponent(p)+'/" target="_blank" rel="noopener"><b>@'+esc(p)+'</b></a> · <a href="#journal-lb">Gérer</a>':'<a href="#journal-lb">relier ton compte</a>')+'</p>';})()+
       '<div class="row"><button class="btn primary" data-act="lb-log">+ Noter un film</button><a class="btn ghost" href="#journal">Ton journal</a><a class="btn ghost" href="#filmdusoir">Film du soir</a></div></section>'+
     (hmPhone()?'<details class="lb-fold" id="lb-fold"'+(hmFoldOpen()?" open":"")+'><summary>Parcourir / chercher un film</summary>'+browse+'</details>':browse)+
     '<section class="lb-sec hm-une">'+lbHead("À la une","#films","Plus",' data-act="films-go" data-vu="nonvus"')+lbRow("sel",sel,true)+'<p class="note">Douze films renouvelés chaque lundi, ceux que tu n’as pas vus d’abord.</p></section>'+

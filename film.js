@@ -196,7 +196,7 @@ const IMGS={};let ASSETS=null,imgConfirm=null;
 function userImg(fid){const d=IMGS[fid];return d&&d.asset?blobUrl(d.asset):null;}
 function imgFor(fid){const u=userImg(fid);if(u)return {file:u,own:true};const p=photoFor(fid);if(p)return {file:p.file,src:p.src};const t=TMDB[fid];return t&&t.b?{file:t.b,tmdb:t.id}:null;}
 function posterImg(fid){const u=userImg(fid);if(u)return u;const t=TMDB[fid];if(t&&t.p)return t.p;const p=photoFor(fid);return p?p.file:null;}
-function tmdbNote(id){return '<p class="note">Images : <a href="https://www.themoviedb.org/movie/'+id+'" target="_blank" rel="noopener">TMDB ↗</a></p>';}
+function tmdbNote(id){return '<p class="note">Images : <a href="https://www.themoviedb.org/movie/'+id+'" target="_blank" rel="noopener">TMDB</a></p>';}
 DBREADY.push(db=>{
   try{db.collection("images").onSnapshot(snap=>{
     Object.keys(IMGS).forEach(k=>delete IMGS[k]);
@@ -256,7 +256,7 @@ CHANGES.push(e=>{const inp=e.target.closest("#img-file");if(inp&&inp.files[0])up
 
 /* ---------- affiche générée ---------- */
 function poster(f,big){
-  const im=posterImg(f.id),art=ART[f.id],real=!!(TMDB[f.id]&&TMDB[f.id].p&&!userImg(f.id));
+  const im=posterImg(f.id),art=ART[f.id],real=!!(TMDB[f.id]&&TMDB[f.id].p&&!userImg(f.id))||!!(typeof apxImg==="function"&&apxImg(f.id,342));/* v115 */
   return '<a class="poster'+(big?" big":"")+(real?" real":"")+'" href="#film-'+f.id+'" style="'+grad(f.p)+'" aria-label="'+esc(f.t)+'">'+
     (im?'<img'+(big?'':' loading="lazy"')+' decoding="async" src="'+im+'" alt="">':'<span class="po-motif">'+(art?esc(ART_LABEL[art]):"")+'</span>')+
     '<span class="po-t">'+esc(f.t)+'</span><span class="po-y">'+f.a+'</span></a>';
@@ -280,9 +280,9 @@ function viewFilm(id){
     '<div class="fh-in">'+poster(f,true)+'<div class="fh-txt"><span class="chip">'+esc(paysNom(f.p))+' · '+esc(f.g)+'</span><h1>'+esc(f.t)+'</h1>'+(f.vo&&f.vo!==f.t?'<p class="fh-vo">'+esc(f.vo)+'</p>':'')+
     '<p class="mono">'+f.a+' · '+(cin?'<a href="#cineaste-'+cin.id+'">'+esc(f.r)+'</a>':esc(f.r))+' · '+Math.floor(f.d/60)+' h '+pad(f.d%60)+'</p>'+
     (mine.length?'<p class="fh-mine">'+stars(avg)+' · vu '+mine.length+' fois'+(mine.some(e=>e.like)?' · <span class="heart">♥</span>':'')+'</p>':'')+
-    '<div class="row"><button class="btn primary" data-act="film-log" data-id="'+f.id+'">'+(mine.length?"Noter à nouveau":"J’ai vu ce film")+'</button>'+watchBtn(f.t,f.a)+(DB?'<button class="mini light" data-act="film-share" data-id="'+f.id+'">✉ Envoyer à un ami</button>':'')+
+    '<div class="row"><button class="btn primary" data-act="film-log" data-id="'+f.id+'">'+(mine.length?"Noter à nouveau":"J’ai vu ce film")+'</button>'+watchBtn(f.t,f.a)+(DB?'<button class="mini light" data-act="film-share" data-id="'+f.id+'">Envoyer à un ami</button>':'')+(typeof apxBtn==="function"?apxBtn(f.id,{tm:TMDB[f.id]&&TMDB[f.id].id,t:f.t,a:f.a,has:!!posterImg(f.id)}):'')+/* v115 : Changer l’affiche */
     (ART[f.id]?'<button class="mini light" data-act="film-fx" data-id="'+f.id+'">Revoir l’animation · '+esc(ART_LABEL[art])+'</button>':'')+'</div></div></div></section>'+
-    (ph&&ph.src?'<p class="note">Image : domaine public, <a href="'+ph.src+'" target="_blank" rel="noopener">Wikimedia Commons ↗</a></p>':TMDB[f.id]&&!userImg(f.id)?tmdbNote(TMDB[f.id].id):'')+
+    (ph&&ph.src?'<p class="note">Image : domaine public, <a href="'+ph.src+'" target="_blank" rel="noopener">Wikimedia Commons</a></p>':TMDB[f.id]&&!userImg(f.id)?tmdbNote(TMDB[f.id].id):'')+
     (ASSETS&&DB&&CANEDIT?'<section class="card imgcard"><div class="row" style="justify-content:space-between"><div><p class="eyebrow">Image du film</p><p class="muted" style="font-size:.92rem">'+(userImg(f.id)?"Tu as ajouté une image à ce film.":"Ajoute une image de ton choix : elle servira de fond, d’affiche et d’indice dans le photogramme.")+'</p></div>'+
       '<div class="row"><button class="btn" data-act="img-pick">'+(userImg(f.id)?"Changer l’image":"Ajouter une image")+'</button>'+(userImg(f.id)?'<button class="btn '+(imgConfirm===f.id?"danger":"ghost")+'" data-act="img-del" data-id="'+f.id+'">'+(imgConfirm===f.id?"Confirmer le retrait":"Retirer")+'</button>':'')+'</div></div>'+
       '<input id="img-file" data-id="'+f.id+'" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr" tabindex="-1"><p class="note" id="img-msg">Tu es responsable des droits des images que tu ajoutes. Elles sont visibles par les personnes qui ont accès à ton site.</p></section>':'')+
@@ -414,7 +414,7 @@ function drawPhoto(){
     (!g.over?'<div class="opts ph-opts">'+g.opts.map((o,i)=>'<button class="opt" data-act="ph-ans" data-i="'+i+'"><span class="k">'+"ABCDEF"[i]+'</span><span>'+esc(o)+'</span></button>').join("")+'</div>'+
       '<div class="row ph-act"><button class="btn ghost" data-act="ph-more"'+(g.lvl>=PH_MAX?" disabled":"")+'>'+(g.lvl>=PH_MAX?"Zoom minimum atteint":"Dézoomer · "+PH_PTS[g.lvl+1]+" pts, "+PH_XP[g.lvl+1]+" XP")+'</button><span class="note">Une seule réponse possible.</span></div>'
     :'<div class="reveal '+(g.won?"ok":"ko")+'"><p class="eyebrow">'+(g.won?"Bravo ! +"+g.pts+" pts":(g.pickI!=null?"Raté : ce n’était pas « "+esc(g.opts[g.pickI])+" ». C’était…":"C’était…"))+'</p><h2>'+esc(g.p.t)+'</h2><p class="mono">'+g.p.a+' · '+esc(g.p.r)+'</p>'+(g.xp?'<span class="pill gold">+'+g.xp+' XP</span>':'')+
-      (g.p.src?'<p class="note">Image : domaine public, <a href="'+g.p.src+'" target="_blank" rel="noopener">Wikimedia Commons ↗</a></p>':g.p.tmdb?tmdbNote(g.p.tmdb):'<p class="note">Image ajoutée par toi.</p>')+'<div class="row"><button class="btn primary" data-act="ph-next">Image suivante</button>'+(DB?'<button class="btn ghost" data-act="ph-share">✉ Envoyer à un ami</button>':'')+(g.p.fid?'<a class="btn ghost" href="#film-'+g.p.fid+'">Fiche du film</a>':g.p.jslug?'<a class="btn ghost" href="#jfilm-'+g.p.jslug+'">Fiche du film</a>':'')+'</div>'+filmMore(g.p.t,g.p.a,!!(g.p.fid||g.p.jslug))+'</div>')+'</section>';
+      (g.p.src?'<p class="note">Image : domaine public, <a href="'+g.p.src+'" target="_blank" rel="noopener">Wikimedia Commons</a></p>':g.p.tmdb?tmdbNote(g.p.tmdb):'<p class="note">Image ajoutée par toi.</p>')+'<div class="row"><button class="btn primary" data-act="ph-next">Image suivante</button>'+(DB?'<button class="btn ghost" data-act="ph-share">Envoyer à un ami</button>':'')+(g.p.fid?'<a class="btn ghost" href="#film-'+g.p.fid+'">Fiche du film</a>':g.p.jslug?'<a class="btn ghost" href="#jfilm-'+g.p.jslug+'">Fiche du film</a>':'')+'</div>'+filmMore(g.p.t,g.p.a,!!(g.p.fid||g.p.jslug))+'</div>')+'</section>';
 }
 ACTS["ph-ans"]=el=>{
   const g=G.ph;if(g.over)return;const i=+el.dataset.i;
@@ -464,12 +464,12 @@ function viewJFilm(slug){
     '<section class="filmhero" style="'+grad(hashKey(slug))+'">'+(u?'<img decoding="async" fetchpriority="high" class="fh-img" src="'+u+'" alt="">':'')+'<canvas class="fh-fx" aria-hidden="true"></canvas><div class="fh-shade"></div>'+
     '<div class="fh-in">'+jPoster(x,true)+'<div class="fh-txt"><span class="chip">Dans ton journal</span><h1>'+esc(x.t)+'</h1>'+(x.a?'<p class="mono">'+x.a+'</p>':'')+
     '<p class="fh-mine">'+stars(avg)+' · vu '+es.length+' fois'+(es.some(e=>e.like)?' · <span class="heart">♥</span>':'')+(es.some(e=>e.salle)?' · en salle':'')+'</p>'+
-    '<div class="row"><button class="btn primary" data-act="jfilm-log" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">Noter à nouveau</button>'+watchBtn(x.t,x.a)+(DB?'<button class="mini light" data-act="jfilm-share" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">✉ Envoyer à un ami</button>':'')+
+    '<div class="row"><button class="btn primary" data-act="jfilm-log" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">Noter à nouveau</button>'+watchBtn(x.t,x.a)+(DB?'<button class="mini light" data-act="jfilm-share" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">Envoyer à un ami</button>':'')+(typeof apxBtn==="function"?apxBtn(slug,{t:x.t,a:x.a,has:!!u||!!(typeof affP==="function"&&affP(slug))}):'')+/* v115 : Changer l’affiche */
     (artFor(null,x.t)?'<button class="mini light" data-act="jfilm-fx" data-t="'+esc(x.t)+'">Revoir l’animation · '+esc(ART_LABEL[art])+'</button>':'')+'</div></div></div></section>'+
     imgCardHTML(key,!!u)+
     '<section class="card"><p class="eyebrow">Ton journal</p><ul class="clean">'+es.map(e=>'<li>'+(e.date?frDate(e.date):"Date inconnue")+' · '+stars(e.r)+(e.like?' <span class="heart">♥</span>':'')+(e.rw?' <span class="mono muted">revu</span>':'')+(e.c?'<br><span class="muted">'+esc(e.c)+'</span>':'')+'</li>').join("")+'</ul></section>'+
     '<section class="card"><p class="eyebrow">En savoir plus</p><p class="muted">Ce film n’est pas encore dans la base du site. Le projectionniste peut te raconter son histoire et ses anecdotes.</p><div class="row"><a class="btn" href="#projectionniste" data-act="jfilm-ask" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">Demander au projectionniste</a>'+
-    '<a class="mini" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(x.t)+'" target="_blank" rel="noopener">Où le voir ↗</a></div></section>'+
+    '<a class="mini" href="https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(x.t)+'" target="_blank" rel="noopener">Où le voir</a></div></section>'+
     (typeof dispoCard==="function"?dispoCard(dispoSlug(slug),x.t):'')+
     '<div class="row"><a class="back" href="#films">← Tous les films</a></div>';
   STOPPERS.push(startFx(app().querySelector(".fh-fx"),art,{dens:u?.5:.8}));

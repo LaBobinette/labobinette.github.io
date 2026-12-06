@@ -143,12 +143,14 @@ const BACKEND=(function(){
       try{localStorage.setItem(EM_KEY,email);}catch(e){}
       return true;
     },
+    /* v115 : code à 6 chiffres reçu par e-mail : le relais Cloudflare vérifie le code et renvoie un jeton Firebase (reste dans l'appli, sans fenêtre ni redirection) */
+    signInWithToken:async tok=>{if(MODE!=="firebase")return false;const a=await firebaseInit();await a.auth.signInWithCustomToken(tok);try{sessionStorage.setItem("bobine-just-in","code");}catch(e){}location.reload();return true;},
     signOut:async()=>{if(MODE!=="firebase")return;const a=await firebaseInit();await a.auth.signOut();location.reload();},
     /* v114 : compte connecté (affiché seulement à son propriétaire, jamais écrit dans le profil public) */
     account:()=>{if(MODE!=="firebase"||!fbApp||!fbApp.auth.currentUser)return null;const u=fbApp.auth.currentUser,pr=(u.providerData||[]).map(x=>x&&x.providerId).filter(Boolean);
       return {email:u.email||"",name:u.displayName||"",google:pr.includes("google.com"),lien:pr.includes("password")||pr.includes("emailLink")||(!pr.includes("google.com")&&!!u.email)};},
     authError:()=>{const e=AUTH_ERR;AUTH_ERR=null;return e;},
-    justIn:()=>{const j=JUST_IN;JUST_IN="";return j;},
+    justIn:()=>{let j=JUST_IN;JUST_IN="";try{if(!j)j=sessionStorage.getItem("bobine-just-in")||"";sessionStorage.removeItem("bobine-just-in");}catch(e){}return j;},
     // champs publics ajoutés au profil en mode Firebase (sur claude.ai, le nom vient de USER.profiles)
     profileExtra:()=>{if(MODE!=="firebase"||!fbApp||!fbApp.auth.currentUser)return {};const u=fbApp.auth.currentUser;return {nom:(u.displayName||"").slice(0,60)};},
     local:LOCALDB,

@@ -201,7 +201,7 @@ function bibSceneHTML(x,mode){
   if(x.fid)link='<a class="btn ghost" href="#film-'+esc(x.fid)+'">Fiche du film</a>';
   else if(coeur&&typeof jslug==="function")link='<a class="btn ghost" href="#jfilm-'+esc(jslug(x.t,x.a))+'">Fiche du film</a>';
   else if(x.tm&&typeof viewTm==="function")link='<a class="btn ghost" href="#tm-'+(+x.tm)+'">Fiche du film</a>';
-  else if(x.tm)link='<a class="btn ghost" href="https://www.themoviedb.org/movie/'+(+x.tm)+'" target="_blank" rel="noopener">Fiche TMDB ↗</a>';
+  else if(x.tm)link='<a class="btn ghost" href="https://www.themoviedb.org/movie/'+(+x.tm)+'" target="_blank" rel="noopener">Fiche TMDB</a>';
   const state=coeur?'<p class="bib-state">Vu · coup de cœur ♥</p>':(js.known?'<p class="bib-state">'+(js.seen?'Vu ✓':js.watch?'Pas encore vu · dans ta liste À voir':'Pas encore vu')+'</p>':'');
   const watchBtn=(!coeur&&js.known&&!js.seen&&!js.watch)?'<button type="button" class="btn ghost" data-act="bib-watch" data-t="'+esc(x.t)+'" data-a="'+(x.a||"")+'">À voir</button>':'';
   const disc=coeur?'':(fmt==="vhs"?'<span class="bib-tape" aria-hidden="true"><i></i><i></i></span>':bibDiscHTML(x,false)+(fmt==="4k+bd"?bibDiscHTML(x,true):''));
@@ -490,7 +490,7 @@ function viewBibForm(id){
       (f.cv.k==="tm"?'<button type="button" class="bib-ed" data-act="bib-cv-set" data-k="tm" aria-pressed="true"><span class="bib-cell">'+bibCover(Object.assign(bibFx(f),{cv:f.cv}),{small:true})+'</span><span class="bib-ed-l">Affiche choisie</span></button>':'')+
       cvs.map(c=>{const ph=c[0]==="photo"&&!hasPh;return '<button type="button" class="bib-ed" data-act="bib-cv-set" data-k="'+c[0]+'" aria-pressed="'+(f.cv.k===c[0])+'"><span class="bib-cell">'+(ph?'<span class="bib-ph-add">＋<br>Photo</span>':bibCover(Object.assign(bibFx(f),{cv:{k:c[0]}}),{small:true}))+'</span><span class="bib-ed-l">'+esc(c[1])+'</span></button>';}).join("")+'</div>'+
       '<div class="row"><button type="button" class="mini" data-act="bib-photo">'+(hasPh?"Changer la photo":"Photographier ou importer ma jaquette")+'</button>'+
-      '<a class="mini" href="https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=FR&quicksearch_keyword='+encodeURIComponent(f.pick.t)+'&section=bluraymovies" target="_blank" rel="noopener">Voir les éditions sur Blu-ray.com ↗</a></div>'+
+      '<a class="mini" href="https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=FR&quicksearch_keyword='+encodeURIComponent(f.pick.t)+'&section=bluraymovies" target="_blank" rel="noopener">Voir les éditions sur Blu-ray.com</a></div>'+
       '<div id="bibf-gal" class="bib-gal" data-tm="'+tmId+'" hidden></div>'+
       '<input type="file" id="bibf-file" accept="image/*" hidden><p class="note">La photo reste sur cet appareil.</p>'+(f.msg?'<p class="note" role="alert">'+esc(f.msg)+'</p>':'')+'</section>';
     h+='<section class="card"><p class="eyebrow">4 · La fiche</p><div class="formgrid bib-fiche">'+

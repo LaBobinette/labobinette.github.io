@@ -108,7 +108,11 @@ function viewTechnique(id){
 }
 
 /* ---------- cycles ---------- */
-function cycleProgress(c){return (S.cycles[c.id]||[]).length;}
+/* v115 : un film du cycle compte comme vu s'il est coché OU déjà dans le journal (même règle que la carte « Cycle du mois ») */
+function cyFilm(f){return typeof findFilmByTitle==="function"?findFilmByTitle(f.t,f.a):null;}
+function cyVu(c,i,fi){if((S.cycles[c.id]||[]).includes(i))return true;return !!(fi&&typeof JOURNAL!=="undefined"&&JOURNAL.entries&&JOURNAL.entries.some(e=>e.fid===fi.id));}
+function cycleProgress(c){return c.films.filter((f,i)=>cyVu(c,i,cyFilm(f))).length;}
+function cyCheckDone(c){if(cycleProgress(c)===c.films.length&&!S.cyclesDone[c.id]){S.cyclesDone[c.id]=true;gain(40);toast("Cycle terminé : +40 XP");save();}}
 function viewCycles(){
   setTab("apprendre");
   const cards=CYCLES.map(c=>{const n=cycleProgress(c),tot=c.films.length;return '<a class="tcard" href="#cycle-'+c.id+'"><span class="t-t">'+esc(c.titre)+'</span><span class="t-d">'+fmt(c.accroche)+'</span><span class="bar"><i style="width:'+Math.round(n/tot*100)+'%"></i></span><span class="mono muted">'+n+' / '+tot+' vus'+(S.cyclesDone[c.id]?" · terminé":"")+'</span></a>';}).join("");
@@ -118,10 +122,15 @@ function viewCycle(id){
   setTab("apprendre");
   const c=CYCLES.find(x=>x.id===id);
   if(!c){location.hash="cycles";return;}
-  const seen=S.cycles[c.id]||[];
-  const rows=c.films.map((f,i)=>'<li class="cy-it'+(seen.includes(i)?" ok":"")+'"><label class="seen"><input type="checkbox" data-cycle="'+c.id+'" data-i="'+i+'"'+(seen.includes(i)?" checked":"")+'><span class="sr">Vu</span></label><div><b><em>'+esc(f.t)+'</em></b> <span class="muted">('+f.a+') · '+esc(f.r)+'</span><br><span>'+fmt(f.pourquoi)+'</span></div>'+watchBtn(f.t,f.a)+'</li>').join("");
+  cyCheckDone(c);
+  /* v115 : affiche + lien vers la fiche quand le film est au catalogue ; « Noter » pour l'ajouter au journal (il se coche tout seul) */
+  const rows=c.films.map((f,i)=>{const fi=cyFilm(f),vu=cyVu(c,i,fi);
+    return '<li class="cy-it'+(vu?" ok":"")+(fi?" cy-has":"")+'"><label class="seen"><input type="checkbox" data-cycle="'+c.id+'" data-i="'+i+'"'+(vu?" checked":"")+'><span class="sr">Vu</span></label>'+(fi?'<span class="cy-po">'+poster(fi)+'</span>':'')+
+    '<div><b><em>'+(fi?'<a href="#film-'+fi.id+'">'+esc(f.t)+'</a>':esc(f.t))+'</em></b> <span class="muted">('+f.a+') · '+esc(f.r)+'</span><br><span>'+fmt(f.pourquoi)+'</span>'+
+    (fi&&!vu?'<div class="row cy-act"><button class="mini light" data-act="film-log" data-id="'+fi.id+'">Noter</button></div>':'')+'</div>'+watchBtn(f.t,f.a)+'</li>';}).join("");
   app().innerHTML=back("#cycles","Cycles")+pageHead("Cycle"+(c.p?" · "+esc(paysNom(c.p)):""),esc(c.titre),fmt(c.accroche))+
-    '<p class="mono">'+seen.length+' / '+c.films.length+' vus'+(S.cyclesDone[c.id]?' · cycle terminé, 40 XP encaissés':' · 40 XP à la clé')+'</p>'+
+    '<p class="mono">'+cycleProgress(c)+' / '+c.films.length+' vus'+(S.cyclesDone[c.id]?' · cycle terminé, 40 XP encaissés':' · 40 XP à la clé')+'</p>'+
+    '<p class="note">Coche un film quand tu l’as vu, ou note-le : les films déjà dans ton journal se cochent tout seuls. Tous vus = cycle terminé.</p>'+
     '<ol class="cycle">'+rows+'</ol>';
 }
 CHANGES.push(e=>{
@@ -131,8 +140,7 @@ CHANGES.push(e=>{
   if(cb.checked&&!arr.includes(i))arr.push(i);
   if(!cb.checked)arr=arr.filter(x=>x!==i);
   S.cycles[id]=arr;
-  if(arr.length===c.films.length&&!S.cyclesDone[id]){S.cyclesDone[id]=true;gain(40);toast("Cycle terminé : +40 XP");}
-  save();viewCycle(id);
+  save();viewCycle(id); /* v115 : la fin du cycle est vérifiée dans viewCycle (cyCheckDone) */
 });
 
 /* ---------- passeport et carte ---------- */

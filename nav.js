@@ -111,7 +111,7 @@ function mnavHTML(){
       '<button class="mnav-x" data-act="mnav-close" aria-label="Fermer le menu">'+NAVI.close+'</button></div>'+
     '<label class="mnav-s">'+NAVI.search+'<input id="mnav-q" type="search" placeholder="Chercher un film, un cinéaste…" autocomplete="off" aria-label="Chercher"></label><div id="mnav-res" class="hs-res in"></div>'+
     '<p class="mnav-g">Rubriques</p><nav class="mnav-main" aria-label="Rubriques">'+NAV_MAIN.map(link).join("")+'</nav>'+
-    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(link).join("")+(typeof lbxUrl==="function"&&lbxUrl()?'<a href="'+lbxUrl()+'" target="_blank" rel="noopener"><span>Mon Letterboxd</span><span class="mnav-ext" aria-hidden="true">↗</span></a>':'')+'</nav>'+
+    '<p class="mnav-g">Mon espace</p><nav class="mnav-acc" aria-label="Mon espace">'+acc.map(link).join("")+(typeof lbxUrl==="function"&&lbxUrl()?'<a class="mnav-lbx" href="'+lbxUrl()+'" target="_blank" rel="noopener" aria-label="Mon Letterboxd (nouvel onglet)"><span>Mon Letterboxd</span>'+LBX_EXT+'</a>':'')+'</nav>'+
     '<p class="mnav-g">Affichage</p><div class="mnav-th" role="group" aria-label="Thème">'+
       '<button type="button" data-act="theme-set" data-v="dark" aria-pressed="'+(dk?"true":"false")+'">Sombre</button>'+
       '<button type="button" data-act="theme-set" data-v="light" aria-pressed="'+(dk?"false":"true")+'">Clair</button></div>';

@@ -195,12 +195,12 @@ async function homeFriends(){
     let ps={};try{if(USER)ps=await USER.profiles(docs.map(x=>x.id))||{};}catch(e){}
     const items=[];docs.forEach(x=>x.p.rec.slice(0,6).forEach(r=>{if(Array.isArray(r)&&r[0])items.push({id:x.id,p:x.p,r});}));
     items.sort((a,b)=>String(b.r[4]||"").localeCompare(String(a.r[4]||"")));
-    const cells=items.slice(0,14).map(it=>{const q=ps[it.id]||{},nm=q.name||"Un ami";
+    const cells=items.slice(0,14).map(it=>{const q=ps[it.id]||{},nm=(typeof surn==="function"&&surn(it.id))||q.name||"Un ami";
       return '<div class="lb-cell fr-cell">'+recPoster(it.r)+'<a class="fr-av" href="#profil-'+esc(it.id)+'" title="'+esc(nm)+'">'+avHTML(it.p.av,q.avatarUrl,"",nm)+'</a>'+
         '<div class="lb-st small"><span class="fr-n">'+esc(String(nm).split(/\s+/)[0])+'</span>'+(it.r[2]?stars(it.r[2]):'')+(it.r[3]?'<span class="s-heart on">'+IC.heart+'</span>':'')+'</div></div>';});
     if(cells.length)hmPut("amis",cells); /* v116 : rangée « Nouveautés de tes amis » */
     const box=document.getElementById("home-amis");if(!box||!cells.length)return;
-    const who=[...new Set(items.slice(0,14).map(it=>(ps[it.id]||{}).name||"Un ami"))].map(n=>String(n).split(/\s+/)[0]);
+    const who=[...new Set(items.slice(0,14).map(it=>(typeof surn==="function"&&surn(it.id))||(ps[it.id]||{}).name||"Un ami"))].map(n=>String(n).split(/\s+/)[0]);
     box.outerHTML=hmSmall("#classement","Amis","Nouveautés de tes amis",esc(who.slice(0,3).join(", "))+(who.length>3?" et "+(who.length-3)+" autre"+(who.length>4?"s":""):""),items.slice(0,3).map(it=>{const r=it.r;const f=findFilmByTitle(r[0],r[1]);return f?posterImg(f.id):(typeof affP==="function"?affP(jslug(r[0],r[1])):"");}));
     const le=document.querySelector(".lb-hello .lede");if(le)le.textContent=le.textContent.replace("Voici ce qui t’attend cette semaine.","Voici ce que tes amis ont regardé et ce qui t’attend cette semaine.");
   }catch(e){console.warn("Amis",e);}

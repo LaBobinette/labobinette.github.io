@@ -32,7 +32,9 @@ async function msgNames(ids){
   if(!ids.length||!USER)return;
   try{const ps=await USER.profiles(ids);ids.forEach(id=>{MSG.names[id]=(ps[id]&&ps[id].name)||"";MSG.urls[id]=ps[id]&&ps[id].avatarUrl;});}catch(e){}
 }
-const msgName=id=>MSG.names[id]||"Un ami";
+/* v122 : surnom donné à un ami (S.prefs.surn = {uid:{n,t}}), privé, prioritaire sur son pseudo */
+function surn(id){const s=typeof S!=="undefined"&&S&&S.prefs&&S.prefs.surn,x=s&&s[id];return x&&typeof x.n==="string"?x.n:"";}
+const msgName=id=>surn(id)||MSG.names[id]||"Un ami";
 function msgChip(){
   if(!DB||!UID)return "";
   const n=msgUnread();
@@ -82,8 +84,11 @@ function viewThread(id){
   if(!okId(id)){location.hash="messages";return;}
   let h=back("#amis","Amis");
   if(!DB||!UID){app().innerHTML=h+msgNeedDb();return;}
+  h="";msgFullOn(); /* v122 : conversation sur une page fixe et entière */
   const t=msgThreads().find(x=>x.id===id),list=t?t.list:[];
-  h+='<section class="card msg-thread"><div class="row">'+avHTML(null,MSG.urls[id],"av-m",msgName(id))+'<h2>'+esc(msgName(id))+'</h2></div>'+
+  h+='<section class="card msg-thread"><div class="msg-head"><a class="msg-back" href="#amis" aria-label="Retour à Amis" title="Retour à Amis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>'+
+    '<a class="msg-who" href="#profil-'+id+'">'+avHTML(null,MSG.urls[id],"av-m",msgName(id))+'<span><h2>'+esc(msgName(id))+'</h2>'+(surn(id)&&MSG.names[id]&&MSG.names[id]!==surn(id)?'<small>'+esc(MSG.names[id])+'</small>':'')+'</span></a>'+
+    '<button class="msg-ren" type="button" data-act="msg-ren" data-u="'+id+'" aria-label="Renommer cet ami" title="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>'+
     '<div class="chat" id="msg-chat">'+(list.length?list.map(msgCard).join(""):'<p class="muted">Écris-lui le premier message.</p>')+'</div>'+
     '<form class="msg-form msg-ios" id="msg-form" data-to="'+id+'" autocomplete="off">'+ /* v121c : saisie façon Messages (iPhone) */
     '<button class="msg-plus" type="button" data-act="msg-film" data-to="'+id+'" aria-label="Partager un film" title="Partager un film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'+
@@ -104,6 +109,7 @@ function msgRefresh(){
   const h=location.hash.replace(/^#/,"");
   if(h==="messages"||h==="amis"){if(document.getElementById("amis-list")&&typeof amisListDraw==="function")amisListDraw();else viewMessages();} /* v121 : page Amis réunie */
   else if(h.startsWith("messages-")){
+    if(document.getElementById("msg-ren-f"))return; /* v122 : ne pas effacer un renommage en cours */
     const ta=document.getElementById("msg-txt"),draft=ta?ta.value:"",foc=document.activeElement===ta;
     viewThread(h.slice(9));
     const t2=document.getElementById("msg-txt");if(t2){t2.value=draft;msgGrow(t2);if(foc)t2.focus();}
@@ -201,6 +207,34 @@ ACTS["sh-send"]=async el=>{
   if(ok){const to=s.to;shareClose();toast("Envoyé à "+msgName(to));}else el.disabled=false;
 };
 ACTS["msg-new"]=()=>shareOpen({k:"choix"});
+/* v122 : renommer un ami (surnom privé, gardé sur ton compte) */
+ACTS["msg-ren"]=el=>{
+  const id=el.dataset.u,head=el.closest(".msg-head");if(!okId(id)||!head)return;
+  const who=head.querySelector(".msg-who");if(!who)return;
+  const f=document.createElement("form");f.className="msg-ren-f";f.id="msg-ren-f";f.autocomplete="off";
+  f.innerHTML='<label for="msg-ren-in" class="sr">Nom affiché pour cet ami</label><input id="msg-ren-in" class="inp" type="text" maxlength="30" value="'+esc(surn(id)||MSG.names[id]||"")+'" placeholder="'+esc(MSG.names[id]||"Nom de ton ami")+'">'+
+    '<button class="btn primary" type="submit">OK</button><button class="btn ghost" type="button" data-x="1">Annuler</button>'+(surn(id)?'<button class="btn ghost" type="button" data-z="1">Nom d’origine</button>':'');
+  who.replaceWith(f);el.hidden=true;
+  const inp=f.querySelector("input");inp.focus();inp.select();
+  const done=v=>{
+    S.prefs.surn=Object.assign({},S.prefs.surn||{});
+    if(v!==null)S.prefs.surn[id]={n:v,t:Date.now()};
+    f.remove();save();viewThread(id);
+    if(v!==null)toast(v?"Ton ami s’appelle maintenant « "+v+" » pour toi":"Nom d’origine rétabli");
+  };
+  f.addEventListener("submit",ev=>{ev.preventDefault();const v=String(inp.value||"").replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,30);done(v===(MSG.names[id]||"")?"":v);});
+  f.addEventListener("click",ev=>{if(ev.target.dataset.x)done(null);else if(ev.target.dataset.z)done("");});
+  inp.addEventListener("keydown",ev=>{if(ev.key==="Escape")done(null);});
+};
+/* v122 : la conversation occupe tout l'écran (fixe) ; sur téléphone, elle suit le clavier */
+let MSG_FULL=false;
+function msgFullVv(){const v=window.visualViewport,r=document.documentElement.style;if(!v)return;r.setProperty("--vvh",v.height+"px");r.setProperty("--vvt",v.offsetTop+"px");const c=document.getElementById("msg-chat");if(c&&document.activeElement&&document.activeElement.id==="msg-txt")c.scrollTop=c.scrollHeight;}
+function msgFullOn(){
+  document.body.classList.add("msg-full");
+  if(MSG_FULL)return;MSG_FULL=true;
+  const v=window.visualViewport;if(v){v.addEventListener("resize",msgFullVv);v.addEventListener("scroll",msgFullVv);msgFullVv();}
+  STOPPERS.push(()=>{MSG_FULL=false;document.body.classList.remove("msg-full");if(v){v.removeEventListener("resize",msgFullVv);v.removeEventListener("scroll",msgFullVv);}const r=document.documentElement.style;r.removeProperty("--vvh");r.removeProperty("--vvt");});
+}
 ACTS["msg-film"]=el=>shareOpen({k:"choix",to:el.dataset.to});
 ACTS["film-share"]=el=>{const f=filmById(el.dataset.id);if(f)shareOpen({k:"film",fid:f.id,t:f.t,a:f.a});};
 ACTS["jfilm-share"]=el=>shareOpen({k:"jfilm",t:el.dataset.t,a:+el.dataset.a||null});

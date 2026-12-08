@@ -520,6 +520,7 @@ async function viewProfil(id){
     if(!snap.exists){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>Ce profil est masqué ou n’existe plus.</p></div>';return;}
     let name="Un cinéphile",url=null;
     if(USER){const ps=await USER.profiles([id]);name=(ps[id]&&ps[id].name)||name;url=ps[id]&&ps[id].avatarUrl;}
+    if(typeof surn==="function"&&surn(id))name=surn(id); /* v122 : surnom */
     if(location.hash==="#profil-"+id)app().innerHTML=back("#classement","Classement")+profileCard(Object.assign({},snap.data(),{uid:id}),name,false,url);
   }catch(e){app().innerHTML=back("#classement","Classement")+'<div class="card"><p>Impossible de charger ce profil.</p></div>';}
 }

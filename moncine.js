@@ -165,12 +165,43 @@ function jForm(){
     '<div class="formrow"><label for="jf-c">Ta critique (facultatif)</label><textarea id="jf-c" maxlength="1000" rows="3" placeholder="Ce que tu as aimé, ce qui t’a marqué…">'+esc(e.c||"")+'</textarea></div>'+
     '<div class="row"><button class="btn primary" type="submit">'+(jEdit?"Enregistrer":"Ajouter au journal")+'</button><button class="btn ghost" type="button" data-act="jf-cancel">Annuler</button>'+(jEdit?'':'<span class="note">+3 XP par film noté, 15 XP maximum par jour</span>')+'</div></form>';
 }
+/* v122 : comme avant, l'image est incrustée en bande sur toutes les lignes (ordinateur et téléphone).
+   Sans fond large connu, on demande au relais les fonds TMDB du film (/tmdb/affiches/<tm>), une seule fois par film,
+   et on garde le chemin dans ce navigateur (clé « bobine-jbd-v1 ») ; en attendant, l'affiche sert de bande. */
+const JBD_LS="bobine-jbd-v1";
+let JBD=null;const JBD_Q=[],JBD_ASK=new Set();let JBD_RUN=0,JBD_T=0;
+function jbdMap(){if(JBD)return JBD;try{const o=JSON.parse(localStorage.getItem(JBD_LS)||"{}");JBD=o&&typeof o==="object"&&!Array.isArray(o)?o:{};}catch(e){JBD={};}return JBD;}
+function jbdTm(e,f,slug){
+  if(f){const t=TMDB[f.id];return t&&+t.id||0;}
+  const A=typeof AFF!=="undefined"?AFF[slug]:null;if(A&&+A.tm)return +A.tm;
+  const o=typeof catByTitle==="function"?catByTitle(e.t,e.a):null;return o&&+o.tm||0;
+}
+function jbdGet(tm){
+  if(!tm||!(tm>0&&tm<1e9))return null;
+  const v=jbdMap()[tm];
+  if(typeof v==="string")return v&&typeof catImg==="function"?catImg(v,780):null;
+  if(typeof RELAIS_URL!=="undefined"&&RELAIS_URL&&!JBD_ASK.has(tm)){JBD_ASK.add(tm);JBD_Q.push(tm);jbdPump();}
+  return null;
+}
+function jbdPump(){
+  while(JBD_RUN<3&&JBD_Q.length){
+    const tm=JBD_Q.shift();JBD_RUN++;
+    fetch(RELAIS_URL+"/tmdb/affiches/"+tm).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+      JBD_RUN--;
+      if(j&&j.ok){const b=(Array.isArray(j.b)?j.b:[]).find(p=>typeof catPhotoOk==="function"&&catPhotoOk(p));jbdMap()[tm]=b||"";
+        try{localStorage.setItem(JBD_LS,JSON.stringify(JBD));}catch(e){}
+        if(b){clearTimeout(JBD_T);JBD_T=setTimeout(()=>{if(/^#(journal|moncine)$/.test(location.hash)&&!document.querySelector(".jform")&&typeof softRoute==="function")softRoute();},700);}}
+      jbdPump();
+    });
+  }
+}
 function jBack(e){
   const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a),slug=jslug(e.t,e.a);
-  let img=null,tall=false;
-  if(f){const t=TMDB[f.id],u=userImg(f.id);img=(t&&t.b)||(t&&t.p)||u||null;tall=!!img&&!(t&&t.b);}
-  else{const u=userImg("j-"+slug),A=typeof AFF!=="undefined"?AFF[slug]:null;img=u||(typeof affB==="function"?affB(slug):null);tall=!!img&&(!!u||!(A&&typeof affOk==="function"&&affOk(A.b)));} /* v118 : affiche verticale (photo, ou pas d’image large) */
-  return {img,tall,st:grad(f?f.p:hashKey(slug))};
+  let img=null;
+  if(f){const t=TMDB[f.id],u=userImg(f.id);img=(t&&t.b)||u||jbdGet(jbdTm(e,f,slug))||(t&&t.p)||null;}
+  else{const u=userImg("j-"+slug),A=typeof AFF!=="undefined"?AFF[slug]:null,hasB=!!(A&&typeof affOk==="function"&&affOk(A.b));
+    img=u||(hasB?affB(slug):null)||jbdGet(jbdTm(e,null,slug))||(typeof affB==="function"?affB(slug):null);}
+  return {img,tall:false,st:grad(f?f.p:hashKey(slug))};
 }
 /* v108 téléphone : état des <details> repliables (survit aux redessins) */
 const JK={};

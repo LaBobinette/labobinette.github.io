@@ -197,11 +197,12 @@ function jbdPump(){
 }
 function jBack(e){
   const f=e.fid?filmById(e.fid):findFilmByTitle(e.t,e.a),slug=jslug(e.t,e.a);
-  let img=null;
-  if(f){const t=TMDB[f.id],u=userImg(f.id);img=(t&&t.b)||u||jbdGet(jbdTm(e,f,slug))||(t&&t.p)||null;}
+  /* v123 : image large (fond) en bande ; si seule l'affiche existe, elle est montrée entière (pas étirée en bande, illisible) */
+  let img=null,tall=false;
+  if(f){const t=TMDB[f.id],u=userImg(f.id);img=(t&&t.b)||u||jbdGet(jbdTm(e,f,slug))||null;if(!img&&t&&t.p){img=t.p;tall=true;}}
   else{const u=userImg("j-"+slug),A=typeof AFF!=="undefined"?AFF[slug]:null,hasB=!!(A&&typeof affOk==="function"&&affOk(A.b));
-    img=u||(hasB?affB(slug):null)||jbdGet(jbdTm(e,null,slug))||(typeof affB==="function"?affB(slug):null);}
-  return {img,tall:false,st:grad(f?f.p:hashKey(slug))};
+    img=u||(hasB?affB(slug):null)||jbdGet(jbdTm(e,null,slug))||null;if(!img&&typeof affB==="function"){img=affB(slug);tall=!!img;}}
+  return {img,tall,st:grad(f?f.p:hashKey(slug))};
 }
 /* v108 téléphone : état des <details> repliables (survit aux redessins) */
 const JK={};

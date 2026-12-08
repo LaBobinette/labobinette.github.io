@@ -104,11 +104,15 @@ function viewHome(){
   const cs=typeof COURTS!=="undefined"?COURTS:[],cv=cs.filter(c=>S.courts&&S.courts[c.id]).length;
   small.push(hmSmall("#courts","Ciné-club","Histoires courtes",cv+" / "+cs.length+" lues",cs.filter(c=>c.img&&!(S.courts&&S.courts[c.id])).slice(0,3).map(c=>c.img)));
   small.push(hmSmall("#mon-classement","Mon classement","Les films de ta vie","Du chef-d’œuvre au nanar, par duels",legP.slice(6,9)));
+  /* v123 : nouveaux venus (moins de 3 films notés, avec ou sans Letterboxd) : accueil qui explique et propose 4 premiers pas */
+  const lbxP=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"",newb=J.entries.length<3;
+  const start=newb?hmStart(J,dvDone,bdAt):"";
   app().innerHTML=
-    '<section class="lb-hello"><h1>'+(first?"Bon retour, <span>"+esc(first)+"</span>.":"Bon retour dans la salle.")+'</h1>'+
-      '<p class="lede">'+(J.entries.length?nM+" film"+(nM>1?"s":"")+" ce mois-ci, "+nY+" cette année. ":"")+'Voici ce qui t’attend cette semaine.</p>'+
-      (()=>{const p=typeof lbxNorm==="function"?lbxNorm(S.prefs.lbx):"";return '<p class="note lbx-home">Letterboxd : '+(p?'<a href="https://letterboxd.com/'+encodeURIComponent(p)+'/" target="_blank" rel="noopener"><b>@'+esc(p)+'</b></a> · <a href="#journal-lb">Gérer</a>':'<a href="#journal-lb">relier ton compte</a>')+'</p>';})()+
-      '<div class="row"><button class="btn primary" data-act="lb-log">+ Noter un film</button><a class="btn ghost" href="#journal">Ton journal</a><a class="btn ghost" href="#filmdusoir">Film du soir</a></div></section>'+
+    '<section class="lb-hello'+(newb?" hm-new":"")+'"><h1>'+(newb?(first?"Bienvenue, <span>"+esc(first)+"</span>.":"Bienvenue dans la salle."):(first?"Bon retour, <span>"+esc(first)+"</span>.":"Bon retour dans la salle."))+'</h1>'+
+      (newb?'<p class="lede">Ton carnet de cinéma : note les films que tu vois, trouve quoi regarder ce soir, joue et découvre les séances près de chez toi.</p>'
+        :'<p class="lede">'+(J.entries.length?nM+" film"+(nM>1?"s":"")+" ce mois-ci, "+nY+" cette année. ":"")+'Voici ce qui t’attend cette semaine.</p>')+
+      '<p class="note lbx-home">'+(lbxP?'Letterboxd : <a href="https://letterboxd.com/'+encodeURIComponent(lbxP)+'/" target="_blank" rel="noopener"><b>@'+esc(lbxP)+'</b></a> · <a href="#journal-lb">Gérer</a>':newb?'Tu as un compte Letterboxd ? <a href="#journal-lb">Relie-le</a> pour importer tes films (facultatif : tout marche sans).':'Letterboxd : <a href="#journal-lb">relier ton compte</a>')+'</p>'+
+      '<div class="row"><button class="btn primary" data-act="lb-log">+ Noter un film</button>'+(newb?'<a class="btn ghost" href="#filmdusoir">Que regarder ce soir ?</a><a class="btn ghost" href="#bienvenue">Découvrir le site</a>':'<a class="btn ghost" href="#journal">Ton journal</a><a class="btn ghost" href="#filmdusoir">Film du soir</a>')+'</div></section>'+start+
     (hmPhone()?'<details class="lb-fold" id="lb-fold"'+(hmFoldOpen()?" open":"")+'><summary>Parcourir / chercher un film</summary>'+browse+'</details>':browse)+
     '<section class="lb-sec hm-une">'+lbHead("À la une","#films","Plus",' data-act="films-go" data-vu="nonvus"')+lbRow("sel",sel,true)+'<p class="note">Douze films renouvelés chaque lundi, ceux que tu n’as pas vus d’abord.</p></section>'+
     '<section class="lb-sec hm-today">'+lbHead("Pour aujourd’hui")+big+'<div class="hm-mid">'+mid.join("")+'</div></section>'+
@@ -120,6 +124,20 @@ function viewHome(){
   homeFriends();
   document.querySelectorAll(".lb-track").forEach(tr=>tr.addEventListener("scroll",()=>lbArrows(tr),{passive:true}));
   hmRowsFill();
+}
+/* v123 : « Pour bien commencer » : 4 premiers pas illustrés, cochés quand ils sont faits */
+function hmStart(J,dvDone,bdAt){
+  const bg=k=>{const f=bdAt(k);return f&&TMDB[f.id]&&TMDB[f.id].b?' style="--bg:url('+esc(TMDB[f.id].b)+')"':"";};
+  const svc=(S.prefs.services||[]).length>0;
+  const st=[
+    [J.entries.length>0,"lb-log","#journal","Note un film que tu as vu","Une note, un cœur si tu l’as adoré : ton journal commence.",11],
+    [J.watch.length>0,"","#films","Garde des films à voir","Parcours le catalogue et ajoute ceux qui te tentent.",12],
+    [svc,"","#filmdusoir","Choisis tes plateformes","Netflix, Canal+, Prime Video… pour savoir quoi regarder ce soir.",13],
+    [dvDone,"","#jeu-devine-jour","Trouve le film mystère","Cinq indices pour deviner le film du jour.",14]
+  ];
+  const n=st.filter(x=>x[0]).length;
+  return '<section class="lb-sec hm-start">'+lbHead("Pour bien commencer")+'<p class="note hm-start-n">'+n+' sur 4 · quelques secondes chacun</p><ol class="hm-steps">'+
+    st.map((x,i)=>'<li><a class="hm-step'+(x[0]?" done":"")+'" href="'+x[2]+'"'+(x[1]?' data-act="'+x[1]+'"':"")+bg(x[5])+'><span class="hm-step-n" aria-hidden="true">'+(x[0]?"✓":(i+1))+'</span><b>'+x[3]+'</b><span class="hm-sub">'+x[4]+'</span>'+(x[0]?'<span class="sr"> (fait)</span>':"")+'</a></li>').join("")+'</ol></section>';
 }
 /* ---------- v116 : rangées d'affiches sous les blocs du haut
    ordre : amis, pour toi, au cinéma, ce soir sur tes plateformes, activité récente ---------- */

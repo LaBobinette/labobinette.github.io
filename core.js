@@ -132,6 +132,7 @@ function merge(a,b){
   if(b.prefs.services.length)m.prefs=Object.assign({},m.prefs,b.prefs);
   {const x=normalize(a).prefs.banner,y=b.prefs.banner,w=(y&&(!x||(y.t||0)>=(x.t||0)))?y:x;if(w)m.prefs.banner=w;else delete m.prefs.banner;}
   {const x=normalize(a).prefs.avatar,y=b.prefs.avatar,w=(y&&(!x||(y.t||0)>=(x.t||0)))?y:x;if(w)m.prefs.avatar=w;}
+  if(normalize(a).prefs.bienv||b.prefs.bienv)m.prefs.bienv=1; /* v123 : bienvenue déjà vue */
   {const x=normalize(a).prefs.surn||{},y=b.prefs.surn||{},o=Object.assign({},x);Object.keys(y).forEach(k=>{const p=o[k],q=y[k];if(q&&typeof q==="object"&&(!p||(+q.t||0)>=(+p.t||0)))o[k]=q;});if(Object.keys(o).length)m.prefs.surn=o;} /* v122 : surnoms des amis */
   {const x=normalize(a).prefs.aff,y=b.prefs.aff;if(x||y)m.prefs.aff=Object.assign({},x||{},y||{});} /* v115 : affiches choisies (affperso.js), union */
   if(b.xp>=a.xp)m.wrong=b.wrong.slice();

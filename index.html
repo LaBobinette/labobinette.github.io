@@ -445,7 +445,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .jlist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .jlist li.jbg{position:relative;overflow:hidden;isolation:isolate;color:#fff;border-color:rgba(255,255,255,.12);background:linear-gradient(rgba(8,10,16,.38),rgba(8,10,16,.38)),linear-gradient(100deg,var(--c1),var(--c2))}
 .jlist li.jbg>*{position:relative;z-index:1}
-.jlist li.jbg .jimg{position:absolute;z-index:0;top:0;bottom:0;left:30%;width:42%;background-size:cover;background-position:center;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent)}
+.jlist li.jbg .jimg{position:absolute;z-index:0;top:0;bottom:0;left:34%;width:auto;aspect-ratio:12/5;max-width:52%;background-size:cover;background-position:center 35%;opacity:.92;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)} /* v123 : cadre au format scope (2,4:1) : l'image 16/9 est presque entière, plus de gros zoom */
 .jlist li.jbg .jimg.jimg-p{width:auto;aspect-ratio:2/3;background-position:center top} /* v118 : affiche verticale entière, pas une bande */
 .jlist li.jbg .jm a,.jlist li.jbg .jm b{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .jlist li.jbg .muted,.jlist li.jbg .mono.muted{color:rgba(255,255,255,.78)}
@@ -1188,7 +1188,7 @@ body.filmmode footer{border-top-color:rgba(255,255,255,.08)}
 .msg-ren{color:var(--muted)}
 .msg-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
 .msg-who>span{min-width:0;display:grid}
-.msg-who h2{margin:0;font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-who h2{text-transform:none;letter-spacing:0;margin:0;font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg-who small{color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg-ren-f{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .msg-ren-f .inp{flex:1 1 140px;min-width:0;font-size:16px}
@@ -1198,7 +1198,7 @@ body.msg-full .msg-thread .chat{flex:1;max-height:none;min-height:0;overscroll-b
 body.msg-full .msg-thread .msg-form{flex:none}
 body.msg-full #fab-msg,body.msg-full #fab{display:none!important}
 @media (max-width:820px){
-  html:has(body.msg-full),body.msg-full{overflow:hidden;overscroll-behavior:none}
+  html:has(body.msg-full),body.msg-full{overscroll-behavior:none}
   body.msg-full main#app{z-index:36} /* main#app crée un contexte d'empilement : on le passe devant l'en-tête et le pied de page */
   body.msg-full .msg-thread{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);min-height:0;max-width:none;z-index:35;margin:0;border:0;border-radius:0;padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:var(--surface);box-shadow:none}
   body.msg-full .bnav{display:none}
@@ -1350,6 +1350,7 @@ body.msg-full #fab-msg,body.msg-full #fab{display:none!important}
 .pf-head .av-xl{border:3px solid var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .pf-id{flex:1 1 220px;min-width:0}
 .pf-id h1{font-size:clamp(1.3rem,3vw,1.9rem);overflow-wrap:anywhere}
+.pf-id h1.pf-sn{text-transform:none;letter-spacing:0} /* v123 : surnom donné à un ami, écrit tel quel */
 .pf-id .mono{color:var(--muted);font-size:.8rem;margin:4px 0 0}
 .pf-nums{display:flex;flex-wrap:wrap}
 .pf-num{display:grid;justify-items:center;padding:4px 12px;border-left:1px solid var(--line);text-decoration:none;color:var(--ink)}
@@ -4181,24 +4182,62 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
   main#app:has(>section.lb-hello)>.hm-r{order:5;margin-top:20px}
   .hm-r .lb-h a{min-height:44px;display:inline-flex;align-items:center}
 }
-/* ===== v122 : carte « Séances » de l'accueil, rideau de velours rouge sombre =====
-   plis du velours (dégradés répétés), reflets, ombre des côtés, lambrequin festonné à galon doré, lumière de rampe en bas */
-.hm-m[href="#cinemas"]{isolation:isolate;padding-top:46px;background:
-  radial-gradient(ellipse 70% 55% at 50% 118%,rgba(255,196,128,.22),rgba(255,196,128,0) 70%),
-  linear-gradient(180deg,rgba(12,2,5,0) 28%,rgba(12,2,5,.5) 68%,rgba(12,2,5,.86)),
-  linear-gradient(90deg,rgba(6,0,2,.72),rgba(6,0,2,0) 15%,rgba(6,0,2,0) 85%,rgba(6,0,2,.72)),
-  repeating-linear-gradient(90deg,rgba(255,150,160,0) 0,rgba(255,150,160,.09) 10px,rgba(255,150,160,0) 15px,rgba(255,150,160,0) 41px),
-  repeating-linear-gradient(90deg,#24020a 0,#4f0915 8px,#741020 15px,#5a0b18 23px,#36050f 32px,#24020a 41px),#3a0610}
-.hm-m[href="#cinemas"]>*{position:relative;z-index:2;text-shadow:0 1px 10px rgba(0,0,0,.75)}
-.hm-m.nobg[href="#cinemas"]::before{top:0;height:34px;z-index:1;
-  background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 6px),
-    linear-gradient(180deg,transparent 15px,#d9ad5a 15px,#f3d68f 16.5px,#a47a2e 18px,transparent 18px),
-    radial-gradient(circle at 50% 0,#7c1223 0,#5a0a18 9px,#2e040d 14px) 0 18px/30px 16px repeat-x,
-    repeating-linear-gradient(90deg,#4a0814 0,#6d0f1e 15px,#4a0814 30px);
-  -webkit-mask:linear-gradient(#000,#000) 0 0/100% 18px no-repeat,radial-gradient(circle at 50% 0,#000 13.5px,transparent 14.5px) 0 18px/30px 16px repeat-x;
-  mask:linear-gradient(#000,#000) 0 0/100% 18px no-repeat,radial-gradient(circle at 50% 0,#000 13.5px,transparent 14.5px) 0 18px/30px 16px repeat-x}
+/* ===== v123 : carte « Séances » de l'accueil : photo d'un vrai rideau de velours rouge (img/rideau.jpg, CC0, Pixabay via Wikimedia Commons) ===== */
+.hm-m[href="#cinemas"]{isolation:isolate;background:
+  linear-gradient(180deg,rgba(10,2,4,.15) 0,rgba(10,2,4,.25) 40%,rgba(10,2,4,.88) 100%),
+  linear-gradient(90deg,rgba(8,1,3,.55),rgba(8,1,3,0) 18%,rgba(8,1,3,0) 82%,rgba(8,1,3,.55)),
+  url(img/rideau.jpg) 50% 60%/cover no-repeat,#3a0610}
+.hm-m[href="#cinemas"]>*{position:relative;z-index:2;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.hm-m.nobg[href="#cinemas"]::before{content:none}
 .hm-m[href="#cinemas"]:hover,.hm-m[href="#cinemas"]:focus-visible{box-shadow:0 12px 28px rgba(0,0,0,.35),inset 0 -30px 40px -20px rgba(255,196,128,.18)}
-@media (max-width:820px){.hm-today .hm-m[href="#cinemas"]{padding-top:44px}}
+/* ===== v123 : fenêtre de bienvenue (bienvenue.js) ===== */
+body.bv-on{overflow:hidden}
+.bv-wrap{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px}
+.bv-back{position:absolute;inset:0;background:rgba(6,7,11,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:bv-f .25s ease-out}
+.bv-box{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border-radius:18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);animation:bv-in .32s cubic-bezier(.2,.8,.2,1)}
+.bv-hero{position:relative;padding:34px 22px 18px;color:#fff;background:linear-gradient(180deg,rgba(10,2,4,.25),rgba(10,2,4,.82)),url(img/rideau.jpg) 50% 60%/cover no-repeat,#3a0610}
+.bv-hero h2{font-size:clamp(1.5rem,5vw,2rem);line-height:1.05;margin:2px 0 8px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.bv-eye{margin:0;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#F6D27A}
+.bv-lede{margin:0;max-width:44ch;font-size:1rem;line-height:1.4;color:rgba(255,255,255,.9)}
+.bv-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:1rem;cursor:pointer}
+.bv-x:hover{background:rgba(0,0,0,.55)}
+.bv-list{list-style:none;margin:0;padding:10px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.bv-list a{display:flex;min-width:0;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;color:inherit;text-decoration:none}
+.bv-list a:hover,.bv-list a:focus-visible{background:var(--sunk)}
+.bv-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+.bv-ic svg{width:22px;height:22px}
+.bv-list a>span:last-child{min-width:0}
+.bv-list b{display:block;font-size:.98rem;line-height:1.2}
+.bv-list small{display:block;margin-top:2px;color:var(--muted);font-size:.86rem;line-height:1.35}
+.bv-note{margin:6px 22px 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem;line-height:1.4}
+.bv-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 22px 20px}
+@keyframes bv-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bv-f{from{opacity:0}to{opacity:1}}
+@media (max-width:640px){
+  .bv-wrap{place-items:end stretch;padding:0}
+  .bv-box{width:100%;max-height:calc(100dvh - 24px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .bv-hero{padding:28px 18px 16px}
+  .bv-list{grid-template-columns:1fr;padding:6px 8px 0;gap:0}
+  .bv-list a{padding:9px 10px}
+  .bv-note{margin:4px 18px 0}
+  .bv-btns{padding:12px 18px 16px}.bv-btns .btn{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){.bv-box,.bv-back{animation:none}}
+/* ===== v123 : accueil des nouveaux venus (« Pour bien commencer ») ===== */
+.hm-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hm-step{position:relative;display:grid;align-content:end;gap:4px;min-height:170px;padding:14px;border-radius:12px;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(180deg,rgba(8,9,13,.15),rgba(8,9,13,.92) 80%),var(--bg,linear-gradient(145deg,#6E1A2A,#2A1218)) center 30%/cover no-repeat,#1B1E27;transition:transform .18s ease,box-shadow .18s ease}
+.hm-step:hover,.hm-step:focus-visible{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3)}
+.hm-step b{font-size:1.05rem;line-height:1.15}
+.hm-step .hm-sub{font-size:.86rem;line-height:1.3;color:rgba(255,255,255,.82)}
+.hm-step-n{position:absolute;top:10px;left:10px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.7);font-weight:700;font-size:.9rem}
+.hm-step.done .hm-step-n{background:var(--ok);border-color:var(--ok);color:#fff}
+.hm-step.done{opacity:.72}
+.hm-start-n{margin:-4px 0 10px}
+@media (max-width:820px){.hm-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hm-step{min-height:150px;padding:12px}.hm-step b{font-size:.98rem}.hm-step .hm-sub{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.hm-step{transition:none}.hm-step:hover{transform:none}}
+.lb-sec[hidden]{display:none!important} /* v123 : rangées vides de l'accueil (amis, pour toi) vraiment masquées */
+section.lb-hello.hm-new .lede,section.lb-hello.hm-new .lbx-home{display:block} /* v123 : nouveaux venus : l'explication reste visible sur téléphone */
+section.lb-hello.hm-new .row .btn.ghost[href="#bienvenue"]{display:flex;align-items:center;justify-content:center;min-height:44px}
 </style>
 
 <header class="top">
@@ -4272,7 +4311,7 @@ body:has(.sd-frame) a.back{display:inline-flex;align-items:center;min-height:44p
 <script src="accueil.js"></script><script src="parcours.js"></script><script src="cineclub2.js"></script>
 <script src="nav.js"></script>
 <script src="projo.js"></script><script src="relais.js"></script><script src="affperso.js"></script>
-<script src="compte.js"></script><script src="connexion.js"></script><script src="notifs.js"></script>
+<script src="compte.js"></script><script src="connexion.js"></script><script src="bienvenue.js"></script><script src="notifs.js"></script>
 <script src="aventure-pays.js"></script><script src="aventure2.js"></script><script src="v105.js"></script>
 <script>boot();</script>
 

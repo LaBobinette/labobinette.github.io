@@ -70,5 +70,14 @@
   "artist": "AnonymousUnknown author",
   "page": "https://commons.wikimedia.org/wiki/File:Fant%C3%B4mas_-_Louis_Feuillade_(1913).jpg",
   "kb": 103
+ },
+ "rideau": {
+  "file": "rideau.jpg",
+  "w": 960,
+  "h": 640,
+  "lic": "CC0",
+  "artist": "Pixabay (photo 939464)",
+  "page": "https://commons.wikimedia.org/wiki/File:Curtain-939464.jpg",
+  "kb": 66
  }
 }

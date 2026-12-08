@@ -79,6 +79,12 @@ function msgCard(m){
   else if(m.k==="photo"&&m.img)att='<a class="msg-ph"'+(f?' href="#film-'+f.id+'"':'')+'><img loading="lazy" decoding="async" src="'+esc(m.img)+'" alt="Image de '+esc(m.t)+'"><span>'+esc(m.t)+'</span></a>';
   return '<div class="msg '+(m.box==="sent"?"me":"bot")+' msgx">'+att+(m.txt?'<p>'+esc(m.txt).replace(/\n/g,"<br>")+'</p>':'')+'<span class="msg-t">'+esc(msgWhen(m.at))+'</span></div>';
 }
+/* v123 : contenu de l'en-tête (retour, nom, renommer) */
+function msgHeadIn(id){
+  return '<a class="msg-back" href="#amis" aria-label="Retour à Amis" title="Retour à Amis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>'+
+    '<a class="msg-who" href="#profil-'+id+'">'+avHTML(null,MSG.urls[id],"av-m",msgName(id))+'<span><h2>'+esc(msgName(id))+'</h2>'+(surn(id)&&MSG.names[id]&&MSG.names[id]!==surn(id)?'<small>'+esc(MSG.names[id])+'</small>':'')+'</span></a>'+
+    '<button class="msg-ren" type="button" data-act="msg-ren" data-u="'+id+'" aria-label="Renommer cet ami" title="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>';
+}
 function viewThread(id){
   setTab("journal");
   if(!okId(id)){location.hash="messages";return;}
@@ -86,9 +92,16 @@ function viewThread(id){
   if(!DB||!UID){app().innerHTML=h+msgNeedDb();return;}
   h="";msgFullOn(); /* v122 : conversation sur une page fixe et entière */
   const t=msgThreads().find(x=>x.id===id),list=t?t.list:[];
-  h+='<section class="card msg-thread"><div class="msg-head"><a class="msg-back" href="#amis" aria-label="Retour à Amis" title="Retour à Amis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>'+
-    '<a class="msg-who" href="#profil-'+id+'">'+avHTML(null,MSG.urls[id],"av-m",msgName(id))+'<span><h2>'+esc(msgName(id))+'</h2>'+(surn(id)&&MSG.names[id]&&MSG.names[id]!==surn(id)?'<small>'+esc(MSG.names[id])+'</small>':'')+'</span></a>'+
-    '<button class="msg-ren" type="button" data-act="msg-ren" data-u="'+id+'" aria-label="Renommer cet ami" title="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>'+
+  /* v123 : conversation déjà affichée : on ne redessine que l'en-tête et les messages, jamais la zone de saisie (sinon le clavier se ferme) */
+  const f0=document.getElementById("msg-form"),c0=document.getElementById("msg-chat"),hd0=document.querySelector(".msg-thread .msg-head");
+  if(f0&&c0&&hd0&&f0.dataset.to===id&&!document.getElementById("msg-ren-f")){
+    const atB=c0.scrollTop+c0.clientHeight>=c0.scrollHeight-60;
+    hd0.innerHTML=msgHeadIn(id);
+    c0.innerHTML=list.length?list.map(msgCard).join(""):'<p class="muted">Écris-lui le premier message.</p>';
+    if(atB)c0.scrollTop=c0.scrollHeight;
+    msgMarkRead(id);return;
+  }
+  h+='<section class="card msg-thread"><div class="msg-head">'+msgHeadIn(id)+'</div>'+
     '<div class="chat" id="msg-chat">'+(list.length?list.map(msgCard).join(""):'<p class="muted">Écris-lui le premier message.</p>')+'</div>'+
     '<form class="msg-form msg-ios" id="msg-form" data-to="'+id+'" autocomplete="off">'+ /* v121c : saisie façon Messages (iPhone) */
     '<button class="msg-plus" type="button" data-act="msg-film" data-to="'+id+'" aria-label="Partager un film" title="Partager un film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'+
@@ -99,6 +112,7 @@ function viewThread(id){
   msgMarkRead(id);
   document.getElementById("msg-form").addEventListener("submit",ev=>{ev.preventDefault();const ta=document.getElementById("msg-txt"),v=ta.value.trim();if(!v)return;ta.value="";msgGrow(ta);msgSend(id,{k:"texte",txt:v});});
   const ta0=document.getElementById("msg-txt");
+  const pill=ta0.closest(".msg-pill");if(pill)pill.addEventListener("click",e=>{if(e.target===pill&&document.activeElement!==ta0)ta0.focus();});
   ta0.addEventListener("input",()=>msgGrow(ta0));
   /* sur ordinateur, Entrée envoie et Maj+Entrée va à la ligne ; sur téléphone, Entrée va à la ligne */
   ta0.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing&&matchMedia("(hover:hover) and (pointer:fine)").matches){ev.preventDefault();ta0.form.requestSubmit();}});
@@ -212,7 +226,7 @@ ACTS["msg-ren"]=el=>{
   const id=el.dataset.u,head=el.closest(".msg-head");if(!okId(id)||!head)return;
   const who=head.querySelector(".msg-who");if(!who)return;
   const f=document.createElement("form");f.className="msg-ren-f";f.id="msg-ren-f";f.autocomplete="off";
-  f.innerHTML='<label for="msg-ren-in" class="sr">Nom affiché pour cet ami</label><input id="msg-ren-in" class="inp" type="text" maxlength="30" value="'+esc(surn(id)||MSG.names[id]||"")+'" placeholder="'+esc(MSG.names[id]||"Nom de ton ami")+'">'+
+  f.innerHTML='<label for="msg-ren-in" class="sr">Nom affiché pour cet ami</label><input id="msg-ren-in" class="inp" type="text" maxlength="60" autocapitalize="off" spellcheck="false" value="'+esc(surn(id)||MSG.names[id]||"")+'" placeholder="'+esc(MSG.names[id]||"Nom de ton ami")+'">'+
     '<button class="btn primary" type="submit">OK</button><button class="btn ghost" type="button" data-x="1">Annuler</button>'+(surn(id)?'<button class="btn ghost" type="button" data-z="1">Nom d’origine</button>':'');
   who.replaceWith(f);el.hidden=true;
   const inp=f.querySelector("input");inp.focus();inp.select();
@@ -222,7 +236,7 @@ ACTS["msg-ren"]=el=>{
     f.remove();save();viewThread(id);
     if(v!==null)toast(v?"Ton ami s’appelle maintenant « "+v+" » pour toi":"Nom d’origine rétabli");
   };
-  f.addEventListener("submit",ev=>{ev.preventDefault();const v=String(inp.value||"").replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,30);done(v===(MSG.names[id]||"")?"":v);});
+  f.addEventListener("submit",ev=>{ev.preventDefault();const v=Array.from(String(inp.value||"").normalize("NFC").replace(/[\u0000-\u001f\u007f]/g,"").trim()).slice(0,30).join("");done(v===(MSG.names[id]||"")?"":v);});
   f.addEventListener("click",ev=>{if(ev.target.dataset.x)done(null);else if(ev.target.dataset.z)done("");});
   inp.addEventListener("keydown",ev=>{if(ev.key==="Escape")done(null);});
 };

@@ -149,7 +149,7 @@ if(typeof BACKEND!=="undefined"&&BACKEND.mode==="firebase"){
   BACKEND.connect().then(()=>{
     const er=BACKEND.authError();if(er)setTimeout(()=>toast(cxErrTxt(er)),800);
     const a=BACKEND.account();
-    if(BACKEND.justIn()&&a)setTimeout(()=>toast("Connecté : "+(a.email||"compte")),800);
+    if(BACKEND.justIn()&&a){setTimeout(()=>toast("Connecté : "+(a.email||"compte")),800);if(typeof bvAfterSignIn==="function")setTimeout(bvAfterSignIn,1500);} /* v123 : fenêtre de bienvenue (bienvenue.js) */
     if(location.hash==="#reglages"&&typeof softRoute==="function")softRoute();
     let sw=false;try{sw=sessionStorage.getItem(CX_SWITCH)==="1";sessionStorage.removeItem(CX_SWITCH);}catch(e){}
     if(!BACKEND.shared()&&(sw||!cxSeen()))setTimeout(()=>{if(!document.body.classList.contains("mnav-on"))cxOpen(sw);},sw?300:1500); /* v115 : invitation plus tôt (1,5 s) à la première ouverture */

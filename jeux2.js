@@ -201,12 +201,35 @@ ROUTES["jeu-anagramme"]=viewAnagramme;
 const DUEL={room:null,code:null,host:false,qs:null,epoch:0,i:0,score:0,done:false,unsub:null,lock:false,names:{}};
 async function connectRoom(){
   ROOM=await BACKEND.cap("room");
+  if(!ROOM&&BACKEND.mode==="firebase")ROOM=fsRoom();
+}
+/* v124 : salle de duel Firestore, même interface que la salle de claude.ai.
+   duels/{code} = {h: uid de l'hôte, s: identifiant de la partie, t} ; duels/{code}/j/{uid} = état de chaque joueur (score, n, done, epoch, qs). */
+function fsRoom(){
+  return {fs:true,async join(name,host){
+    if(!DB||!UID)throw {code:"auth"};
+    const code=String(name).replace(/^duel-/,""),ref=DB.collection("duels").doc(code);let sid;
+    if(host){sid=Math.random().toString(36).slice(2,10);await ref.set({h:UID,s:sid,t:Date.now()});}
+    else{const d=await ref.get();if(!d.exists)throw {code:"absent"};const x=d.data()||{};if(Date.now()-(+x.t||0)>12*3600e3)throw {code:"absent"};sid=x.s;}
+    const me=ref.collection("j").doc(UID),cbs=[];let cache=[];
+    const off=ref.collection("j").onSnapshot(snap=>{
+      cache=snap.docs.filter(d=>(d.data()||{}).s===sid).map(d=>({isMe:d.id===UID,kind:"viewer",by:d.id,presence:d.data()||{}}));
+      cbs.slice().forEach(f=>{try{f();}catch(e){console.warn(e);}});
+    },e=>console.warn("Duel",e));
+    return {
+      presence:o=>me.set(Object.assign({},o,{s:sid,t:Date.now()}),{merge:true}),
+      peers:()=>cache,
+      onPeers(f){cbs.push(f);return ()=>{const i=cbs.indexOf(f);if(i>=0)cbs.splice(i,1);};},
+      leave(){off();return me.delete();}
+    };
+  }};
 }
 function viewDuel(){
   setTab("jouer");
   if(DUEL.room){drawDuel();return;}
-  app().innerHTML=gameHead("Duel","Affronte un ami en direct, mêmes questions. Il doit avoir accès au site (Partager, Contributeur).")+
-    (ROOM?'<div class="grid2"><section class="card"><p class="eyebrow">Créer un duel</p><p>Tu reçois un code à quatre lettres à transmettre à ton adversaire.</p><button class="btn primary" data-act="duel-create">Créer un duel</button></section>'+
+  const needIn=ROOM&&ROOM.fs&&!(DB&&UID);
+  app().innerHTML=gameHead("Duel","Affronte un ami en direct : les mêmes dix questions, en même temps."+(ROOM&&ROOM.fs?" Chacun joue sur son téléphone ou son ordinateur, avec son compte.":" Il doit avoir accès au site (Partager, Contributeur)."))+
+    (needIn?'<div class="card"><p>Connecte-toi pour jouer en duel : ton adversaire doit aussi avoir un compte (c’est gratuit, une adresse e-mail suffit).</p><button class="btn primary" data-act="be-signin">Se connecter</button></div>':ROOM?'<div class="grid2"><section class="card"><p class="eyebrow">Créer un duel</p><p>Tu reçois un code à quatre lettres à transmettre à ton adversaire.</p><button class="btn primary" data-act="duel-create">Créer un duel</button></section>'+
       '<section class="card"><p class="eyebrow">Rejoindre un duel</p><form class="guess" id="duelform" autocomplete="off"><label for="duelcode" class="sr">Code du duel</label><input id="duelcode" maxlength="4" placeholder="Code, ex. KMRT" style="text-transform:uppercase"><button class="btn primary" type="submit">Rejoindre</button></form></section></div>'
     :'<div class="card"><p>'+(window.BOBINE_PUBLIC?"Le duel en direct arrivera avec les comptes, bientôt. En attendant, joue au défi du jour et compare ton score avec tes amis par le bouton Partager.":"Le duel en direct n’est pas disponible ici. Il fonctionne quand le site est ouvert depuis claude.ai, par deux personnes qui y ont accès.")+'</p></div>');
   const f=document.getElementById("duelform");
@@ -214,12 +237,19 @@ function viewDuel(){
 }
 async function joinDuel(code,host){
   try{
-    const r=await ROOM.join("duel-"+code.toLowerCase());
-    Object.assign(DUEL,{room:r,code:code,host:host,qs:null,epoch:0,i:0,score:0,done:false,lock:false});
+    const r=await ROOM.join("duel-"+code.toLowerCase(),host);
+    Object.assign(DUEL,{room:r,code:code,host:host,qs:null,epoch:0,i:0,score:0,done:false,lock:false,counted:false,xp:0});
     await r.presence({role:host?"host":"guest",score:0,n:0,done:false,epoch:0});
     DUEL.unsub=r.onPeers(onDuelPeers);
-    location.hash="jeu-duel";drawDuel();
-  }catch(e){toast("Impossible de rejoindre ce duel pour l’instant.");}
+    if(location.hash!=="#jeu-duel")location.hash="jeu-duel";
+    drawDuel();onDuelPeers();
+    return true;
+  }catch(e){
+    if(host&&e&&e.code==="permission-denied")return false;
+    console.warn("Duel",e);
+    toast(e&&e.code==="auth"?"Connecte-toi pour jouer en duel.":e&&e.code==="absent"?"Aucun duel avec ce code : vérifie les quatre lettres.":"Impossible de rejoindre ce duel pour l’instant.");
+    return true;
+  }
 }
 function leaveDuel(){
   if(DUEL.unsub)DUEL.unsub();
@@ -261,7 +291,7 @@ function drawDuel(){
   const box=app();if(!DUEL.room)return viewDuel();
   const opp=duelOpp(),on=opp?(DUEL.names[opp.by]||"Ton adversaire"):null;
   const head=back("#jouer","Jouer")+'<div class="section-h"><p class="eyebrow">Duel · code '+esc(DUEL.code)+'</p><h1>'+(opp?"Toi contre "+esc(on):"En attente…")+'</h1></div>';
-  if(!opp){box.innerHTML=head+'<section class="card"><p>Donne ce code à ton adversaire : <span class="code">'+esc(DUEL.code)+'</span></p><p class="muted">Il ouvre Jouer → Duel → Rejoindre. La partie démarre dès qu’il arrive.</p><button class="btn ghost" data-act="duel-leave">Quitter</button></section>';return;}
+  if(!opp){box.innerHTML=head+'<section class="card"><p>Donne ce code à ton adversaire : <span class="code">'+esc(DUEL.code)+'</span></p><p class="muted">Il ouvre Jouer → Duel → Rejoindre. La partie démarre dès qu’il arrive.</p><div class="row"><button class="btn primary" data-act="duel-share">Envoyer le code</button><button class="btn ghost" data-act="duel-leave">Quitter</button></div></section>';return;}
   const op=opp.presence||{},NQ=DUEL.qs?DUEL.qs.length:10;
   const sc='<div class="duelsc"><div><span class="mono">Toi</span><b>'+DUEL.score+'</b><span class="mono muted">'+Math.min(DUEL.i,NQ)+' / '+NQ+'</span></div><div><span class="mono">'+esc(on)+'</span><b>'+(op.epoch===DUEL.epoch?(op.score||0):0)+'</b><span class="mono muted">'+(op.epoch===DUEL.epoch?(op.n||0):0)+' / '+NQ+'</span></div></div>';
   if(!DUEL.qs){box.innerHTML=head+sc+'<section class="card"><p>Préparation des questions…</p></section>';return;}
@@ -281,7 +311,17 @@ function drawDuel(){
   if(!DUEL.opts||DUEL.optsFor!==DUEL.epoch+"-"+DUEL.i){DUEL.opts=shuffle(q.o.slice());DUEL.optsFor=DUEL.epoch+"-"+DUEL.i;}
   box.innerHTML=head+sc+'<div class="qbox"><span class="mono muted">Question '+(DUEL.i+1)+' / '+NQ+'</span><p class="qtext">'+fmt(q.q)+'</p><div class="opts">'+DUEL.opts.map((o,k)=>'<button class="opt'+(DUEL.fb&&o===q.o[0]?" right":"")+(DUEL.fb&&DUEL.fb.k===k&&!DUEL.fb.ok?" wrong":"")+'" data-act="duel-ans" data-k="'+k+'"'+(DUEL.lock?" disabled":"")+'><span class="k">'+"ABCD"[k]+'</span><span>'+fmt(o)+'</span></button>').join("")+'</div></div>';
 }
-ACTS["duel-create"]=()=>{const L="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let k=0;k<4;k++)c+=L[Math.floor(Math.random()*L.length)];joinDuel(c,true);};
+ACTS["duel-create"]=async el=>{
+  const L="ABCDEFGHJKLMNPQRSTUVWXYZ";if(el)el.disabled=true;
+  for(let n=0;n<4;n++){let c="";for(let k=0;k<4;k++)c+=L[Math.floor(Math.random()*L.length)];if(await joinDuel(c,true))return;}
+  if(el)el.disabled=false;toast("Impossible de créer un duel pour l’instant.");
+};
+ACTS["duel-share"]=async()=>{
+  const c=DUEL.code;if(!c)return;const u=location.origin+location.pathname+"#jeu-duel";
+  const txt="Duel de cinéma sur La Bobine du jour : ouvre Jouer → Duel → Rejoindre et tape le code "+c+".";
+  try{if(navigator.share){await navigator.share({title:"Duel de cinéma",text:txt,url:u});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  try{await navigator.clipboard.writeText(txt+" "+u);toast("Invitation copiée : colle-la dans un message.");}catch(e){toast("Code du duel : "+c);}
+};
 ACTS["duel-leave"]=()=>{leaveDuel();viewDuel();};
 ACTS["duel-again"]=()=>{DUEL.counted=false;DUEL.xp=0;startDuelRound();};
 ACTS["duel-ans"]=el=>{

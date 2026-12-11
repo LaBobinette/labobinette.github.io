@@ -4238,6 +4238,17 @@ body.bv-on{overflow:hidden}
 .lb-sec[hidden]{display:none!important} /* v123 : rangées vides de l'accueil (amis, pour toi) vraiment masquées */
 section.lb-hello.hm-new .lede,section.lb-hello.hm-new .lbx-home{display:block} /* v123 : nouveaux venus : l'explication reste visible sur téléphone */
 section.lb-hello.hm-new .row .btn.ghost[href="#bienvenue"]{display:flex;align-items:center;justify-content:center;min-height:44px}
+/* v124 : Séances, « Où passe ce film ? » */
+.cine-find-f{display:flex;gap:8px;align-items:stretch}
+.cine-find-f input{flex:1;min-width:0}
+.cine-find-f .btn{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+@media (max-width:640px){.cine-find-f .cf-go{padding:0 12px}.cine-find-f .cf-t{display:none}}
+.cine-find{border-color:var(--gold,#d4a648)}
+.cine-find .cf-film+.cf-film{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(255,255,255,.12))}
+.cine-find .cf-film h3{margin:0 0 2px}
+.cine-find .cf-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.cine-find .cf-l summary{cursor:pointer;padding:6px 0}
+.cine-find .cf-l .mini{margin-top:6px;display:inline-block}
 </style>
 
 <header class="top">

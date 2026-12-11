@@ -96,7 +96,7 @@
   const v0=viewCinemas;
   viewCinemas=function(){
     const mine=moi();
-    if(mine&&!cineZone&&!S.prefs.cineZone)cineZone=cineById(mine).zone;
+    if(mine&&!cineZone&&!S.prefs.cineZone&&typeof cineMine!=="function")cineZone=cineById(mine).zone;
     v0.apply(this,arguments);
     try{sxEnhance(mine);}catch(e){console.warn("seances2",e);}
   };

@@ -10,7 +10,10 @@ fetch("audio/histoires/index.json").then(r=>r.ok?r.json():{}).catch(()=>({})).th
 function vxVoices(){
   if(!("speechSynthesis" in window))return [];
   const all=speechSynthesis.getVoices().filter(v=>/^fr(-|_|$)/i.test(v.lang));
-  const sc=v=>(/natural|neural|online/i.test(v.name)?50:0)+(/multilingual/i.test(v.name)?8:0)+(/premium|enhanced|amélioré/i.test(v.name)?30:0)+(/google/i.test(v.name)?20:0)+(/fr-FR/i.test(v.lang)?6:0)+(v.localService?0:3)+(/denise|vivienne|henri|remy|eloise|amélie|thomas|audrey|aurélie/i.test(v.name)?4:0);
+  /* v124 : voix neuronales d'abord (Edge « Natural », Apple « Premium/amélioré », Google), voix de synthèse anciennes en dernier */
+  const sc=v=>(/natural|neural/i.test(v.name)?60:/online/i.test(v.name)?45:0)+(/premium/i.test(v.name)?48:/enhanced|amélioré|améliorée/i.test(v.name)?38:0)+(/google/i.test(v.name)?30:0)+
+    (/vivienne|denise|eloise|remy|henri/i.test(v.name)?6:0)+(/multilingual/i.test(v.name)?2:0)+(/fr-FR/i.test(v.lang)?6:0)+(v.localService?0:3)+(/audrey|aurélie|amélie|thomas|marie/i.test(v.name)?4:0)-
+    (/hortense|julie|paul|desktop|espeak|compact|grandma|grandpa|grand-mère|grand-père|eddy|flo|reed|rocko|sandy|shelley/i.test(v.name)?40:0);
   return all.sort((a,b)=>sc(b)-sc(a));
 }
 function vxPick(){const L=vxVoices(),w=S.prefs&&S.prefs.voixNom;return (w&&L.find(v=>v.name===w))||L[0]||null;}
@@ -32,15 +35,25 @@ const VOIXH={
   pause(){if(VX.audio)VX.audio.pause();else if("speechSynthesis" in window&&speechSynthesis.speaking)speechSynthesis.pause();if(VX.claude)VX.claude.pause().catch(()=>{});return Promise.resolve();},
   resume(){if(VX.audio)VX.audio.play().catch(()=>{});else if("speechSynthesis" in window)speechSynthesis.resume();if(VX.claude)VX.claude.resume().catch(()=>{});return Promise.resolve();}
 };
+/* v124 : texte préparé pour l'oral : « Old Boy (2003) » → « Old Boy, sorti en 2003, », parenthèses en incises, symboles en toutes lettres */
+function vxSay(t){
+  return String(t||"").replace(/\*/g,"").replace(/\s*\((\d{4})\)/g,", sorti en $1,").replace(/\s*\(([^()]{1,80})\)/g,", $1,")
+    .replace(/\s+[–—]\s+/g,", ").replace(/\s*&\s*/g," et ").replace(/\bn°\s*/gi,"numéro ").replace(/\s*%/g," pour cent")
+    .replace(/,\s*([.!?;:…])/g,"$1").replace(/,\s*,/g,",").replace(/\s+,/g,",").replace(/\s{2,}/g," ").trim();
+}
+/* phrases courtes : pauses naturelles entre les phrases, et plus de coupure des voix Google après une quinzaine de secondes */
+function vxSentences(t){const s=vxSay(t);const L=s.match(/[^.!?…]+(?:[.!?…]+[»”"']?|$)/g)||[s];return L.map(x=>x.trim()).filter(Boolean);}
 function vxBrowser(lines){
   VX.eng="nav";
   if(!("speechSynthesis" in window))return Promise.reject({code:"unavailable"});
   return new Promise((res,rej)=>{
-    VX.rej=rej;const v=vxPick();let n=0;
-    lines.forEach((l,k)=>{
-      const u=new SpeechSynthesisUtterance(l.text);u.lang=v?v.lang:"fr-FR";if(v)u.voice=v;u.rate=(S.prefs&&+S.prefs.voixVit)||0.97;u.pitch=1;
-      u.onstart=()=>vxEmitLine(l.id);
-      u.onend=()=>{n++;if(k===lines.length-1&&VX.rej===rej){VX.rej=null;res();}};
+    VX.rej=rej;const v=vxPick(),nat=v&&/natural|neural|online|premium|enhanced|amélior|google/i.test(v.name);
+    const rate=(S.prefs&&+S.prefs.voixVit)||(nat?1:0.95);
+    const parts=[];lines.forEach(l=>{const L=vxSentences(l.id==="0"?String(l.text).replace(/[.!?…]*$/,".")+"":l.text);(L.length?L:[l.text]).forEach((x,j)=>parts.push({text:x,id:l.id,first:j===0}));});
+    parts.forEach((p,k)=>{
+      const u=new SpeechSynthesisUtterance(p.text);u.lang=v?v.lang:"fr-FR";if(v)u.voice=v;u.rate=rate;u.pitch=1;
+      if(p.first)u.onstart=()=>vxEmitLine(p.id);
+      u.onend=()=>{if(k===parts.length-1&&VX.rej===rej){VX.rej=null;res();}};
       u.onerror=e=>{if(e.error==="interrupted"||e.error==="canceled")return;if(VX.rej===rej){VX.rej=null;rej({code:"unavailable"});}};
       speechSynthesis.speak(u);
     });
@@ -78,15 +91,15 @@ function vxPanel(){
   const m=vxMode(),nm=Object.keys(VX.man||{}).length;
   return '<details class="card vx"><summary>Voix de lecture : '+({auto:"automatique",nav:"voix du navigateur",claude:"voix de claude.ai",mavoix:"ma propre voix"}[m]||"automatique")+'</summary>'+
     '<div class="vx-g"><label>Source<select id="vx-m"><option value="auto"'+(m==="auto"?" selected":"")+'>Automatique (la meilleure disponible)</option><option value="nav"'+(m==="nav"?" selected":"")+'>Voix du navigateur</option><option value="claude"'+(m==="claude"?" selected":"")+'>Voix de claude.ai</option><option value="mavoix"'+(m==="mavoix"?" selected":"")+'>Ma propre voix (fichiers enregistrés)</option></select></label>'+
-    '<label>Voix du navigateur<select id="vx-n"></select></label><label>Vitesse<select id="vx-v">'+[["0.85","Lente"],["0.97","Normale"],["1.08","Rapide"]].map(o=>'<option value="'+o[0]+'"'+(String((S.prefs&&S.prefs.voixVit)||"0.97")===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select></label>'+
+    '<label>Voix du navigateur<select id="vx-n"></select></label><label>Vitesse<select id="vx-v">'+[["0.85","Lente"],["","Normale"],["1.1","Rapide"]].map(o=>'<option value="'+o[0]+'"'+(String((S.prefs&&S.prefs.voixVit)||"").replace("0.97","")===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select></label>'+
     '<button class="btn ghost" type="button" data-act="vx-test">Écouter un essai</button></div>'+
-    '<p class="note">Les voix « Natural » ou « Online » (navigateur Edge) et « Premium » (Apple) sont les plus naturelles. '+(nm?nm+' histoire'+(nm>1?"s ont":" a")+' un enregistrement audio.':'« Ma propre voix » : dépose tes enregistrements dans le dossier audio/histoires (un fichier MP3 par histoire, voir MIGRATION.md).')+'</p></details>';
+    '<p class="note">Les voix les plus humaines : « Natural » dans le navigateur Edge (ordinateur et Android), « Google français » dans Chrome, et sur iPhone une voix « Premium » ou « améliorée » à télécharger dans Réglages → Accessibilité → Contenu énoncé → Voix → Français. '+(nm?nm+' histoire'+(nm>1?"s ont":" a")+' un enregistrement audio.':'« Ma propre voix » : dépose tes enregistrements dans le dossier audio/histoires (un fichier MP3 par histoire, voir MIGRATION.md).')+'</p></details>';
 }
 function vxPanelFill(){
   const s=document.getElementById("vx-n");if(!s)return;const L=vxVoices(),cur=vxPick();
   s.innerHTML=L.length?L.map(v=>'<option value="'+esc(v.name)+'"'+(cur&&cur.name===v.name?" selected":"")+'>'+esc(v.name.replace(/^Microsoft /,"").replace(/ - French.*$/,""))+'</option>').join(""):'<option>Aucune voix française trouvée</option>';
 }
-ACTS["vx-test"]=()=>{VOIXH.stopQuiet();const v=vxPick();if(!v&&!("speechSynthesis" in window)){toast("Pas de voix disponible dans ce navigateur");return;}const u=new SpeechSynthesisUtterance("Bonsoir, et bienvenue dans la salle. La séance va commencer.");u.lang="fr-FR";if(v)u.voice=v;u.rate=(S.prefs&&+S.prefs.voixVit)||0.97;speechSynthesis.speak(u);};
+ACTS["vx-test"]=()=>{VOIXH.stopQuiet();const v=vxPick();if(!v&&!("speechSynthesis" in window)){toast("Pas de voix disponible dans ce navigateur");return;}const u=new SpeechSynthesisUtterance("Bonsoir, et bienvenue dans la salle. La séance va commencer.");u.lang=v?v.lang:"fr-FR";if(v)u.voice=v;u.rate=(S.prefs&&+S.prefs.voixVit)||(v&&/natural|neural|online|premium|enhanced|amélior|google/i.test(v.name)?1:0.95);speechSynthesis.speak(u);};
 (function(){const vc=viewCourts;viewCourts=function(){vc.apply(this,arguments);const h=document.querySelector("#app .cgroups-d");if(h){h.insertAdjacentHTML("beforebegin",vxPanel());vxPanelFill();
   const on=(id,k)=>{const e=document.getElementById(id);if(e)e.addEventListener("change",()=>{S.prefs[k]=e.value;save();if(id==="vx-m")viewCourts();});};on("vx-m","voix");on("vx-n","voixNom");on("vx-v","voixVit");}};ROUTES.courts=viewCourts;})();
 /* synchronisation des écrans avec la voix (remplace celle de connectTts) */
